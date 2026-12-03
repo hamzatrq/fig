@@ -41,3 +41,23 @@ then the spec is frozen and later problems arrive as disputes with a concrete ca
 
 Spec frozen at the commit that adds this entry.
 
+### Test targets (27 of 27 verified)
+
+Six test authors worked in parallel, one per group of items, from the spec and
+the harness only. No implementation existed. The test gate (rule R-401) was run
+on each item: test files exist, every example ID is named in them, the files load.
+
+| Items | Tests | Examples traced | Attempt | Verdict | Disputes |
+|---|---|---|---|---|---|
+| C-101, C-102, C-103 (specs) | 32 | 27 | 1 | PASS | none |
+| C-201 to C-205 (board) | 34 | 34 | 1 | PASS | none |
+| C-206 to C-213 (board) | 26 | 27 | 1 | PASS | none |
+| C-301 to C-306 (client) | 22 | 22 | 1 | PASS | none |
+| C-401, C-402, C-403 (judge) | 15 | 15 | 1 | PASS | none |
+| S-501, S-502 (console) | 10 | 10 | 1 | PASS | none |
+
+The fingerprints of the 27 test files are in `bootstrap/locks.json`. From here
+on a build that changes one of them fails.
+
+### Build targets
+
