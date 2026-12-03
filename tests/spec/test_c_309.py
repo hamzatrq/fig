@@ -113,7 +113,7 @@ def test_e392_existing_settings_are_kept_and_a_second_run_changes_nothing(run_fi
     assert settings["permissions"] == original["permissions"]
     commands = _hook_commands(settings)
     assert "echo hi" in commands
-    assert len([c for c in commands if "fig.pyz whoami --hook" in c]) == 1
+    assert len([c for c in commands if c == HOOK_COMMAND]) == 1
     r2 = _install(run_fig, tmp_path, project)
     assert r2.returncode == 0, r2.stderr
     lines = r2.stdout.splitlines()
@@ -122,7 +122,7 @@ def test_e392_existing_settings_are_kept_and_a_second_run_changes_nothing(run_fi
     assert not any(line.startswith("wrote") for line in lines)
     assert _digests(project) == before
     settings = json.loads((project / ".claude/settings.json").read_text(encoding="utf-8"))
-    assert len([c for c in _hook_commands(settings) if "fig.pyz whoami --hook" in c]) == 1
+    assert len([c for c in _hook_commands(settings) if c == HOOK_COMMAND]) == 1
 
 
 def test_e393_a_settings_file_that_is_not_json_stops_the_command(run_fig, tmp_path):
@@ -145,7 +145,7 @@ def test_e394_the_hook_reminds_a_worker_session(live_board, run_fig, tmp_path):
     project.mkdir()
     assert _install(run_fig, tmp_path, project).returncode == 0
     settings = json.loads((project / ".claude/settings.json").read_text(encoding="utf-8"))
-    cmd = [c for c in _hook_commands(settings) if "fig.pyz whoami --hook" in c][0]
+    cmd = [c for c in _hook_commands(settings) if c == HOOK_COMMAND][0]
 
     def run(env):
         return subprocess.run(cmd, shell=True, capture_output=True, text=True, env=env,
