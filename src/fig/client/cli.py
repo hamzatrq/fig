@@ -187,10 +187,19 @@ def claim(board: Board, args: argparse.Namespace) -> int:
         request["target"] = args.target
     body = _poll(lambda: board.post("/api/claims", request), lambda answer: answer.get("target"), args)
     if not body.get("target"):
-        _emit(args, body, "nothing to claim")
+        _emit(args, body, _nothing_to_claim_line(body))
         return 3
     _emit(args, body, _claim_text(body))
     return 0
+
+
+def _nothing_to_claim_line(body: dict) -> str:
+    in_progress = body.get("in_progress") or 0
+    if in_progress <= 0:
+        return "nothing to claim"
+    if in_progress == 1:
+        return "nothing to claim yet: 1 target in progress"
+    return f"nothing to claim yet: {in_progress} targets in progress"
 
 
 def _claim_text(body: dict, with_packet: bool = True) -> str:
