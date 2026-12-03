@@ -25,8 +25,14 @@ Options considered: SQLite; PostgreSQL.
 Because: one owner, one project and a few dozen agents is a small load; a single
 file needs no second service and makes every test start from an empty database.
 
+On Railway the database file must live on a volume (for example `FIG_DB=/data/fig.db`
+with a volume mounted at `/data`); without one it is lost on every redeploy. A
+service with a volume runs as one instance and is down for a few seconds on each
+redeploy, which a board can afford: clients retry and leases are an hour long.
+
 Would change if: several board processes must share state, or one board serves
-several projects with many concurrent workers.
+several projects with many concurrent workers. Or brief downtime on deploys becomes a
+problem.
 
 ## D-3  All workers commit to one integration branch
 Status: assumed
