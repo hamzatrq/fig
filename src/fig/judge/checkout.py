@@ -2,8 +2,11 @@
 
 from __future__ import annotations
 
+import base64
 import contextlib
 import io
+import os
+import shutil
 import subprocess
 import tarfile
 import tempfile
@@ -11,8 +14,47 @@ from collections.abc import Iterator
 from pathlib import Path
 
 
+def git_env() -> dict[str, str]:
+    """The environment of every git command the judge runs (C-404).
+
+    With `FIG_GIT_TOKEN` set, git sends HTTP basic authentication to `http://` and
+    `https://` remotes. The token travels in the environment only: never in a
+    command line, a file or anything printed.
+    """
+    env = dict(os.environ)
+    env["GIT_TERMINAL_PROMPT"] = "0"
+    token = os.environ.get("FIG_GIT_TOKEN")
+    if token:
+        basic = base64.b64encode(f"x-access-token:{token}".encode()).decode("ascii")
+        count = int(env.get("GIT_CONFIG_COUNT") or 0)
+        env["GIT_CONFIG_COUNT"] = str(count + 1)
+        env[f"GIT_CONFIG_KEY_{count}"] = "http.extraHeader"
+        env[f"GIT_CONFIG_VALUE_{count}"] = f"Authorization: Basic {basic}"
+    return env
+
+
 def git(repo: Path, *args: str) -> subprocess.CompletedProcess:
-    return subprocess.run(["git", "-C", str(repo), *args], capture_output=True)
+    return subprocess.run(["git", "-C", str(repo), *args], capture_output=True,
+                          stdin=subprocess.DEVNULL, env=git_env())
+
+
+def is_empty_directory(path: Path) -> bool:
+    return path.is_dir() and not any(path.iterdir())
+
+
+def clone(source: str, path: Path) -> bool:
+    """Clone `source` into `path`; on failure leave no directory this created."""
+    created = not path.exists()
+    result = subprocess.run(["git", "clone", "--quiet", "--", source, str(path)],
+                            capture_output=True, stdin=subprocess.DEVNULL, env=git_env())
+    if result.returncode == 0:
+        return True
+    if created and path.exists():
+        shutil.rmtree(path, ignore_errors=True)
+    elif path.is_dir():
+        for child in path.iterdir():
+            shutil.rmtree(child, ignore_errors=True) if child.is_dir() else child.unlink()
+    return False
 
 
 def is_repository(path: Path) -> bool:

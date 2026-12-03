@@ -2,6 +2,7 @@
 
 from __future__ import annotations
 
+import os
 import re
 import shlex
 import subprocess
@@ -92,12 +93,17 @@ def test_files(root: Path, test_dir: str, item: str) -> list[str]:
     return [(PurePosixPath(test_dir) / name).as_posix() for name in sorted(names)]
 
 
+def _command_env() -> dict[str, str]:
+    """The project's commands never see the repository read token (C-404)."""
+    return {k: v for k, v in os.environ.items() if k != "FIG_GIT_TOKEN"}
+
+
 def run_command(command: str, root: Path, timeout: float) -> tuple[bool, str]:
     """Run a shell command in the checkout; return (succeeded, report text)."""
     try:
         done = subprocess.run(
             command, shell=True, cwd=root, timeout=timeout,
-            stdout=subprocess.PIPE, stderr=subprocess.STDOUT,
+            stdout=subprocess.PIPE, stderr=subprocess.STDOUT, env=_command_env(),
         )
         ok, output = done.returncode == 0, done.stdout
     except subprocess.TimeoutExpired as exc:

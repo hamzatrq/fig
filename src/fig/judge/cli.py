@@ -14,6 +14,7 @@ from fig.judge import board_api, checkout, gates
 def parse_args(argv: list[str]) -> argparse.Namespace | None:
     parser = argparse.ArgumentParser(prog="fig judge")
     parser.add_argument("--repo", required=True)
+    parser.add_argument("--source")
     parser.add_argument("--once", action="store_true")
     parser.add_argument("--interval", type=float, default=10)
     try:
@@ -56,6 +57,11 @@ def main(argv: list[str]) -> int:
             sys.stderr.write(f"error: CONFIG: {variable} is not set\n")
             return 2
     repo = Path(args.repo)
+    if args.source is not None and not checkout.is_repository(repo) and (
+            not repo.exists() or checkout.is_empty_directory(repo)):
+        if not checkout.clone(args.source, repo):
+            sys.stderr.write(f"error: CLONE: {args.source}\n")
+            return 2
     if not checkout.is_repository(repo):
         sys.stderr.write(f"error: {args.repo} is not a git repository\n")
         return 2
