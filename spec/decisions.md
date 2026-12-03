@@ -28,7 +28,8 @@ file needs no second service and makes every test start from an empty database.
 On Railway the database file must live on a volume (for example `FIG_DB=/data/fig.db`
 with a volume mounted at `/data`); without one it is lost on every redeploy. A
 service with a volume runs as one instance and is down for a few seconds on each
-redeploy, which a board can afford: clients retry and leases are an hour long.
+redeploy, which a board can afford: a command that finds the board down exits with
+`UNREACHABLE` and is simply run again, and leases are an hour long.
 
 Would change if: several board processes must share state, or one board serves
 several projects with many concurrent workers. Or brief downtime on deploys becomes a
