@@ -23,7 +23,9 @@
  "tests/spec/test_c_306.py": "933766f15f3e68294affe2fcdd8cbb12181ff3ef",
  "tests/spec/test_c_401.py": "ba7fc1e62c5024d062528ccae426779db6d8c5aa",
  "tests/spec/test_c_402.py": "5fac99d82d334f26102ec9aae543bd0ec84563eb",
+ "tests/spec/test_c_402_settings.py": "ccba31dc11a846845a8f1bad6f85d7b90588dc83",
  "tests/spec/test_c_403.py": "35eede0b7802d886149ff52af1a9a58cbd0c5f82",
+ "tests/spec/test_c_403_settings.py": "c60d2b850d972f945903ac9b20f5a749b3c33581",
  "tests/spec/test_s_501.py": "a8fd422f9adddc5f90caf5f8da76ea3c0bc566c9",
  "tests/spec/test_s_502.py": "f631115b746f4c4a62dbfbdc01733838d6795bd5"
 }

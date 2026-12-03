@@ -96,3 +96,7 @@ was a gap in the spec. Added: `BAD_SETTINGS` as the first row of R-401 and
 R-402, and examples E-414 (C-402) and E-426 (C-403). This makes the test and
 build targets of C-402 and C-403 stale: new tests first, then the fix.
 
+| C-302.build | 2 | PASS | after the board fix; regression 113 passed |
+| C-202.build, C-205.build (reopened for EN-201) | 2 | PASS | board and client regression pass |
+| C-402.test, C-403.test (stale after spec change 1) | 2 | PASS | new files `test_c_402_settings.py`, `test_c_403_settings.py`; both fail against the current judge for the right reason (it crashes on a broken `fig.toml`) |
+

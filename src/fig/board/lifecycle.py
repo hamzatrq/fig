@@ -175,13 +175,12 @@ class Lifecycle:
         self._require(target, "submitted")
         status = "passed" if passed else "failed"
         self.store.set_submission_status(submission["id"], status)
-        label = f"Attempt {target['attempts']} failed:\n{report}"
         if passed:
             self.store.log(now, "passed", target["id"], f"{target['id']} passed.")
             kept = locks if target["kind"] == "test" else target["locks"]
             return self._move(target, "verified", last_report=report, locks=kept), None
         self.store.log(now, "failed", target["id"], f"{target['id']} failed attempt {target['attempts']}.")
-        feedback = [*target["feedback"], label]
+        feedback = [*target["feedback"], report]
         if target["attempts"] < self.settings.attempt_budget:
             return self._move(target, "ready", last_report=report, feedback=feedback,
                               worker=None, vendor=None), None
