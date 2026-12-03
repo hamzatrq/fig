@@ -31,7 +31,7 @@ Then the board's status has `revision` equal to the commit ID
 Checks: C-301
 
 Given a directory `spec` holding the shop spec
-When the author runs `fig sync` without `FIG_BOARD_URL`; with `FIG_BOARD_URL` pointing at a port nothing listens on; and with the worker token against a running board
+When the author runs `fig sync` with `FIG_TOKEN` set but without `FIG_BOARD_URL`; with `FIG_TOKEN` set and `FIG_BOARD_URL` pointing at a port nothing listens on; and with the worker token against a running board
 Then the exit codes are 2, 2 and 1
 And standard error has `error: CONFIG: FIG_BOARD_URL is not set`, then a line starting `error: UNREACHABLE:`, then a line starting `error: FORBIDDEN:`
 
@@ -73,6 +73,7 @@ Checks: C-302
 Given a running board with the shop spec published and a session for `ann`
 When `ann` runs `fig claim --json`
 Then standard output is one JSON object with the keys `target`, `packet`, `reminder` and `feedback`
+And on a fresh board `fig claim --json` prints `{"target": null}` and exits 3
 
 ## E-330  Handing in the current commit of the held target
 Checks: C-303

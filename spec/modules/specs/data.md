@@ -40,6 +40,7 @@ A parsed item has these fields:
 | `meta` | the item's metadata keys and values |
 | `body` | the lines after the metadata block, without leading and trailing blank lines |
 | `words` | the number of whitespace-separated words in `body` |
+| `text` | the item's lines from its heading to its last line, with trailing whitespace removed from every line and blank lines at the end dropped, joined with a newline character |
 | `hash` | the item's hash |
 
 Lines inside a fenced code block (between two lines that start with three
@@ -79,10 +80,8 @@ item talks about.
 ## EN-103  Item hash and packet hash
 Uses: EN-101
 
-The hash of an item is the SHA-256, as lower-case hex, of the item's lines from
-its heading to its last line, after removing trailing whitespace from every line
-and dropping blank lines at the end, joined with a newline character and encoded
-as UTF-8.
+The hash of an item is the SHA-256, as lower-case hex, of the item's `text`
+encoded as UTF-8.
 
 The hash of a packet is the SHA-256, as lower-case hex, of the lines
 `<id>:<item hash>` for every item in the packet, sorted by ID as plain text and
@@ -112,8 +111,7 @@ As JSON a packet is:
 ```
 
 As text a packet is the line `# Packet <ID> (<words> words)` followed, for every
-item in order, by a blank line and then the item's original lines from heading
-to last line.
+item in order, by a blank line and then the item's `text`.
 
 ## EN-105  Target definition
 Uses: EN-104, G-3, G-16

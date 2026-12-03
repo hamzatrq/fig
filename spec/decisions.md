@@ -73,6 +73,10 @@ Chosen: the code under `fig.specs`, `fig.client`, `fig.judge` and `fig.cli`
 imports nothing outside the Python standard library and other `fig` packages
 from that same list.
 
+The command dispatcher in `fig.cli` loads the module for a command by name only
+when that command is used, so `fig board serve` is the only command that needs
+the board's web framework installed.
+
 Because: these run inside vendor cloud sessions and must work by copying files.
 
 ## D-7  The judge does not know the project's language

@@ -3,8 +3,8 @@
 In these examples "the shop spec" is a small clean spec with journeys `J-1` and
 `J-2` in scope and `J-3` later, contracts `C-1`, `C-2`, `C-3`, screen `S-1`,
 entity `EN-1`, lifecycle `L-1`, rule `R-1`, invariant `I-1`, term `G-1` and
-examples `E-1` to `E-4`. `C-2` uses `C-1`; `S-1` uses `C-1`; `C-3` serves only
-`J-3`.
+examples `E-1` to `E-4`. `C-2` uses `C-1` and `L-1`; `L-1` uses `EN-1`; `EN-1` uses `G-1`; `S-1` uses
+`C-1`; `C-3` serves only `J-3`.
 
 ## E-101  A clean spec passes
 Checks: C-101
@@ -138,7 +138,7 @@ Checks: C-102
 
 Given the shop spec
 When the author runs `fig spec packet C-2 --json`
-Then `item` is `C-2` and the IDs in `items` are, in order, `C-2`, `J-2`, `L-1`, `C-1`, `E-3`
+Then `item` is `C-2` and the IDs in `items` are, in order, `C-2`, `J-2`, `G-1`, `EN-1`, `L-1`, `C-1`, `E-3`
 And `words` is the sum of the `words` of those items
 And the exit code is 0
 
@@ -156,7 +156,7 @@ Checks: C-102
 Given the shop spec
 When the author runs `fig spec packet C-2`
 Then the first line is `# Packet C-2 (<N> words)` where `<N>` is the `words` value of the JSON packet
-And the output contains the heading lines of `C-2`, `J-2`, `L-1`, `C-1` and `E-3` in that order
+And the output contains the heading lines of `C-2`, `J-2`, `G-1`, `EN-1`, `L-1`, `C-1` and `E-3` in that order
 
 ## E-123  Hashes follow wording, not whitespace or position
 Checks: C-102

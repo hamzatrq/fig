@@ -9,6 +9,8 @@ Uses: C-204, C-205, EN-206, EN-301, EN-401, D-3
 Uses `FIG_BOARD_URL` and `FIG_TOKEN` (the runner token) as the client commands
 do, with the same exit codes for missing configuration and an unreachable
 board. `PATH` must be a git repository, otherwise the command exits 2.
+When the board refuses a request the judge stops with exit code 1 and the
+refusal on standard error, as the client commands do.
 
 The judge reads the queue and handles its entries in order. For each entry it:
 

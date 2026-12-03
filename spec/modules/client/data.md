@@ -12,8 +12,14 @@ The client commands read their configuration from the environment:
 | `FIG_WORKER` | `claim`, `submit`, `ask` | the worker's name |
 | `FIG_VENDOR` | `claim` | the worker's vendor |
 
-Every client command accepts `--json`, which prints the board's answer body
-unchanged on standard output instead of the plain text.
+A command checks the variables it needs in the order of the table, before it
+contacts the board, and reports only the first one that is missing.
+
+Every client command accepts `--json`. It changes one thing: after a successful
+answer from the board, the command prints the body of the last answer it
+received, unchanged, instead of the plain text. Exit codes stay the same, and
+refusals and findings are reported as without it. A command that stops before
+contacting the board for its main request prints nothing with `--json`.
 
 | Situation | Exit code | Standard error |
 |---|---|---|

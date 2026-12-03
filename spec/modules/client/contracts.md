@@ -53,6 +53,7 @@ Hands in a target for the worker named by the environment.
 
 Without `--target` it uses the target the worker holds in `claimed`, found by
 listing targets; when there is none it prints `nothing to submit` and exits 3.
+This is settled before the commit is looked for.
 
 Without `--commit`, and without `--dispute`, it uses the output of
 `git rev-parse HEAD` run in the current directory; when that fails it exits 2
