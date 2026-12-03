@@ -5,6 +5,7 @@ bootstrap
 docs
 spec
 tests
-tools
+tools/*
+!tools/judge-service
 **/__pycache__
 *.db
