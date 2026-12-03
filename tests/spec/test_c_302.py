@@ -63,7 +63,7 @@ def test_e323_waiting_for_work(live_board, run_fig):
 
 
 def test_e324_the_raw_answer(live_board, run_fig):
-    """E-324: --json prints the board's answer; {"target": null} and exit 3 when nothing."""
+    """E-324: --json prints the board's answer; {"target": null, "in_progress": 0} and exit 3 when nothing."""
     live = live_board()
     assert live.publish().status_code == 200
     r = run_fig("claim", "--json", env=live.env("worker", "ann"))
@@ -75,4 +75,76 @@ def test_e324_the_raw_answer(live_board, run_fig):
     fresh = live_board()
     r = run_fig("claim", "--json", env=fresh.env("worker", "ann"))
     assert r.returncode == 3
-    assert json.loads(r.stdout) == {"target": None}
+    assert json.loads(r.stdout) == {"target": None, "in_progress": 0}
+
+
+def _tests_verified_and_c1_build_claimed(live):
+    assert live.publish().status_code == 200
+    for t in ("C-1.test", "C-2.test", "S-1.test"):
+        live.verify("ann", t)
+    r = live.claim("oz", "C-1.build")
+    assert r.status_code == 200 and r.json()["target"]["id"] == "C-1.build", r.text
+
+
+def test_e325_nothing_yet_or_nothing_at_all(live_board, run_fig):
+    """E-325: one target in progress, then nothing at all once it is verified."""
+    live = live_board()
+    _tests_verified_and_c1_build_claimed(live)
+
+    r = run_fig("claim", env=live.env("worker", "amy"))
+    assert r.returncode == 3
+    assert r.stdout.strip() == "nothing to claim yet: 1 target in progress"
+
+    r = live.submit("oz", "C-1.build")
+    assert r.status_code == 200, r.text
+    assert live.verdict(r.json()["submission"]["id"], "pass").status_code == 200
+
+    r = run_fig("claim", env=live.env("worker", "amy"))
+    assert r.returncode == 3
+    assert r.stdout.strip() == "nothing to claim"
+
+
+def test_c302_several_targets_in_progress(live_board, run_fig):
+    """C-302: with N > 1 targets in progress the line is plural."""
+    live = live_board()
+    assert live.publish().status_code == 200
+    assert live.claim("ann", "C-1.test").status_code == 200
+    live.hand_in("oz", "C-2.test")
+    assert live.claim("gem", "S-1.test").status_code == 200
+
+    r = run_fig("claim", env=live.env("worker", "amy"))
+    assert r.returncode == 3
+    assert r.stdout.strip() == "nothing to claim yet: 3 targets in progress"
+
+
+def test_c302_json_when_nothing_is_claimable_yet(live_board, run_fig):
+    """C-302: with --json the board's answer is printed unchanged instead of the line."""
+    live = live_board()
+    _tests_verified_and_c1_build_claimed(live)
+    r = run_fig("claim", "--json", env=live.env("worker", "amy"))
+    assert r.returncode == 3
+    assert json.loads(r.stdout) == {"target": None, "in_progress": 1}
+
+
+def test_c302_wait_line_follows_the_last_answer(live_board, run_fig):
+    """C-302: after --wait runs out, the line follows the board's last answer."""
+    live = live_board()
+    _tests_verified_and_c1_build_claimed(live)
+
+    r = run_fig("claim", "--wait", "2", "--interval", "1", env=live.env("worker", "amy"))
+    assert r.returncode == 3
+    assert r.stdout.strip() == "nothing to claim yet: 1 target in progress"
+
+    def finish_c1_build():
+        r = live.submit("oz", "C-1.build")
+        assert r.status_code == 200, r.text
+        assert live.verdict(r.json()["submission"]["id"], "pass").status_code == 200
+
+    timer = threading.Timer(1, finish_c1_build)
+    timer.start()
+    try:
+        r = run_fig("claim", "--wait", "5", "--interval", "1", env=live.env("worker", "amy"))
+    finally:
+        timer.join()
+    assert r.returncode == 3
+    assert r.stdout.strip() == "nothing to claim"
