@@ -175,6 +175,7 @@ var ui = {
   token: readToken(),
   view: location.hash === "#inbox" ? "inbox" : "coverage",
   status: null,
+  judge: null,         // the answer of /api/judge
   cards: [],
   unreachable: false,
   tokenMessage: "",
@@ -242,14 +243,15 @@ function api(method, path, body) {
 
 function refresh() {
   if (!ui.token) return Promise.resolve();
-  return Promise.all([api("GET", "/api/status"), api("GET", "/api/cards")]).then(function (r) {
+  return Promise.all([api("GET", "/api/status"), api("GET", "/api/cards"), api("GET", "/api/judge")]).then(function (r) {
     if (r[0].status === 401) {
       disconnect("That token was not accepted.");
       return;
     }
-    if (r[0].status !== 200 || r[1].status !== 200) throw new Error("board");
+    if (r[0].status !== 200 || r[1].status !== 200 || r[2].status !== 200) throw new Error("board");
     ui.status = r[0].data;
     ui.cards = r[1].data.cards || [];
+    ui.judge = r[2].data;
     ui.unreachable = false;
     render();
   }).catch(function () {
@@ -373,6 +375,26 @@ function openCards() {
   return ui.cards.filter(function (c) { return c.status === "open"; });
 }
 
+/* The judge line (S-501), counted from the board's own clock. */
+function judgeLines() {
+  var j = ui.judge;
+  if (!j || !j.now) return null;
+  var now = Date.parse(j.now);
+  var line, quiet = true;
+  if (j.seen_at) {
+    var ago = now - Date.parse(j.seen_at);
+    var minutes = Math.max(0, Math.floor(ago / 60000));
+    line = minutes < 1 ? "Judge last checked in less than a minute ago"
+      : minutes === 1 ? "Judge last checked in 1 minute ago"
+      : "Judge last checked in " + minutes + " minutes ago";
+    quiet = ago > 600000;
+  } else {
+    line = "The judge has not checked in yet";
+  }
+  var waiting = j.waiting_since && now - Date.parse(j.waiting_since) > 600000;
+  return { line: line, warn: waiting && quiet ? "Handed-in work is waiting and the judge is not running." : "" };
+}
+
 function renderCoverage() {
   var s = ui.status;
   var box = h("div", {});
@@ -382,6 +404,11 @@ function renderCoverage() {
     return box;
   }
   box.appendChild(h("p", { "class": "summary", text: s.items_verified + " of " + s.items_total + " items verified" }));
+  var judge = judgeLines();
+  if (judge) {
+    box.appendChild(h("p", { "class": "count judge", text: judge.line }));
+    if (judge.warn) box.appendChild(h("p", { "class": "notice", role: "alert", text: judge.warn }));
+  }
   var later = [], never = [];
   s.journeys.forEach(function (j) {
     if (j.status === "later") later.push(j);
@@ -505,7 +532,7 @@ function renderPanel() {
 /* ---------- drawing ---------- */
 
 function signature() {
-  return JSON.stringify([ui.token, ui.view, ui.status, ui.cards, ui.unreachable, ui.tokenMessage,
+  return JSON.stringify([ui.token, ui.view, ui.status, ui.cards, judgeLines(), ui.unreachable, ui.tokenMessage,
     ui.panel && ui.panel.data, ui.openDetails, ui.sending, ui.sendFailed]);
 }
 
