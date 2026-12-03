@@ -49,7 +49,7 @@ on each item: test files exist, every example ID is named in them, the files loa
 
 | Items | Tests | Examples traced | Attempt | Verdict | Disputes |
 |---|---|---|---|---|---|
-| C-101, C-102, C-103 (specs) | 32 | 27 | 1 | PASS | none |
+| C-101, C-102, C-103 (specs) | 31 | 27 | 1 | PASS | none |
 | C-201 to C-205 (board) | 34 | 34 | 1 | PASS | none |
 | C-206 to C-213 (board) | 26 | 27 | 1 | PASS | none |
 | C-301 to C-306 (client) | 22 | 22 | 1 | PASS | none |
