@@ -139,10 +139,16 @@ def create_app(db_path: str, tokens: dict, config: dict | None = None,
 
     @app.get("/api/judge/queue", dependencies=[role("runner")])
     def queue():
+        board.check_in()
         return board.queue()
+
+    @app.get("/api/judge", dependencies=[role(*ALL_ROLES)])
+    def judge():
+        return board.judge()
 
     @app.post("/api/verdicts", dependencies=[role("runner")])
     async def verdict(request: Request):
+        board.check_in()
         body = await Body.read(request)
         result = body.text("result")
         if result not in ("pass", "fail"):

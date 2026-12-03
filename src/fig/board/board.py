@@ -172,6 +172,17 @@ class Board:
     # ---- the judge -------------------------------------------------------
 
     @atomic
+    def check_in(self) -> None:
+        """Record that the runner called the queue or the verdict endpoint (C-214)."""
+        self.store.set_meta("judge_seen_at", self.now)
+
+    @atomic
+    def judge(self) -> dict:
+        pending = self.store.pending_submissions()
+        return {"now": self.now, "seen_at": self.store.get_meta("judge_seen_at"),
+                "waiting_since": pending[0]["created_at"] if pending else None}
+
+    @atomic
     def queue(self) -> dict:
         return {"queue": views.queue_json(self.store, self.spec) if self.spec else []}
 
