@@ -121,3 +121,26 @@ natural order; the board used file order. The shop spec has only one module,
 so every board test passed. Like spec change 1, it goes through the method:
 a new example (E-293, C-209), a test written from it, then the fix.
 
+| C-209.test (E-293 added) | 2 | PASS | new file `test_c_209_order.py`; fails against the old board: `['S-2', 'C-1', 'S-1']` |
+| C-209.build | 2 | PASS | `tools/gate`: 143 tests pass |
+
+### Self-hosting run 2 (incremental)
+
+The same board database, restarted with new tokens, received the edited spec:
+`237 items, 0 created, 2 changed, 0 removed, 52 unchanged`. Only C-209's two
+targets went back to unbuilt; fig's judge verified both; status
+`27 of 27 items verified`, with J-5 now listing `C-403` before `S-502`.
+Screenshot: `docs/fig_on_itself.png`.
+
+## Totals
+
+| | |
+|---|---|
+| Spec | 237 items: 7 journeys in scope, 8 later; 27 contracts and screens; 136 examples |
+| Acceptance tests | 141, in 30 locked files, written before the code they test |
+| Code | about 2,750 lines of Python and one 21 KB page |
+| Targets | 54, all verified by the hand-played judge and then by fig's own judge |
+| Attempts that failed the judge | 1 (C-302, settled by dispute 1) |
+| Disputes | 1, settled by the owner |
+| Spec changes after freeze | 2, both from problems found while building or running |
+| Questions to the owner | 0 |
