@@ -40,8 +40,9 @@ Run `whoami` again. Do not ask the person for these again.
 3. Commit, and push to the shared integration branch. Pull first if the push is
    refused; other workers push to the same branch.
 4. `submit` hands in the commit you are on. The judge then checks it.
-5. If the target failed, `claim --target <ID>` shows the judge's feedback and
-   you try again. Otherwise go back to step 1.
+5. Go back to step 1. You do not wait for the verdict. A target that fails goes
+   back on the board with the judge's report, and whoever claims it next, you or
+   another worker, gets that report under `## Feedback from earlier attempts`.
 
 Your claim lasts for a limited time. `whoami` renews it. If you lose the claim
 you will be told when you submit.
