@@ -171,3 +171,11 @@ running `fig.pyz whoami --hook`", which the test author read as literal text.
 Owner's decision: the test is wrong. The examples now say "the fig hook", a
 hook whose command is exactly C-309's; C-309's test target is reopened.
 
+| C-309.test (dispute 2) | 2 | PASS | the hook is matched by its exact command |
+| C-307.build, C-308.build, C-309.build | 1, 1, 2 | PASS | 14 new tests; regression 141 passed |
+
+After the owner read the skill text, one sentence was sent back: it told a
+worker to retry "if the target failed", but a worker never sees its verdict.
+fig's own repository now has its skill (`fig skill install`); `docs/worker.md`
+was removed in favour of it.
+

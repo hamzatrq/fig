@@ -34,6 +34,8 @@ fig's judge checked out the commit, ran the locked tests and they passed.
   board takes the recommended option and records it as an assumption.
 - **Knows what changed.** Publish an edited spec and only the targets whose
   packet changed go back to unbuilt.
+- **Reminds each session of its job.** `fig whoami` says who the session is
+  and what it holds; the installed hook runs it after every compaction.
 - **Shows you the state in plain words** at `/` of the board: coverage per
   journey, and an inbox of questions you answer with one press.
 
@@ -68,7 +70,18 @@ Judge (where the project's tests can run):
 FIG_BOARD_URL=… FIG_TOKEN=<runner token> fig judge --repo /path/to/project
 ```
 
-Workers: give each agent session [`docs/worker.md`](docs/worker.md).
+Agent sessions: run this once in the project and commit the result.
+
+```bash
+fig skill install
+```
+
+It writes a skill to `.agents/skills/fig/` (read by Codex, Gemini CLI and
+Antigravity) and `.claude/skills/fig/` (read by Claude Code), each with a
+self-contained `fig.pyz` that needs only Python, plus a Claude Code hook that
+runs `whoami` when a session starts, resumes or is compacted. A session asks
+you once for the board address and a worker token and saves them with
+`fig init`. Nothing has to be installed in the vendor's session.
 
 ## The spec format, in one screen
 
