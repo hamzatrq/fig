@@ -3,7 +3,9 @@
 The examples use the shop spec and the cast of the board module. "A settings
 file" is a file named by `FIG_CONFIG` in an empty directory. "The bundled
 command" is `scripts/fig.pyz` of a skill bundle, run with Python in isolated
-mode and without site packages, so no installed fig can be used.
+mode and without site packages, so no installed fig can be used. "No fig
+variable set" means none of the four variables is set and `FIG_CONFIG` names a
+file that does not exist.
 
 ## E-370  Saving the settings once
 Checks: C-307
@@ -62,7 +64,7 @@ Then the output has the line `# C-1.test (test) attempt 1 of 3, state waiting` a
 Checks: C-308
 
 Given a running board with the shop spec published
-When `fig whoami --hook` runs with no fig variable set; with all four set but the board stopped; and `fig whoami` runs without `FIG_WORKER`
+When `fig whoami --hook` runs with no fig variable set; with all four set but the board stopped; and `fig whoami` runs with the other three variables set but not `FIG_WORKER`
 Then the first prints nothing and exits 0; the second prints `fig: cannot reach the board at <board>` and exits 0
 And the third exits 2 with `error: CONFIG: FIG_WORKER is not set`
 
@@ -81,7 +83,7 @@ Checks: C-309
 
 Given a project set up with `fig skill install`, a copy of its `.agents/skills/fig` folder in another directory, and a running board with the shop spec published
 When the bundled command of the copy runs `claim` for `ann` with only the four fig variables set, then `spec lint --spec <the shop spec>`, then `board serve`
-Then the claim prints `# C-1.test (test) attempt 1 of 3, state claimed`; the lint prints `ok: 16 items`; `board serve` exits 2
+Then the claim prints `# C-1.test (test) attempt 1 of 3, state claimed`; the lint prints `ok: 16 items`; `board serve` exits 2 and standard error contains `full installation`
 
 ## E-392  Existing settings are kept and a second run changes nothing
 Checks: C-309

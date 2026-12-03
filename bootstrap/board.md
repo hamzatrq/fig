@@ -144,3 +144,19 @@ Screenshot: `docs/fig_on_itself.png`.
 | Disputes | 1, settled by the owner |
 | Spec changes after freeze | 2, both from problems found while building or running |
 | Questions to the owner | 0 |
+
+## Adding the agent skill (J-8)
+
+Asked by the owner after v1: "so no skill or plugin?". A research pass on the
+three vendors' documentation found that a skill folder committed to the project
+reaches every vendor (`.agents/skills/` for Codex, Gemini CLI and Antigravity;
+`.claude/skills/` for Claude Code), while plugins are installed per user and,
+per Claude's docs, do not reach its cloud sessions. The addition went through
+the same method: journey J-8, items EN-302, EN-303, C-307, C-308, C-309 and
+13 examples; fig's own lint caught one unlinked mention while writing them.
+
+One blind reader derived all 13 examples: 3 findings, all accepted (which
+commands need the board variables; what "no fig variable set" means given the
+settings file; an exit code that could not tell a bundled board from a missing
+token). Spec frozen at the commit that adds this entry.
+

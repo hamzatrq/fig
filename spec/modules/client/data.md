@@ -8,12 +8,13 @@ variable the environment does not set, from the settings file:
 
 | Variable | Needed by | Meaning |
 |---|---|---|
-| `FIG_BOARD_URL` | every command | address of the board, such as `https://board.example.com` |
-| `FIG_TOKEN` | every command | the token for the role the session has |
+| `FIG_BOARD_URL` | every command that talks to the board except `init` | address of the board, such as `https://board.example.com` |
+| `FIG_TOKEN` | every command that talks to the board except `init` | the token for the role the session has |
 | `FIG_WORKER` | `claim`, `submit`, `ask`, `whoami` | the worker's name |
 | `FIG_VENDOR` | `claim`, `whoami` | the worker's vendor |
 
-A command checks the variables it needs in the order of the table, before it
+`init`, `skill install`, the `spec` commands and `board serve` check none of
+these variables. A command checks the variables it needs in the order of the table, before it
 contacts the board, and reports only the first one that is missing.
 
 Every client command accepts `--json`. It changes one thing: after a successful
@@ -58,5 +59,5 @@ The skill bundle is a folder named `fig` holding two files:
   `python3 <this folder>/scripts/fig.pyz <command>`.
 - `scripts/fig.pyz`: a Python zip application holding every `fig` command
   except `fig board`. It runs on Python 3.11 or newer with nothing else
-  installed. `fig board` from it exits 2 saying the board needs the full
-  installation. Building it twice from the same fig gives the same bytes.
+  installed. `fig board` from it exits 2 with a message on standard error that contains
+  `full installation`. Building it twice from the same fig gives the same bytes.
