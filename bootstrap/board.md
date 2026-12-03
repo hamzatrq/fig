@@ -105,3 +105,19 @@ build targets of C-402 and C-403 stale: new tests first, then the fix.
 
 All 27 items verified. `tools/gate`: 142 tests pass (2 unit, 140 acceptance).
 
+### Self-hosting run 1
+
+`bootstrap/selfhost.sh` published fig's own spec (236 items) to a fresh board
+started with `fig board serve`. Two worker identities of different vendors
+claimed every target with `fig claim` and handed in the current commit with
+`fig submit`; `fig judge` checked each one out and ran its gates.
+
+Result: 54 of 54 targets passed on the first attempt; status
+`27 of 27 items verified, 0 cards open, questions 0/20`.
+
+The status output showed one bug no test had caught: under journey J-5 the
+board listed `S-502` before `C-403`. C-209 says a journey's items are in
+natural order; the board used file order. The shop spec has only one module,
+so every board test passed. Like spec change 1, it goes through the method:
+a new example (E-293, C-209), a test written from it, then the fix.
+

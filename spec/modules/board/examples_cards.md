@@ -194,3 +194,10 @@ Checks: C-213
 Given a board started with `fig board serve` that had the shop spec published as `r1` and was then stopped
 When the board is started again with the same `FIG_DB`
 Then its status has `revision` `r1` and it lists six targets
+
+## E-293  Items under a journey are in natural order across files
+Checks: C-209
+
+Given the shop spec with one more file, `modules/admin/screens.md`, holding a screen `S-2` that serves `J-1` and an example `E-5` that checks `S-2`
+When the author publishes it and the owner reads the status
+Then the items of `J-1` are `C-1`, `S-1`, `S-2` in that order, although `S-2` is in a file that comes first by path
