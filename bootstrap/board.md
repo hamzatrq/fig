@@ -61,3 +61,12 @@ on a build that changes one of them fails.
 
 ### Build targets
 
+| Target | Attempt | Verdict | Report |
+|---|---|---|---|
+| C-101.build | 1 | PASS | 19 passed |
+| C-102.build | 1 | PASS | 7 passed |
+| C-103.build | 1 | PASS | 5 passed |
+
+After the specs module passed, it was run on fig's own spec: `ok: 234 items`,
+54 targets. Until then the spec had only been checked by a throwaway script.
+
