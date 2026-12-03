@@ -132,50 +132,26 @@ targets went back to unbuilt; fig's judge verified both; status
 `27 of 27 items verified`, with J-5 now listing `C-403` before `S-502`.
 Screenshot: `docs/fig_on_itself.png`.
 
+### Self-hosting run 3 (the bundled command only)
+
+The same board received the spec with J-8 added:
+`256 items, 6 created, 14 changed, 0 removed, 40 unchanged`. Created: the six
+targets of C-307..C-309. Changed: the twelve of C-301..C-306 and the two of
+C-401, because they link to EN-301, which gained the settings file. Every
+worker and judge command ran as
+`python3 -I -S .agents/skills/fig/scripts/fig.pyz`, with no fig installed to
+fall back on. 20 of 20 passed on the first attempt; status
+`30 of 30 items verified, 0 cards open, questions 0/20`.
+
 ## Totals
 
 | | |
 |---|---|
-| Spec | 237 items: 7 journeys in scope, 8 later; 27 contracts and screens; 136 examples |
-| Acceptance tests | 141, in 30 locked files, written before the code they test |
-| Code | about 2,750 lines of Python and one 21 KB page |
-| Targets | 54, all verified by the hand-played judge and then by fig's own judge |
-| Attempts that failed the judge | 1 (C-302, settled by dispute 1) |
-| Disputes | 1, settled by the owner |
-| Spec changes after freeze | 2, both from problems found while building or running |
+| Spec | 256 items: 8 journeys in scope, 8 later; 30 contracts and screens; 149 examples |
+| Acceptance tests | 155, in 33 locked files, written before the code they test |
+| Code | about 3,000 lines of Python, one 21 KB page, the skill text |
+| Targets | 60, all verified by the hand-played judge and then by fig's own judge |
+| Attempts that failed the judge | 2 (C-302 and C-309, each settled by a dispute) |
+| Disputes | 2, settled by the owner: one for the board, one against a test |
+| Spec changes after freeze | 3: two from problems found while building or running, one new journey asked for by the owner |
 | Questions to the owner | 0 |
-
-## Adding the agent skill (J-8)
-
-Asked by the owner after v1: "so no skill or plugin?". A research pass on the
-three vendors' documentation found that a skill folder committed to the project
-reaches every vendor (`.agents/skills/` for Codex, Gemini CLI and Antigravity;
-`.claude/skills/` for Claude Code), while plugins are installed per user and,
-per Claude's docs, do not reach its cloud sessions. The addition went through
-the same method: journey J-8, items EN-302, EN-303, C-307, C-308, C-309 and
-13 examples; fig's own lint caught one unlinked mention while writing them.
-
-One blind reader derived all 13 examples: 3 findings, all accepted (which
-commands need the board variables; what "no fig variable set" means given the
-settings file; an exit code that could not tell a bundled board from a missing
-token). Spec frozen at the commit that adds this entry.
-
-| C-307.build, C-308.build | 1 | PASS | |
-| C-309.build | 1 | FAIL TESTS_FAILED | E-392 and E-394 look for the text `fig.pyz whoami --hook`; the command C-309 requires has a quote after `fig.pyz` |
-
-### Dispute 2: how the tests recognise the fig hook
-
-The builder kept the command exactly as C-309 gives it and disputed two tests
-instead of changing the command to suit them. The examples had said "the hook
-running `fig.pyz whoami --hook`", which the test author read as literal text.
-Owner's decision: the test is wrong. The examples now say "the fig hook", a
-hook whose command is exactly C-309's; C-309's test target is reopened.
-
-| C-309.test (dispute 2) | 2 | PASS | the hook is matched by its exact command |
-| C-307.build, C-308.build, C-309.build | 1, 1, 2 | PASS | 14 new tests; regression 141 passed |
-
-After the owner read the skill text, one sentence was sent back: it told a
-worker to retry "if the target failed", but a worker never sees its verdict.
-fig's own repository now has its skill (`fig skill install`); `docs/worker.md`
-was removed in favour of it.
-
