@@ -109,3 +109,86 @@ def test_e505_the_view_follows_the_board_without_a_reload(page, live_board):
     r = live.claim("ann", "C-1.test")
     assert r.status_code == 200 and r.json()["target"]
     expect(row(page, "C-1")).to_contain_text("Tests: in progress", timeout=WAIT)
+
+
+WARNING = "Handed-in work is waiting and the judge is not running."
+
+
+def test_e506_when_the_judge_last_checked_in(page, live_board, clock):
+    """E-506: shows elapsed minutes since judge check-in, or not checked in yet."""
+    live1 = live_board()
+    assert live1.publish().status_code == 200
+    assert live1.get("runner", "/api/judge/queue").status_code == 200
+
+    clock.advance(minutes=7)
+    connect(page, live1)
+    expect(page.get_by_text("Judge last checked in 7 minutes ago")).to_be_visible()
+    body = page.inner_text("body")
+    assert WARNING not in body
+    assert body.index("0 of 3 items verified") < body.index("Judge last checked in 7 minutes ago")
+    assert body.index("Judge last checked in 7 minutes ago") < body.index("Shopper places an order")
+
+    live2 = live_board()
+    assert live2.publish().status_code == 200
+    connect(page, live2)
+    expect(page.get_by_text("The judge has not checked in yet")).to_be_visible()
+    assert WARNING not in page.inner_text("body")
+
+
+def test_e507_work_waiting_for_a_judge_that_is_not_running(page, live_board, clock):
+    """E-507: warning appears when work has waited >10m with no judge, and clears live once judge checks in."""
+    live = live_board()
+    assert live.publish().status_code == 200
+    live.hand_in("ann", "C-1.test")
+
+    clock.advance(minutes=11)
+    connect(page, live)
+    expect(page.get_by_text("The judge has not checked in yet")).to_be_visible()
+    expect(page.get_by_text(WARNING)).to_be_visible()
+
+    assert live.get("runner", "/api/judge/queue").status_code == 200
+    expect(page.get_by_text("Judge last checked in less than a minute ago")).to_be_visible(timeout=WAIT)
+    expect(page.get_by_text(WARNING)).to_have_count(0, timeout=WAIT)
+
+
+def test_e508_warning_starts_after_ten_minutes(page, live_board, clock):
+    """E-508: at 10 minutes no warning is shown; at 11 minutes the warning appears."""
+    live = live_board()
+    assert live.publish().status_code == 200
+    assert live.get("runner", "/api/judge/queue").status_code == 200
+    live.hand_in("ann", "C-1.test")
+
+    clock.advance(minutes=10)
+    connect(page, live)
+    expect(page.get_by_text("Judge last checked in 10 minutes ago")).to_be_visible()
+    assert WARNING not in page.inner_text("body")
+
+    clock.advance(minutes=1)
+    page.reload()
+    expect(page.get_by_text("Judge last checked in 11 minutes ago")).to_be_visible()
+    expect(page.get_by_text(WARNING)).to_be_visible()
+
+
+def test_s501_judge_rounding_singular_and_warning_requires_waiting_over_10m(page, live_board, clock):
+    """S-501: whole minutes round down, 1 minute is singular, and warning requires waiting_since > 10m."""
+    live = live_board()
+    assert live.publish().status_code == 200
+    assert live.get("runner", "/api/judge/queue").status_code == 200
+
+    # 59 seconds -> still less than a minute ago.
+    clock.advance(seconds=59)
+    connect(page, live)
+    expect(page.get_by_text("Judge last checked in less than a minute ago")).to_be_visible()
+
+    # 1 minute 45 seconds -> rounded down to singular "1 minute ago".
+    clock.advance(seconds=46)
+    page.reload()
+    expect(page.get_by_text("Judge last checked in 1 minute ago")).to_be_visible()
+
+    # 15 minutes since seen_at, but work only waiting 5 minutes -> no warning.
+    clock.advance(minutes=8, seconds=15)  # 10:10
+    live.hand_in("ann", "C-1.test")
+    clock.advance(minutes=5)  # 10:15
+    page.reload()
+    expect(page.get_by_text("Judge last checked in 15 minutes ago")).to_be_visible()
+    assert WARNING not in page.inner_text("body")
