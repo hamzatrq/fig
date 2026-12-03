@@ -159,3 +159,18 @@ def test_e394_the_hook_reminds_a_worker_session(live_board, run_fig, tmp_path):
     r = run(clean_env({"FIG_CONFIG": _cfg(tmp_path), "CLAUDE_PROJECT_DIR": str(project)}))
     assert r.returncode == 0, r.stderr
     assert r.stdout == ""
+
+
+def test_c309_skill_tells_a_session_when_to_wait_and_when_to_stop(run_fig, tmp_path):
+    """C-309 / EN-303: the skill text tells a session to claim again with --wait 600 on a
+    `nothing to claim yet:` line and to stop at once only on `nothing to claim` (as in E-390's install)."""
+    project = tmp_path / "proj"
+    project.mkdir()
+    r = _install(run_fig, tmp_path, project)
+    assert r.returncode == 0, r.stderr
+    text = (project / ".claude/skills/fig/SKILL.md").read_text(encoding="utf-8")
+    assert "nothing to claim yet:" in text
+    assert "--wait 600" in text
+    without_yet = text.replace("nothing to claim yet:", "")
+    assert "nothing to claim" in without_yet
+    assert "python3 <this folder>/scripts/fig.pyz" in text
