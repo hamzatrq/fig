@@ -141,3 +141,89 @@ def test_e514_no_developer_text(page, live_board):
     text = page.inner_text("body")
     for bad in ("{", "Traceback", "undefined", "null", "NetworkError"):
         assert bad not in text, bad
+
+
+def test_s502_detail_hides_when_pressed_again(page, live_board):
+    """S-502: pressing Details a second time hides the detail text again."""
+    live = live_board()
+    assert live.publish().status_code == 200
+    live.verify("ann", "C-1.test")
+    assert live.claim("oz", "C-1.build").status_code == 200
+    r = live.submit("oz", "C-1.build", commit=None, dispute="test_place expects fee 7")
+    assert r.status_code == 200, r.text
+    connect(page, live)
+
+    page.get_by_role("link", name="Inbox (1)").click()
+    detail = page.get_by_text("test_place expects fee 7")
+    assert "test_place expects fee 7" not in page.inner_text("body")
+
+    toggle = page.get_by_text("Details", exact=True)
+    toggle.click()
+    expect(detail).to_be_visible()
+
+    toggle.click()
+    expect(detail).to_be_hidden()
+
+
+def test_s502_open_and_answered_order_and_empty_sections(page, live_board):
+    """S-502: open cards are lowest ID first, answered cards highest ID first, empty sections omitted."""
+    live = live_board()
+    assert live.publish().status_code == 200
+    r1 = live.ask("ann", question="First open question?",
+                  options=[{"key": "a", "label": "Alpha"},
+                           {"key": "b", "label": "Beta"}],
+                  recommended="a")
+    assert r1.status_code == 201, r1.text
+    r2 = live.ask("oz", question="Second open question?",
+                  options=[{"key": "a", "label": "Gamma"},
+                           {"key": "b", "label": "Delta"}],
+                  recommended="b")
+    assert r2.status_code == 201, r2.text
+    connect(page, live)
+
+    page.get_by_role("link", name="Inbox (2)").click()
+    expect(page.get_by_text("First open question?")).to_be_visible()
+    expect(page.get_by_text("Second open question?")).to_be_visible()
+
+    body = page.inner_text("body")
+    assert body.index("First open question?") < body.index("Second open question?")
+    assert "Answered" not in body
+    assert "Assumptions made for you" not in body
+
+    page.get_by_role("button", name="Alpha").click()
+    expect(page.get_by_text("You chose: Alpha")).to_be_visible()
+
+    page.get_by_role("button", name="Delta").click()
+    expect(page.get_by_text("Nothing needs you right now.")).to_be_visible()
+    expect(page.get_by_text("You chose: Delta")).to_be_visible()
+
+    body = page.inner_text("body")
+    assert "Answered" in body
+    assert "Assumptions made for you" not in body
+    assert body.index("Second open question?") < body.index("First open question?")
+
+
+def test_s502_assumptions_highest_id_first(page, live_board):
+    """S-502: assumptions are listed highest card ID first."""
+    live = live_board({"question_budget": 0})
+    assert live.publish().status_code == 200
+    r1 = live.ask("ann", question="First assumed question?",
+                  options=[{"key": "a", "label": "Alpha"},
+                           {"key": "b", "label": "Beta"}],
+                  recommended="a")
+    assert r1.status_code == 201, r1.text
+    r2 = live.ask("oz", question="Second assumed question?",
+                  options=[{"key": "a", "label": "Gamma"},
+                           {"key": "b", "label": "Delta"}],
+                  recommended="b")
+    assert r2.status_code == 201, r2.text
+    connect(page, live)
+
+    page.get_by_role("link", name="Inbox").click()
+    expect(page.get_by_text("Assumptions made for you")).to_be_visible()
+    expect(page.get_by_text("Assumed: Alpha")).to_be_visible()
+    expect(page.get_by_text("Assumed: Delta")).to_be_visible()
+
+    body = page.inner_text("body")
+    assert "Answered" not in body
+    assert body.index("Second assumed question?") < body.index("First assumed question?")
