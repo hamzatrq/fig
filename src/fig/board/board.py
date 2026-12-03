@@ -116,11 +116,13 @@ class Board:
             if code:
                 raise Refusal(409, code, f"{worker} may not claim {target_id}: {code}.")
             return self._claim_answer(lifecycle.claim(target, worker, vendor, self.now))
-        ready = [t for t in store.targets() if t["state"] == "ready"]
+        targets = store.targets()
+        ready = [t for t in targets if t["state"] == "ready"]
         for target in sorted(ready, key=lambda t: t["kind"] != "build"):
             if claim_rule(target, vendor, store, self.settings, worker) is None:
                 return self._claim_answer(lifecycle.claim(target, worker, vendor, self.now))
-        return {"target": None}
+        in_progress = sum(1 for t in targets if t["state"] in ("claimed", "submitted"))
+        return {"target": None, "in_progress": in_progress}
 
     def _claim_answer(self, target: dict) -> dict:
         return {"target": views.target_json(target, self.settings),
