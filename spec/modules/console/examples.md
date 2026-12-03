@@ -62,6 +62,14 @@ When the clock is at 10:11 and the owner opens the console
 Then the page shows "The judge has not checked in yet" and "Handed-in work is waiting and the judge is not running."
 And after the runner reads the queue, within 15 seconds and without a reload the page shows "Judge last checked in less than a minute ago" and not the warning
 
+## E-508  The warning starts after ten minutes
+Checks: S-501
+
+Given a board with the shop spec published where the runner read the queue at 10:00 and `ann` handed in `C-1.test` at 10:00
+When the clock is at 10:10 and the owner opens the console
+Then the page shows "Judge last checked in 10 minutes ago" and not "Handed-in work is waiting and the judge is not running."
+And when the clock is at 10:11 and the page is reloaded it shows "Judge last checked in 11 minutes ago" and "Handed-in work is waiting and the judge is not running."
+
 ## E-510  An empty inbox
 Checks: S-502
 

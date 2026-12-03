@@ -164,16 +164,18 @@ When `fig judge --repo P --source D --once` runs with the runner token
 Then it exits 2 with `error: CLONE: D` on standard error, where `D` is the path as given
 And nothing exists at `P`
 
-## E-434  The read token is not kept
+## E-434  A private repository is cloned with the read token, which is not kept
 Checks: C-404
 
-Given `ann` handed in `C-1.test` at a commit of the shop repository that has `tests/spec/test_c_1.py` naming `E-1` and `E-2` and `FIG_GIT_TOKEN` set to `tok-e434-secret`
-When `fig judge --repo <a directory that does not exist yet> --source <the shop repository's path> --once` runs with the runner token
+Given `ann` handed in `C-1.test` at a commit of the shop repository that has `tests/spec/test_c_1.py` naming `E-1` and `E-2`
+And a local HTTP server that serves the shop repository to git at an `http://` address only to requests with basic authentication `x-access-token` and `tok-e434-secret`
+When `fig judge --repo <a directory that does not exist yet> --source <that address> --once` runs with the runner token and `FIG_GIT_TOKEN` set to `tok-e434-secret`
 Then it prints `C-1.test PASS`
 And `tok-e434-secret` appears in none of the files under that directory, in neither its standard output nor its standard error, and not in the target's `last_report`
+And the same command with `FIG_GIT_TOKEN` not set exits 2 with `error: CLONE: <that address>`
 
 ## E-435  The judge waits for a board that is away
-Checks: C-401
+Checks: C-405
 
 Given a judge started without `--once`, with `--interval 1`, on the shop repository and a board address where nothing answers yet
 When 3 seconds later a board starts at that address with the shop spec published and `ann` hands in `C-1.test` at a commit of the shop repository that has `tests/spec/test_c_1.py` naming `E-1` and `E-2`
@@ -181,8 +183,23 @@ Then within 30 seconds the judge prints `C-1.test PASS` and is still running
 And its standard error contains `board unreachable, retrying`
 
 ## E-436  With --once an unreachable board is an error
-Checks: C-401
+Checks: C-405
 
 Given a board address where nothing answers
 When the judge runs on the shop repository with `--once`
 Then it exits 2 with a line starting `error: UNREACHABLE:` on standard error
+
+## E-437  A server error is the board being away, not a refusal
+Checks: C-405
+
+Given a judge started without `--once`, with `--interval 1`, on the shop repository, whose board address answers every request with HTTP status 502 for its first 3 seconds
+When after that a board with the shop spec published answers at that address and `ann` hands in `C-1.test` at a commit of the shop repository that has `tests/spec/test_c_1.py` naming `E-1` and `E-2`
+Then within 30 seconds the judge prints `C-1.test PASS` and is still running
+And its standard error contains `board unreachable, retrying`
+
+## E-438  A verdict the board no longer wants
+Checks: C-405
+
+Given `ann` handed in `C-1.test` at a commit of the shop repository that has `tests/spec/test_c_1.py` naming `E-1` and `E-2`, and the author published the spec with one word changed in the body of `C-1` after the judge read the queue and before it recorded the verdict
+When the judge records the verdict and is answered 409
+Then it prints nothing for `C-1.test`, and with `--once` exits 0

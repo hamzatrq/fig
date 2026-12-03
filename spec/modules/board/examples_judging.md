@@ -137,7 +137,7 @@ Then the answer is 200 with `now` `2026-12-03T10:06:00Z`, `seen_at` null and `wa
 Checks: C-214
 
 Given `ann` handed in `C-1.test` at 10:05
-When the runner reads the queue at 10:07, a worker reads `/api/status` at 10:08 and the runner records a pass for it at 10:09
+When the runner reads the queue at 10:07, a worker reads `/api/status` and the runner reads `/api/judge` at 10:08, and the runner records a pass for it at 10:09
 Then `/api/judge` read at 10:07 has `seen_at` `2026-12-03T10:07:00Z`
 And read at 10:08 it still has `seen_at` `2026-12-03T10:07:00Z`
 And read at 10:09 it has `seen_at` `2026-12-03T10:09:00Z` and `waiting_since` null
@@ -148,3 +148,10 @@ Checks: C-214
 Given a board with the shop spec published
 When `/api/judge` is read with each of the four tokens and without a token
 Then the four answers are 200 and the last is 401 `UNAUTHORIZED`
+
+## E-288  A refused verdict still counts, a void submission does not wait
+Checks: C-214
+
+Given `ann` handed in `C-1.test` at 10:05 and the author published the spec with one word changed in the body of `C-1` at 10:06
+When the runner records a pass for that submission at 10:07 and is refused
+Then `/api/judge` read at 10:07 has `seen_at` `2026-12-03T10:07:00Z` and `waiting_since` null

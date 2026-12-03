@@ -141,10 +141,11 @@ Uses: C-204, C-205, EN-203, EN-205
 
 Answer 200: `{"now": <time>, "seen_at": <time or null>, "waiting_since": <time or null>}`.
 
-`now` is the board's current time. `seen_at` is the time of the last request the
-board accepted from the runner role, reading the queue or recording a verdict,
-or `null` when there has been none. `waiting_since` is the time at which the
-oldest submission still waiting for a verdict was handed in, or `null` when no
-submission is waiting.
+`now` is the board's current time. `seen_at` is the time of the last request
+to `GET /api/judge/queue` or `POST /api/verdicts` made with the runner token,
+whatever the answer, or `null` when there has been none; no other request
+changes it. `waiting_since` is the `created_at` of the lowest-numbered
+submission with status `pending`, the first entry of the judge's queue, or
+`null` when there is none.
 
 `seen_at` survives a restart of the board.
