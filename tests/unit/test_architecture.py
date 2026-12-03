@@ -36,4 +36,5 @@ def test_light_packages_import_only_the_standard_library():
 def test_dispatcher_names_every_command():
     from fig.cli.main import COMMANDS
 
-    assert set(COMMANDS) == {"spec", "board", "sync", "claim", "submit", "ask", "show", "status", "judge"}
+    assert set(COMMANDS) == {"spec", "board", "sync", "claim", "submit", "ask", "show", "status",
+                             "init", "whoami", "skill", "judge"}

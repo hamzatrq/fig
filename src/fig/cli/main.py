@@ -20,6 +20,9 @@ COMMANDS = {
     "ask": "fig.client.cli",
     "show": "fig.client.cli",
     "status": "fig.client.cli",
+    "init": "fig.client.cli",
+    "whoami": "fig.client.cli",
+    "skill": "fig.client.cli",
     "judge": "fig.judge.cli",
 }
 
@@ -29,6 +32,8 @@ USAGE = """usage: fig <command> [options]
   sync                       publish the spec to the board
   claim | submit | ask       take work, hand it in, ask the owner
   show | status              read an item, read project status
+  init | whoami              save the board settings, see what this session holds
+  skill install              set a project up for agent sessions
   judge                      check handed-in work and record verdicts
   board serve                start the board
 """
@@ -43,7 +48,14 @@ def main(argv: list[str] | None = None) -> int:
     if module_name is None:
         sys.stderr.write(f"fig: unknown command {argv[0]!r}\n{USAGE}")
         return 2
-    module = importlib.import_module(module_name)
+    try:
+        module = importlib.import_module(module_name)
+    except ModuleNotFoundError as exc:
+        if argv[0] != "board":
+            raise
+        sys.stderr.write(f"fig: the board needs the full installation of fig "
+                         f"with its web packages ({exc.name} is missing)\n")
+        return 2
     return int(module.main(argv))
 
 

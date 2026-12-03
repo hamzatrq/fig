@@ -16,6 +16,7 @@ import os
 import socket
 import subprocess
 import sys
+import tempfile
 import threading
 import time
 from datetime import datetime, timedelta, timezone
@@ -44,9 +45,18 @@ GOOD_COMMIT = "0123456789abcdef0123456789abcdef01234567"
 # Environment and the command line
 # --------------------------------------------------------------------------
 
+# An empty home directory for every command a test runs, so a settings file in
+# the real home directory (~/.fig.env) can never leak into a test.
+EMPTY_HOME = tempfile.mkdtemp(prefix="fig-test-home-")
+
+
 def clean_env(extra: dict | None = None) -> dict:
-    """The process environment without any FIG_ variable, with fig importable."""
+    """The process environment without any FIG_ variable, with fig importable.
+
+    HOME is an empty directory unless `extra` sets it.
+    """
     env = {k: v for k, v in os.environ.items() if not k.startswith("FIG_")}
+    env["HOME"] = EMPTY_HOME
     env.pop("PORT", None)
     env["PYTHONPATH"] = str(SRC)
     env["PYTHONUNBUFFERED"] = "1"

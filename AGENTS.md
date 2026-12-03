@@ -41,7 +41,7 @@ the checks for it and recorded a pass.
 | Path | Holds | May import |
 |---|---|---|
 | `src/fig/specs/` | reading, checking, packets, targets; `cli.py` for `fig spec …` | standard library only |
-| `src/fig/client/` | `fig sync`, `claim`, `submit`, `ask`, `show`, `status` in `cli.py` | standard library, `fig.specs` |
+| `src/fig/client/` | `fig sync`, `claim`, `submit`, `ask`, `show`, `status`, `init`, `whoami`, `skill` in `cli.py`; the skill text in `skill/SKILL.md` | standard library, `fig.specs` |
 | `src/fig/judge/` | `fig judge` in `cli.py` | standard library, `fig.specs`, `fig.client` |
 | `src/fig/board/` | the web application (`app.py` with `create_app`), `cli.py` for `fig board serve`, `static/` for the console | anything, including `fig.specs` |
 | `src/fig/cli/main.py` | the command dispatcher; do not change | standard library |
