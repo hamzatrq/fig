@@ -1,0 +1,10 @@
+.git
+.agents
+.claude
+bootstrap
+docs
+spec
+tests
+tools
+**/__pycache__
+*.db
