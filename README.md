@@ -53,6 +53,10 @@ export FIG_DB=/data/fig.db
 fig board serve --host 0.0.0.0
 ```
 
+Or deploy the `Dockerfile` in this repository (Railway builds it as is): set the
+four tokens as variables, each a different random string, and mount a volume
+at `/data`. The board serves on `$PORT` and answers `/healthz` for health checks.
+
 Your project needs a `spec/` directory in fig's format (see `spec/` here for a
 full example: fig's own spec) and optionally a `fig.toml` (see this repository's).
 
