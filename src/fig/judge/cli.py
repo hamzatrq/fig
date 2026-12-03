@@ -39,12 +39,17 @@ def handle_queue(url: str, token: str, repo: Path) -> None:
     queue = board_api.request(url, token, "GET", "/api/judge/queue")["queue"]
     for entry in queue:
         verdict = judge_entry(repo, entry)
-        board_api.request(url, token, "POST", "/api/verdicts", {
-            "submission": entry["submission"],
-            "result": "pass" if verdict.passed else "fail",
-            "report": verdict.report,
-            "locks": verdict.locks,
-        })
+        try:
+            board_api.request(url, token, "POST", "/api/verdicts", {
+                "submission": entry["submission"],
+                "result": "pass" if verdict.passed else "fail",
+                "report": verdict.report,
+                "locks": verdict.locks,
+            })
+        except board_api.BoardRefused as refusal:
+            if refusal.status in (404, 409):  # the board no longer wants this verdict (C-405)
+                continue
+            raise
         print(f"{entry['target']} {'PASS' if verdict.passed else 'FAIL ' + verdict.code}", flush=True)
 
 
@@ -66,15 +71,18 @@ def main(argv: list[str]) -> int:
         sys.stderr.write(f"error: {args.repo} is not a git repository\n")
         return 2
     url, token = os.environ["FIG_BOARD_URL"], os.environ["FIG_TOKEN"]
-    try:
-        while True:
+    while True:
+        try:
             handle_queue(url, token, repo)
+        except board_api.BoardRefused as refusal:
+            sys.stderr.write(f"error: {refusal}\n")
+            return 1
+        except board_api.BoardUnreachable as unreachable:
             if args.once:
-                return 0
-            time.sleep(args.interval)
-    except board_api.BoardRefused as refusal:
-        sys.stderr.write(f"error: {refusal}\n")
-        return 1
-    except board_api.BoardUnreachable as unreachable:
-        sys.stderr.write(f"error: UNREACHABLE: {unreachable}\n")
-        return 2
+                sys.stderr.write(f"error: UNREACHABLE: {unreachable}\n")
+                return 2
+            sys.stderr.write("board unreachable, retrying\n")
+            sys.stderr.flush()
+        if args.once:
+            return 0
+        time.sleep(args.interval)
