@@ -1,0 +1,16 @@
+# fig's judge as a service, with the tools fig's own tests need
+# (decision D-8: the judge runs in the project's own container).
+FROM python:3.13-slim
+
+RUN apt-get update && apt-get install -y --no-install-recommends git \
+    && rm -rf /var/lib/apt/lists/*
+
+WORKDIR /app
+COPY pyproject.toml README.md ./
+COPY src ./src
+COPY tools/judge-service ./judge-service
+RUN pip install --no-cache-dir ".[board,dev]" \
+    && python -m playwright install --with-deps chromium
+
+# FIG_BOARD_URL, FIG_TOKEN (runner) and FIG_JUDGE_SOURCE come from the service's variables.
+CMD ["sh", "/app/judge-service"]

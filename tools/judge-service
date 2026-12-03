@@ -1,0 +1,18 @@
+#!/bin/sh
+# Runs fig's judge as a long-lived service: clone the project once, then judge
+# for ever, starting the judge again whenever it exits (for example while the
+# board restarts).
+set -u
+REPO=/work/repo
+mkdir -p /work
+until [ -d "$REPO/.git" ]; do
+  if git clone --quiet --no-checkout "$FIG_JUDGE_SOURCE" "$REPO"; then break; fi
+  rm -rf "$REPO"
+  echo "judge-service: clone failed; trying again in 30 seconds"
+  sleep 30
+done
+while true; do
+  fig judge --repo "$REPO" --interval "${FIG_JUDGE_INTERVAL:-15}"
+  echo "judge-service: the judge exited with $?; starting it again in 20 seconds"
+  sleep 20
+done
