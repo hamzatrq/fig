@@ -1,0 +1,230 @@
+"""The board's web application: authentication, request checking and error bodies."""
+
+from __future__ import annotations
+
+import re
+from datetime import datetime, timezone
+from hmac import compare_digest
+from pathlib import Path
+from typing import Callable
+
+from fastapi import Depends, FastAPI, Request
+from fastapi.exceptions import RequestValidationError
+from fastapi.responses import FileResponse, JSONResponse
+from starlette.exceptions import HTTPException as StarletteHTTPException
+
+from fig.board.board import Board
+from fig.board.errors import Refusal
+from fig.board.lifecycle import Settings
+
+INDEX = Path(__file__).parent / "static" / "index.html"
+NAME_FORM = re.compile(r"^[A-Za-z0-9_.-]{1,64}$")
+ALL_ROLES = ("owner", "author", "worker", "runner")
+SETTING_TYPES = {"attempt_budget": int, "lease_minutes": int, "question_budget": int,
+                 "require_different_vendor": bool}
+
+
+def bad_request(message: str) -> Refusal:
+    return Refusal(400, "BAD_REQUEST", message)
+
+
+# ---- reading a request body ---------------------------------------------
+
+class Body:
+    """A JSON object from a request, read field by field with the form EN-205 asks for."""
+
+    def __init__(self, data: dict):
+        self.data = data
+
+    @classmethod
+    async def read(cls, request: Request) -> Body:
+        try:
+            data = await request.json()
+        except ValueError:
+            raise bad_request("The body is not valid JSON.")
+        if not isinstance(data, dict):
+            raise bad_request("The body must be a JSON object.")
+        return cls(data)
+
+    def text(self, name: str, *, required: bool = True, empty: bool = True) -> str | None:
+        value = self.data.get(name)
+        if value is None:
+            if required:
+                raise bad_request(f"{name} is required.")
+            return None
+        if not isinstance(value, str) or (not empty and not value):
+            raise bad_request(f"{name} must be a{'' if empty else ' non-empty'} string.")
+        return value
+
+    def name(self, name: str) -> str:
+        value = self.text(name)
+        if not NAME_FORM.match(value):
+            raise bad_request(f"{name} must be 1 to 64 letters, digits, _, . or -.")
+        return value
+
+    def boolean(self, name: str, default: bool) -> bool:
+        value = self.data.get(name, default)
+        if not isinstance(value, bool):
+            raise bad_request(f"{name} must be true or false.")
+        return value
+
+    def integer(self, name: str) -> int:
+        value = self.data.get(name)
+        if not isinstance(value, int) or isinstance(value, bool):
+            raise bad_request(f"{name} must be a whole number.")
+        return value
+
+    def options(self) -> list[dict]:
+        value = self.data.get("options")
+        if not isinstance(value, list) or not all(
+                isinstance(o, dict) and isinstance(o.get("key"), str) and isinstance(o.get("label"), str)
+                for o in value):
+            raise bad_request("options must be a list of {key, label} objects.")
+        return [{"key": o["key"], "label": o["label"]} for o in value]
+
+
+# ---- the application ------------------------------------------------------
+
+def create_app(db_path: str, tokens: dict, config: dict | None = None,
+               clock: Callable[[], datetime] | None = None) -> FastAPI:
+    """The complete board (D-5): `tokens` maps role to secret, `config` holds EN-204 settings."""
+    settings = _settings(config or {})
+    board = Board(db_path, settings, clock or (lambda: datetime.now(timezone.utc)))
+    app = FastAPI(title="fig board", docs_url=None, redoc_url=None, openapi_url=None)
+    _install_error_handlers(app)
+
+    def role(*allowed: str):
+        def check(request: Request) -> str:
+            header = request.headers.get("authorization", "")
+            scheme, _, token = header.partition(" ")
+            found = next((name for name, secret in tokens.items()
+                          if scheme.lower() == "bearer" and compare_digest(secret, token.strip())), None)
+            if found is None:
+                raise Refusal(401, "UNAUTHORIZED", "A valid bearer token is required.")
+            if found not in allowed:
+                raise Refusal(403, "FORBIDDEN", f"The {found} role may not do this.")
+            return found
+        return Depends(check)
+
+    @app.get("/healthz")
+    def healthz():
+        return {"ok": True}
+
+    @app.get("/")
+    def console():
+        return FileResponse(INDEX, media_type="text/html")
+
+    @app.post("/api/spec", dependencies=[role("author", "owner")])
+    async def publish(request: Request):
+        body = await Body.read(request)
+        files, limits = body.data.get("files"), body.data.get("limits")
+        revision = body.text("revision", empty=False)
+        if (not isinstance(files, dict) or not files
+                or not all(isinstance(k, str) and isinstance(v, str) for k, v in files.items())):
+            raise bad_request("files must be a non-empty object of file texts.")
+        if limits is not None and not isinstance(limits, dict):
+            raise bad_request("limits must be an object.")
+        return board.publish(revision, files, limits)
+
+    @app.post("/api/claims", dependencies=[role("worker")])
+    async def claim(request: Request):
+        body = await Body.read(request)
+        return board.claim(body.name("worker"), body.name("vendor"), body.text("target", required=False))
+
+    @app.post("/api/submissions", dependencies=[role("worker")])
+    async def submit(request: Request):
+        body = await Body.read(request)
+        return board.submit(body.name("worker"), body.text("target"), body.text("commit", required=False),
+                            body.text("note", required=False), _dispute(body))
+
+    @app.get("/api/judge/queue", dependencies=[role("runner")])
+    def queue():
+        return board.queue()
+
+    @app.post("/api/verdicts", dependencies=[role("runner")])
+    async def verdict(request: Request):
+        body = await Body.read(request)
+        result = body.text("result")
+        if result not in ("pass", "fail"):
+            raise bad_request("result must be pass or fail.")
+        return board.verdict(body.integer("submission"), result, body.text("report"),
+                             body.data.get("locks"))
+
+    @app.post("/api/questions", dependencies=[role("worker")], status_code=201)
+    async def ask(request: Request):
+        body = await Body.read(request)
+        return board.ask(body.name("worker"), body.text("target", required=False),
+                         body.text("question"), body.options(), body.text("recommended"),
+                         body.text("flip", required=False), body.boolean("blocking", False))
+
+    @app.get("/api/cards", dependencies=[role(*ALL_ROLES)])
+    def cards(status: str | None = None):
+        if status not in (None, "open", "answered"):
+            raise bad_request("status must be open or answered.")
+        return board.cards(status)
+
+    @app.get("/api/cards/{card_id}", dependencies=[role(*ALL_ROLES)])
+    def card(card_id: str):
+        return board.card(_card_number(card_id))
+
+    @app.post("/api/cards/{card_id}/answer", dependencies=[role("owner")])
+    async def answer(card_id: str, request: Request):
+        body = await Body.read(request)
+        number = _card_number(card_id)
+        return board.answer(number, body.text("option"), body.text("note", required=False))
+
+    @app.get("/api/status", dependencies=[role(*ALL_ROLES)])
+    def status():
+        return board.status()
+
+    @app.get("/api/targets", dependencies=[role(*ALL_ROLES)])
+    def targets(state: str | None = None, module: str | None = None, worker: str | None = None):
+        return board.targets(state=state, module=module, worker=worker)
+
+    @app.get("/api/items/{item_id}", dependencies=[role(*ALL_ROLES)])
+    def item(item_id: str):
+        return board.item(item_id)
+
+    return app
+
+
+def _dispute(body: Body) -> str | None:
+    text = body.text("dispute", required=False, empty=False)
+    if text is not None and len(text) > 2000:
+        raise bad_request("dispute must be 1 to 2000 characters.")
+    return text
+
+
+def _card_number(card_id: str) -> int:
+    if not card_id.isdigit():
+        raise Refusal(404, "UNKNOWN_CARD", f"There is no card {card_id}.")
+    return int(card_id)
+
+
+def _settings(config: dict) -> Settings:
+    for name, value in config.items():
+        kind = SETTING_TYPES.get(name)
+        if kind is None or not isinstance(value, kind) or (kind is int and isinstance(value, bool)):
+            raise ValueError(f"bad board setting {name}={value!r}")
+    return Settings(**config)
+
+
+def _install_error_handlers(app: FastAPI) -> None:
+    def respond(status: int, code: str, message: str, **extra) -> JSONResponse:
+        return JSONResponse({"error": code, "message": message, **extra}, status_code=status)
+
+    @app.exception_handler(Refusal)
+    async def refusal(request: Request, error: Refusal):
+        return respond(error.status, error.code, error.message, **error.extra)
+
+    @app.exception_handler(RequestValidationError)
+    async def invalid(request: Request, error: RequestValidationError):
+        return respond(400, "BAD_REQUEST", "The request is not in the required form.")
+
+    @app.exception_handler(StarletteHTTPException)
+    async def http_error(request: Request, error: StarletteHTTPException):
+        if error.status_code == 404:
+            return respond(404, "NOT_FOUND", "There is nothing at this address.")
+        if error.status_code == 405:
+            return respond(405, "METHOD_NOT_ALLOWED", "This address does not take that method.")
+        return respond(error.status_code, "ERROR", "The request could not be handled.")

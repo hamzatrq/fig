@@ -70,3 +70,5 @@ on a build that changes one of them fails.
 After the specs module passed, it was run on fig's own spec: `ok: 234 items`,
 54 targets. Until then the spec had only been checked by a throwaway script.
 
+| C-201.build to C-213.build (13 targets) | 1 | PASS | 60 passed; specs regression 31 passed |
+
