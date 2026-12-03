@@ -122,7 +122,7 @@ def test_e219_nothing_to_claim(board):
     api = board()
     r = api.claim("ann")
     assert r.status_code == 200
-    assert r.json()["target"] is None
+    assert r.json() == {"target": None, "in_progress": 0}
 
 
 def test_e220_feedback_comes_with_next_claim(board):
@@ -135,3 +135,76 @@ def test_e220_feedback_comes_with_next_claim(board):
     assert len(body["feedback"]) == 1
     assert "COLLECT_FAILED: syntax error" in body["feedback"][0]
     assert body["target"]["attempts"] == 1
+
+
+def _nothing(r, in_progress):
+    assert r.status_code == 200, r.text
+    body = r.json()
+    assert body["target"] is None
+    assert body["in_progress"] == in_progress
+
+
+def test_e221_nothing_yet_while_others_work_then_nothing_for_this_vendor(board):
+    """E-221: nothing yet while others work, then nothing for this vendor."""
+    api = published(board)
+    for t in ("C-1.test", "C-2.test", "S-1.test"):
+        api.verify("ann", t)
+    assert api.claim("oz", "C-1.build").status_code == 200
+
+    _nothing(api.claim("amy"), 1)
+
+    r = api.submit("oz", "C-1.build")
+    assert r.status_code == 200, r.text
+    submission = r.json()["submission"]["id"]
+    _nothing(api.claim("amy"), 1)
+
+    assert api.verdict(submission, "pass").status_code == 200
+    _nothing(api.claim("amy"), 0)
+    assert api.target("C-2.build")["state"] == "ready"
+    assert api.target("S-1.build")["state"] == "ready"
+
+
+def test_e222_lapsed_claim_is_not_in_progress(board, clock):
+    """E-222: a lapsed claim is not in progress; the target counts as ready."""
+    api = published(board)
+    for t in ("C-1.test", "C-2.test", "S-1.test"):
+        api.verify("ann", t)
+    assert api.claim("oz", "C-1.build").status_code == 200  # 10:00
+    clock.advance(minutes=61)  # 11:01
+    _nothing(api.claim("amy"), 0)
+    assert api.target("C-1.build")["state"] == "ready"
+
+
+def test_e222_question_to_the_owner_is_not_in_progress(board, clock):
+    """E-222: a target waiting on a blocking question to the owner is not in progress."""
+    api = published(board)
+    for t in ("C-1.test", "C-2.test", "S-1.test"):
+        api.verify("ann", t)
+    assert api.claim("oz", "C-1.build").status_code == 200  # 10:00
+    clock.advance(minutes=5)  # 10:05
+    r = api.ask("oz", "C-1.build", blocking=True)
+    assert r.status_code == 201, r.text
+    clock.advance(minutes=1)  # 10:06
+    _nothing(api.claim("amy"), 0)
+
+
+def test_c202_in_progress_counts_claimed_and_submitted_targets(board):
+    """C-202: in_progress is the number of targets in claimed or submitted."""
+    api = published(board)
+    assert api.claim("ann", "C-1.test").status_code == 200
+    api.hand_in("oz", "C-2.test")
+    assert api.claim("gem", "S-1.test").status_code == 200
+    assert api.target("C-1.test")["state"] == "claimed"
+    assert api.target("C-2.test")["state"] == "submitted"
+    assert api.target("S-1.test")["state"] == "claimed"
+    _nothing(api.claim("amy"), 3)
+
+
+def test_c202_nothing_to_claim_answer_with_a_spec_published(board):
+    """C-202: with a spec published and nothing claimable, the answer is exactly target null and in_progress."""
+    api = published(board)
+    for t in ("C-1.test", "C-2.test", "S-1.test"):
+        api.verify("ann", t)
+    r = api.claim("amy")
+    assert r.status_code == 200, r.text
+    assert r.json() == {"target": None, "in_progress": 0}
