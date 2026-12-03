@@ -24,7 +24,9 @@ The judge reads the queue and handles its entries in order. For each entry it:
 6. prints `<target ID> PASS` or `<target ID> FAIL <CODE>`.
 
 When the commit cannot be found the verdict is a fail with code
-`COMMIT_NOT_FOUND`.
+`COMMIT_NOT_FOUND`. When anything else goes wrong while one entry is being
+judged, that entry's verdict is a fail with code `JUDGE_ERROR`, and the judge
+goes on with the next entry; a submission is never left without a verdict.
 
 The first line of every report is `PASS` or the fail code. For a failed command
 the report continues with the command and the last 4000 characters of its

@@ -26,9 +26,12 @@ def judge_entry(repo: Path, entry: dict) -> gates.Verdict:
     """Check one queue entry's commit in a temporary checkout."""
     if not checkout.ensure_commit(repo, entry["commit"]):
         return gates.failure("COMMIT_NOT_FOUND", f"commit {entry['commit']} is not in the repository")
-    with checkout.checkout(repo, entry["commit"]) as root:
-        judge = gates.judge_test if entry["kind"] == "test" else gates.judge_build
-        return judge(root, repo, entry)
+    judge = gates.judge_test if entry["kind"] == "test" else gates.judge_build
+    try:
+        with checkout.checkout(repo, entry["commit"]) as root:
+            return judge(root, repo, entry)
+    except Exception as exc:  # one entry must never take the judge down
+        return gates.failure("JUDGE_ERROR", f"{type(exc).__name__}: {exc}")
 
 
 def handle_queue(url: str, token: str, repo: Path) -> None:

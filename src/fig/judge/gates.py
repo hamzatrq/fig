@@ -33,12 +33,49 @@ class Verdict:
         return self.code == "PASS"
 
 
+class BadSettings(Exception):
+    """`fig.toml` cannot be read as settings; the message says what is wrong."""
+
+
+def is_text(value: object) -> bool:
+    return isinstance(value, str)
+
+
+def is_text_list(value: object) -> bool:
+    return isinstance(value, list) and all(isinstance(v, str) for v in value)
+
+
+def is_positive_integer(value: object) -> bool:
+    return isinstance(value, int) and not isinstance(value, bool) and value > 0
+
+
+SETTING_TYPES = {
+    "test_dir": ("a string", is_text),
+    "collect_cmd": ("a string", is_text),
+    "test_cmd": ("a string", is_text),
+    "checks": ("a list of strings", is_text_list),
+    "timeout_seconds": ("a positive integer", is_positive_integer),
+}
+
+
 def read_settings(root: Path) -> dict:
     """The `[judge]` settings of `fig.toml` at the top of the checkout."""
     settings = dict(DEFAULTS)
     path = root / "fig.toml"
-    if path.is_file():
-        settings.update(tomllib.loads(path.read_text(encoding="utf-8")).get("judge", {}))
+    if not path.is_file():
+        return settings
+    try:
+        table = tomllib.loads(path.read_text(encoding="utf-8")).get("judge", {})
+    except (tomllib.TOMLDecodeError, UnicodeDecodeError) as exc:
+        raise BadSettings(f"fig.toml is not valid TOML: {exc}") from None
+    if not isinstance(table, dict):
+        raise BadSettings("[judge] in fig.toml is not a table")
+    for name, value in table.items():
+        if name in SETTING_TYPES:
+            description, valid = SETTING_TYPES[name]
+            if not valid(value):
+                raise BadSettings(f"{name} in fig.toml must be {description}")
+            settings[name] = value
     return settings
 
 
@@ -79,7 +116,10 @@ def failure(code: str, detail: str) -> Verdict:
 
 def judge_test(root: Path, repo: Path, entry: dict) -> Verdict:
     """R-401: checks for a test target."""
-    settings = read_settings(root)
+    try:
+        settings = read_settings(root)
+    except BadSettings as exc:
+        return failure("BAD_SETTINGS", str(exc))
     files = test_files(root, settings["test_dir"], entry["item"])
     if not files:
         return failure("NO_TESTS", f"no test files for {entry['item']} in {settings['test_dir']}")
@@ -99,7 +139,10 @@ def judge_test(root: Path, repo: Path, entry: dict) -> Verdict:
 
 def judge_build(root: Path, repo: Path, entry: dict) -> Verdict:
     """R-402: checks for a build target."""
-    settings = read_settings(root)
+    try:
+        settings = read_settings(root)
+    except BadSettings as exc:
+        return failure("BAD_SETTINGS", str(exc))
     timeout = settings["timeout_seconds"]
     locked, regression = entry["locked"], entry["regression"]
     broken = [
