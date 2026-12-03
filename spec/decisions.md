@@ -93,3 +93,17 @@ Chosen: the judge runs shell commands taken from the project's own `fig.toml`
 inside a temporary checkout of the submitted commit.
 
 Because: fig builds many products in different languages.
+
+## D-8  The judge runs in the project's own container
+Status: assumed
+
+Chosen: fig provides no judge image. A project that runs its judge as a service
+builds a container with its own test tools and fig, and starts the judge with an
+empty directory and the address of the project's repository.
+
+Options considered: one judge image for every project; the project's own image.
+
+Because: the judge does not know the project's language, so only the project
+knows which tools its tests need.
+
+Would change if: most projects turn out to share one toolchain.

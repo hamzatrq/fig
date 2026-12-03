@@ -46,6 +46,22 @@ Given the owner has the console open on a board with the shop spec published
 When `ann` claims `C-1.test`
 Then within 15 seconds the row for `C-1` shows "Tests: in progress"
 
+## E-506  When the judge last checked in
+Checks: S-501
+
+Given a board with the shop spec published at 10:00 where the runner read the queue at 10:00
+When the clock is at 10:07 and the owner opens the console
+Then the page shows "Judge last checked in 7 minutes ago" and not "Handed-in work is waiting and the judge is not running."
+And on another board with the shop spec published where the runner never read the queue, the page shows "The judge has not checked in yet"
+
+## E-507  Work waiting for a judge that is not running
+Checks: S-501
+
+Given a board with the shop spec published where `ann` handed in `C-1.test` at 10:00 and the runner never read the queue
+When the clock is at 10:11 and the owner opens the console
+Then the page shows "The judge has not checked in yet" and "Handed-in work is waiting and the judge is not running."
+And after the runner reads the queue, within 15 seconds and without a reload the page shows "Judge last checked in less than a minute ago" and not the warning
+
 ## E-510  An empty inbox
 Checks: S-502
 

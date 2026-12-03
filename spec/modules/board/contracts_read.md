@@ -132,3 +132,19 @@ naming the variable on standard error and exits with code 2 without starting.
 
 State survives a restart: a board started again on the same database file has
 the same spec, targets and cards.
+
+## C-214  When the judge last checked in
+Serves: J-27
+Uses: C-204, C-205, EN-203, EN-205
+
+`GET /api/judge` — roles: all four.
+
+Answer 200: `{"now": <time>, "seen_at": <time or null>, "waiting_since": <time or null>}`.
+
+`now` is the board's current time. `seen_at` is the time of the last request the
+board accepted from the runner role, reading the queue or recording a verdict,
+or `null` when there has been none. `waiting_since` is the time at which the
+oldest submission still waiting for a verdict was handed in, or `null` when no
+submission is waiting.
+
+`seen_at` survives a restart of the board.

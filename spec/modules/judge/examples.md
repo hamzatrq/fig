@@ -132,3 +132,57 @@ Checks: C-403
 Given `C-1.test` was verified by the judge, and `oz` handed in `C-1.build` at a commit whose `fig.toml` sets `checks` to the number `5`
 When the judge runs
 Then it prints `C-1.build FAIL BAD_SETTINGS`
+
+## E-430  Starting from an empty directory
+Checks: C-404
+
+Given `ann` handed in `C-1.test` at a commit of the shop repository that has `tests/spec/test_c_1.py` naming `E-1` and `E-2`
+When `fig judge --repo <a directory that does not exist yet> --source <the shop repository's path> --once` runs with the runner token
+Then it prints `C-1.test PASS` and exits 0
+And the directory is now a git repository that has that commit
+
+## E-431  A repository that is already there
+Checks: C-404
+
+Given `ann` handed in `C-1.test` at a commit of the shop repository that has `tests/spec/test_c_1.py` naming `E-1` and `E-2` and a clone of the shop repository in a directory `R`
+When `fig judge --repo R --source <a path where nothing exists> --once` runs with the runner token
+Then it prints `C-1.test PASS` and exits 0
+
+## E-432  A directory with other files in it
+Checks: C-404
+
+Given a directory that holds only a file `notes.txt`
+When `fig judge --repo <that directory> --source <the shop repository's path> --once` runs with the runner token
+Then it exits 2
+And the directory still holds only `notes.txt`
+
+## E-433  A clone that fails
+Checks: C-404
+
+Given a path `P` where nothing exists and a directory `D` that is not a git repository
+When `fig judge --repo P --source D --once` runs with the runner token
+Then it exits 2 with `error: CLONE: D` on standard error, where `D` is the path as given
+And nothing exists at `P`
+
+## E-434  The read token is not kept
+Checks: C-404
+
+Given `ann` handed in `C-1.test` at a commit of the shop repository that has `tests/spec/test_c_1.py` naming `E-1` and `E-2` and `FIG_GIT_TOKEN` set to `tok-e434-secret`
+When `fig judge --repo <a directory that does not exist yet> --source <the shop repository's path> --once` runs with the runner token
+Then it prints `C-1.test PASS`
+And `tok-e434-secret` appears in none of the files under that directory, in neither its standard output nor its standard error, and not in the target's `last_report`
+
+## E-435  The judge waits for a board that is away
+Checks: C-401
+
+Given a judge started without `--once`, with `--interval 1`, on the shop repository and a board address where nothing answers yet
+When 3 seconds later a board starts at that address with the shop spec published and `ann` hands in `C-1.test` at a commit of the shop repository that has `tests/spec/test_c_1.py` naming `E-1` and `E-2`
+Then within 30 seconds the judge prints `C-1.test PASS` and is still running
+And its standard error contains `board unreachable, retrying`
+
+## E-436  With --once an unreachable board is an error
+Checks: C-401
+
+Given a board address where nothing answers
+When the judge runs on the shop repository with `--once`
+Then it exits 2 with a line starting `error: UNREACHABLE:` on standard error

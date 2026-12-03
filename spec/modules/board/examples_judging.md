@@ -125,3 +125,26 @@ Checks: C-205
 Given `ann` handed in `C-1.test`
 When the runner records a fail whose report is 25000 characters long
 Then the target's `last_report` is the last 20000 characters of it
+
+## E-285  Before the judge has checked in
+Checks: C-214
+
+Given a board with the shop spec published at 10:00
+When `ann` claims `C-1.test` and hands it in at 10:05 and the owner reads `/api/judge` at 10:06
+Then the answer is 200 with `now` `2026-12-03T10:06:00Z`, `seen_at` null and `waiting_since` `2026-12-03T10:05:00Z`
+
+## E-286  Reading the queue and recording verdicts count as checking in
+Checks: C-214
+
+Given `ann` handed in `C-1.test` at 10:05
+When the runner reads the queue at 10:07, a worker reads `/api/status` at 10:08 and the runner records a pass for it at 10:09
+Then `/api/judge` read at 10:07 has `seen_at` `2026-12-03T10:07:00Z`
+And read at 10:08 it still has `seen_at` `2026-12-03T10:07:00Z`
+And read at 10:09 it has `seen_at` `2026-12-03T10:09:00Z` and `waiting_since` null
+
+## E-287  Who may ask
+Checks: C-214
+
+Given a board with the shop spec published
+When `/api/judge` is read with each of the four tokens and without a token
+Then the four answers are 200 and the last is 401 `UNAUTHORIZED`

@@ -1,16 +1,23 @@
 # judge: contracts
 
 ## C-401  Command: run the judge
-Serves: J-4
+Serves: J-4, J-27
 Uses: C-204, C-205, EN-206, EN-301, EN-401, D-3
 
-`fig judge --repo PATH [--once] [--interval SECONDS]`
+`fig judge --repo PATH [--source URL] [--once] [--interval SECONDS]`
 
 Uses `FIG_BOARD_URL` and `FIG_TOKEN` (the runner token) as the client commands
-do, with the same exit codes for missing configuration and an unreachable
-board. `PATH` must be a git repository, otherwise the command exits 2.
+do, with the same exit code for missing configuration. `PATH` must be a git
+repository, otherwise the command exits 2; the option `--source`, which lets the
+judge clone the repository first, is described in its own contract.
 When the board refuses a request the judge stops with exit code 1 and the
 refusal on standard error, as the client commands do.
+
+When the board cannot be reached, a judge started with `--once` exits 2 as the
+client commands do. A judge started without `--once` does not stop: it writes
+`board unreachable, retrying` on standard error, waits `SECONDS` and reads the
+queue again. If a verdict cannot be recorded because the board cannot be
+reached, its submission stays in the queue and is judged again later.
 
 The judge reads the queue and handles its entries in order. For each entry it:
 
@@ -54,3 +61,23 @@ Uses: C-401, R-402, EN-401, G-9
 For a queue entry of kind `build` the judge applies the checks for a build
 target to the checked-out commit. The files it runs are exactly the paths in
 `locked` and `regression`; other test files in the commit play no part.
+
+## C-404  The judge fetches its own repository
+Serves: J-27
+Uses: C-401
+
+`fig judge --repo PATH --source URL [--once] [--interval SECONDS]`
+
+When `--source` is given and `PATH` does not exist or is an empty directory, the
+judge first clones `URL` into `PATH`, then works as it does without the option.
+When `PATH` is already a git repository the option has no effect. When `PATH`
+exists, is not empty and is not a git repository, the command exits 2.
+
+When the clone fails the command exits 2 with `error: CLONE: <URL>` on standard
+error, and does not leave behind a `PATH` directory it created.
+
+When the variable `FIG_GIT_TOKEN` is set and `URL` starts with `https://`, every
+git command of the judge that reaches `URL`, the clone and every later fetch,
+authenticates with HTTPS basic authentication, user name `x-access-token` and the
+token as password. The token never appears in any file under `PATH`, in
+anything the judge prints, or in a report.

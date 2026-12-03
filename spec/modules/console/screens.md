@@ -1,18 +1,25 @@
 # console: screens
 
 ## S-501  Coverage view
-Serves: J-7
-Uses: EN-501, C-209, C-211, C-212
+Serves: J-7, J-27
+Uses: EN-501, C-209, C-211, C-212, C-214
 
 Shows how much of each journey is built.
 
 From top to bottom:
 
 1. A summary line: "<items_verified> of <items_total> items verified".
-2. One section per journey with status `in`, in natural order. Its heading is
+2. A line about the judge, counted from the board's `now`: "Judge last checked
+   in less than a minute ago", "Judge last checked in 1 minute ago", "Judge last
+   checked in <N> minutes ago" with N the whole minutes rounded down, or "The
+   judge has not checked in yet" when `seen_at` is null. When `waiting_since` is
+   more than 10 minutes before `now` and `seen_at` is null or more than 10
+   minutes before `now`, it is followed by the warning "Handed-in work is
+   waiting and the judge is not running."
+3. One section per journey with status `in`, in natural order. Its heading is
    the journey's title. Under it the line "<verified> of <total> verified" for
    that journey, then one row per item of the journey.
-3. A section headed "Later" listing the titles of journeys with status `later`,
+4. A section headed "Later" listing the titles of journeys with status `later`,
    and a section headed "Not building" listing those with status `never`. A
    section with nothing to list is not shown.
 

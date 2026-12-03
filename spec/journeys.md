@@ -104,5 +104,12 @@ Status: later
 Actor: owner
 
 ## J-27  The judge runs on a separate machine with more compute
-Status: later
+Status: in
 Actor: owner
+
+The owner runs the judge as a service of its own, next to the board, on a
+machine that has the project's test tools. It starts with an empty disk and
+fetches the project's repository itself, with a read token when the repository
+is private; the token is never written anywhere. It keeps working when the board
+restarts. In the console the owner sees when the judge last checked in, and is
+warned when handed-in work is waiting and the judge has gone quiet.
