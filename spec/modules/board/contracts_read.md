@@ -1,0 +1,132 @@
+# board: contracts for reading, answering and starting
+
+## C-207  Read cards
+Serves: J-6, J-7
+Uses: C-206, EN-202, EN-205
+
+Roles: all four.
+
+`GET /api/cards` answers 200 `{"cards": [<card>, ...]}` in order of `id`. With
+`?status=open` or `?status=answered` only cards of that status are listed; any
+other value is refused with 400 `BAD_REQUEST`.
+
+`GET /api/cards/<id>` answers 200 `{"card": <card>}`, or 404 `UNKNOWN_CARD`.
+
+## C-208  Answer a card
+Serves: J-5, J-6
+Uses: C-207, C-205, EN-201, EN-202, EN-205, L-201, L-202
+
+`POST /api/cards/<id>/answer` — role: `owner`.
+
+Request: `{"option": "<key>", "note": "<text>"}`. `note` is optional.
+
+| Situation | Answer |
+|---|---|
+| No card has that ID | 404 `UNKNOWN_CARD` |
+| The card is already answered | 409 `ALREADY_ANSWERED` |
+| `option` is not one of the card's keys | 400 `BAD_OPTION` |
+
+Otherwise "owner answers" happens to the card. Then, only if the card has a
+target and that target is still in the state the card left it in:
+
+| Card kind | Target state | Option | What happens to the target |
+|---|---|---|---|
+| question, blocking | `waiting` | any | "question answered" |
+| escalation | `escalated` | `resume` | "owner resumes" |
+| escalation | `escalated` | `reopen_tests` | "owner reopens tests" |
+
+Answer 200: `{"card": <card>, "target": <target or null>}`, where `target` is
+the card's target after the answer.
+
+## C-209  Coverage and status
+Serves: J-7
+Uses: C-201, EN-201, EN-204, EN-205, EN-207, G-16
+
+`GET /api/status` — roles: all four.
+
+Answer 200:
+
+```
+{"revision": "<label or null>",
+ "counts": {"blocked": 0, "ready": 4, "claimed": 1, "submitted": 0, "waiting": 0, "verified": 1, "escalated": 0},
+ "items_total": 3, "items_verified": 0,
+ "journeys": [{"id": "J-1", "title": "...", "status": "in", "items_total": 2, "items_verified": 0,
+               "items": [{"id": "C-1", "title": "...", "kind": "contract", "test": "verified", "build": "claimed"}]}],
+ "cards_open": 0, "questions_used": 0, "question_budget": 20,
+ "recent": [<activity entry>, ...]}
+```
+
+`counts` has all seven states. `journeys` lists every journey in natural order;
+its `items` are the buildable items that serve it, in natural order, with the
+states of their two targets, or `null` for both when the item is not in scope.
+An item is verified when both its targets are `verified`. A journey's totals
+count its items that are in scope; the top-level totals count each buildable
+item in scope once. `recent` holds the newest 20 activity
+entries, newest first.
+
+Before any spec is published `revision` is `null` and the lists are empty.
+
+## C-210  List targets
+Serves: J-3, J-7
+Uses: C-201, EN-201, EN-205
+
+`GET /api/targets` — roles: all four.
+
+Answer 200: `{"targets": [<target>, ...]}`, ordered by natural order of their
+items with the test target first. The optional query parameters `state`,
+`module` and `worker` each keep only the targets with that value; given
+together, all must match.
+
+## C-211  Read one item
+Serves: J-7
+Uses: C-201, EN-101, EN-205
+
+`GET /api/items/<ID>` — roles: all four.
+
+Answer 200:
+
+```
+{"item": <parsed item>,
+ "examples": [{"id": "E-3", "title": "...", "body": "..."}],
+ "used_by": ["S-1"],
+ "targets": {"test": "verified", "build": "ready"}}
+```
+
+`examples` are the examples that check the item, in natural order. `used_by`
+lists, in natural order, the items that have this item among their links.
+`targets` is `null` unless the item is a buildable item in scope.
+
+An ID that is not in the published spec is refused with 404 `UNKNOWN_ITEM`.
+
+## C-212  Public endpoints and access control
+Serves: J-7
+Uses: EN-205
+
+`GET /healthz` needs no token and answers 200 `{"ok": true}`.
+
+`GET /` needs no token and answers 200 with the console page as `text/html`.
+
+Every other endpoint follows the table of roles, tokens and errors.
+
+## C-213  Command: start the board
+Serves: J-2
+Uses: C-212, EN-204, D-2, D-4
+
+`fig board serve [--host HOST] [--port PORT]` — defaults `127.0.0.1` and `8000`.
+
+Starts the board as a web server. It reads its configuration from the
+environment:
+
+| Variable | Meaning |
+|---|---|
+| `FIG_OWNER_TOKEN`, `FIG_AUTHOR_TOKEN`, `FIG_WORKER_TOKEN`, `FIG_RUNNER_TOKEN` | the four secrets; all required and all different |
+| `FIG_DB` | path of the database file; default `fig.db` |
+| `FIG_ATTEMPT_BUDGET`, `FIG_LEASE_MINUTES`, `FIG_QUESTION_BUDGET` | whole numbers overriding the settings of the same name |
+| `FIG_REQUIRE_DIFFERENT_VENDOR` | `true` or `false` |
+| `PORT` | used as the port when `--port` is not given |
+
+When a token is missing or two tokens are equal the command prints a message
+naming the variable on standard error and exits with code 2 without starting.
+
+State survives a restart: a board started again on the same database file has
+the same spec, targets and cards.

@@ -1,0 +1,179 @@
+# specs: data
+
+## EN-101  Spec files and items
+Uses: G-1
+
+A spec is a directory of Markdown files. Every file ending in `.md` under the
+spec directory is read, at any depth, as UTF-8. Files are handled in ascending
+order of their path relative to the spec directory, written with `/`.
+
+An item starts at a heading line `## <ID>  <Title>`: two hashes, one or more
+spaces, the ID, one or more spaces, a title that is not empty. It ends before
+the next line starting with `## ` or at the end of the file. Lines before the
+first item of a file belong to no item.
+
+An ID is a prefix of capital letters, a hyphen, and a number without leading
+zeros. The prefix gives the kind:
+
+| Prefix | Kind | Buildable |
+|---|---|---|
+| J | journey | no |
+| G | term | no |
+| D | decision | no |
+| EN | entity | no |
+| L | lifecycle | no |
+| R | rule | no |
+| C | contract | yes |
+| S | screen | yes |
+| I | invariant | no |
+| E | example | no |
+
+Natural order of items means: by kind in the order of this table, then by number.
+
+A parsed item has these fields:
+
+| Field | Meaning |
+|---|---|
+| `id`, `kind`, `title` | from the heading; `kind` is the word in the table |
+| `module` | `<name>` when the file path starts with `modules/<name>/`, otherwise `product` |
+| `file`, `line` | relative path of the file and the 1-based line number of the heading |
+| `meta` | the item's metadata keys and values |
+| `body` | the lines after the metadata block, without leading and trailing blank lines |
+| `words` | the number of whitespace-separated words in `body` |
+| `hash` | the item's hash |
+
+Lines inside a fenced code block (between two lines that start with three
+backticks) are plain body text: they are never headings, metadata, table rows or
+example steps, and IDs inside them are not mentions.
+
+## EN-102  Item metadata and links
+Uses: EN-101
+
+The metadata block is the run of lines directly after the heading in which every
+line has the form `Key: value`, where `Key` is one capital letter followed by
+lower-case letters. The block ends at the first line that does not have that
+form; a blank line directly after the heading means there is no metadata.
+
+| Key | Value | Allowed on |
+|---|---|---|
+| `Serves` | comma-separated journey IDs | contract, screen |
+| `Uses` | comma-separated IDs of items that are not journeys or examples | every kind except journey |
+| `Checks` | one ID of a contract or screen | example |
+| `Status` | `in`, `later` or `never` on a journey; `assumed` or `confirmed` on a decision | journey (required), decision (optional) |
+| `Actor` | free text | journey |
+| `States` | comma-separated state names | lifecycle (required) |
+| `Initial` | one state name; when absent the first name in `States` | lifecycle |
+| `Otherwise` | `refuse <CODE>` | lifecycle |
+
+In `meta`, `Serves`, `Uses`, `Checks` and `States` are lists of strings and the
+other keys are strings. Keys are stored in lower case. A key that is absent from
+the item is absent from `meta`.
+
+The links of an item are the IDs in its `Serves`, `Uses` and `Checks`.
+
+A mention is an ID of a known kind appearing as a whole word in the body,
+outside fenced code blocks and outside inline code written between backticks.
+Every mention must also be a link, so that following links finds everything the
+item talks about.
+
+## EN-103  Item hash and packet hash
+Uses: EN-101
+
+The hash of an item is the SHA-256, as lower-case hex, of the item's lines from
+its heading to its last line, after removing trailing whitespace from every line
+and dropping blank lines at the end, joined with a newline character and encoded
+as UTF-8.
+
+The hash of a packet is the SHA-256, as lower-case hex, of the lines
+`<id>:<item hash>` for every item in the packet, sorted by ID as plain text and
+joined with a newline character.
+
+So a hash changes when the wording of an item changes and does not change when
+only trailing spaces or the position of the item in its file change.
+
+## EN-104  Packet
+Uses: EN-101, EN-102, EN-103, G-4, G-16
+
+The packet of a buildable item X is this set of items:
+
+1. X itself.
+2. The journeys in the `Serves` of X.
+3. The examples whose `Checks` is X.
+4. Every item reached from X, or from those examples, by following `Uses`
+   links again and again, with one exception: when a reached item is another
+   buildable item, it is included but its own `Uses` are not followed.
+
+The items of a packet are ordered: X first, then the rest in natural order.
+
+As JSON a packet is:
+
+```
+{"item": "<ID of X>", "items": [<parsed item>, ...], "words": <sum of the items' words>, "hash": "<packet hash>"}
+```
+
+As text a packet is the line `# Packet <ID> (<words> words)` followed, for every
+item in order, by a blank line and then the item's original lines from heading
+to last line.
+
+## EN-105  Target definition
+Uses: EN-104, G-3, G-16
+
+Every buildable item X that is in scope gives two target definitions:
+
+| Target ID | `kind` | `deps` |
+|---|---|---|
+| `<X>.test` | `test` | none |
+| `<X>.build` | `build` | `<X>.test`, then `<Y>.build` for every other buildable item Y in the packet of X, in natural order |
+
+As JSON a target definition is:
+
+```
+{"id": "C-7.build", "item": "C-7", "kind": "build", "module": "<module of X>", "deps": ["C-7.test", "C-2.build"], "input_hash": "<packet hash of X>"}
+```
+
+Targets are ordered by natural order of their items, with the test target before
+the build target of the same item. Buildable items that are not in scope give no
+targets.
+
+## EN-106  Tables
+Uses: EN-101
+
+A table is a run of consecutive lines that each start with `|`. The first line
+is the header and the second line is a separator of dashes; the remaining lines
+are rows. A cell is the text between two `|`, with surrounding spaces removed
+and, when the whole cell is wrapped in one pair of backticks, without them. A
+cell that is empty or is `-` has no value. Column names and cell values are
+compared exactly, including upper and lower case.
+
+## EN-107  Finding
+Uses: EN-101
+
+A finding is one problem found in a spec:
+
+```
+{"code": "DANGLING_LINK", "item": "C-3", "file": "modules/shop/contracts.md", "line": 12, "message": "Uses names EN-9, which does not exist"}
+```
+
+`item` is the ID of the item the finding is about, or `null`. `line` is the line
+of that item's heading; for `BAD_HEADING` and `UNKNOWN_KIND` it is the line of
+the offending heading; for `FILE_TOO_LONG` it is 1. `message` is one sentence a
+person can act on and names the other IDs involved.
+
+Findings are ordered by `file`, then `line`, then `code`.
+
+## EN-108  Project settings file
+Uses: EN-101
+
+A project may have a settings file named `fig.toml`. The spec commands read the
+table `[limits]` from it:
+
+| Setting | Default | Meaning |
+|---|---|---|
+| `item_words` | 400 | most words in one item body |
+| `file_lines` | 300 | most lines in one spec file |
+| `packet_words` | 6000 | most words in one packet |
+
+A setting that is absent has its default. The commands look for `fig.toml` in
+the current directory unless `--config FILE` names another file. A missing
+`fig.toml` in the current directory means all defaults; a missing file named
+with `--config` is a usage error.

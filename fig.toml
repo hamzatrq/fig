@@ -1,0 +1,13 @@
+# Settings fig uses when it builds itself.
+
+[limits]
+item_words = 400
+file_lines = 300
+packet_words = 6000
+
+[judge]
+test_dir = "tests/spec"
+collect_cmd = "python -m pytest --collect-only -q {files}"
+test_cmd = "python -m pytest -q {files}"
+checks = ["python -m pytest -q tests/unit"]
+timeout_seconds = 1800

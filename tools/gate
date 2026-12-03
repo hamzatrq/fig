@@ -1,0 +1,6 @@
+#!/usr/bin/env bash
+# The whole-project check: unit tests, then every locked spec test.
+set -euo pipefail
+cd "$(dirname "$0")/.."
+python -m pytest -q tests/unit
+python -m pytest -q tests/spec "$@"
