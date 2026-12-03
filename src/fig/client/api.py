@@ -6,10 +6,12 @@
     body = board.get("/api/status", {"state": "ready"})   # parsed JSON body
     body = board.post("/api/claims", {"worker": "ann", "vendor": "x"})
 
-`Board.from_env(names)` checks the named environment variables in the order
-given and raises `ConfigError` for the first one that is not set;
-`FIG_BOARD_URL` and `FIG_TOKEN` give the address and the bearer token. Other
-names are only checked.
+`setting(name)` is the value of one of the four variables of EN-301: from the
+environment, else from the settings file (EN-302: `~/.fig.env` or the file
+named by `FIG_CONFIG`), else None. `Board.from_env(names)` checks the named
+variables in the order given through `setting` and raises `ConfigError` for the
+first one that is not set; `FIG_BOARD_URL` and `FIG_TOKEN` give the address and
+the bearer token. Other names are only checked.
 
 `get` and `post` return the parsed JSON body of a 2xx answer. A refusal
 raises `BoardError` carrying `code` and `message` from the board's
@@ -26,6 +28,7 @@ import urllib.parse
 import urllib.request
 
 TIMEOUT_SECONDS = 60
+SETTING_NAMES = ("FIG_BOARD_URL", "FIG_TOKEN", "FIG_WORKER", "FIG_VENDOR")
 
 
 class ConfigError(Exception):
@@ -55,6 +58,30 @@ class Unreachable(Exception):
         self.address = address
 
 
+def settings_path() -> str:
+    """The settings file: `FIG_CONFIG` when set, otherwise `~/.fig.env`."""
+    return os.environ.get("FIG_CONFIG") or os.path.join(os.path.expanduser("~"), ".fig.env")
+
+
+def _read_settings_file() -> dict[str, str]:
+    try:
+        with open(settings_path(), encoding="utf-8") as handle:
+            lines = handle.read().splitlines()
+    except (OSError, UnicodeDecodeError):
+        return {}
+    values = {}
+    for line in lines:
+        name, separator, value = line.partition("=")
+        if separator and name.strip() in SETTING_NAMES:
+            values[name.strip()] = value.strip()
+    return values
+
+
+def setting(name: str) -> str | None:
+    """The value of a variable of EN-301: the environment wins over the settings file."""
+    return os.environ.get(name) or _read_settings_file().get(name) or None
+
+
 class Board:
     """A board address and the token to call it with."""
 
@@ -65,9 +92,9 @@ class Board:
     @classmethod
     def from_env(cls, needed: list[str]) -> "Board":
         for name in needed:
-            if not os.environ.get(name):
+            if not setting(name):
                 raise ConfigError(name)
-        return cls(os.environ["FIG_BOARD_URL"], os.environ["FIG_TOKEN"])
+        return cls(setting("FIG_BOARD_URL") or "", setting("FIG_TOKEN") or "")
 
     def get(self, path: str, params: dict | None = None) -> dict:
         if params:

@@ -160,3 +160,14 @@ commands need the board variables; what "no fig variable set" means given the
 settings file; an exit code that could not tell a bundled board from a missing
 token). Spec frozen at the commit that adds this entry.
 
+| C-307.build, C-308.build | 1 | PASS | |
+| C-309.build | 1 | FAIL TESTS_FAILED | E-392 and E-394 look for the text `fig.pyz whoami --hook`; the command C-309 requires has a quote after `fig.pyz` |
+
+### Dispute 2: how the tests recognise the fig hook
+
+The builder kept the command exactly as C-309 gives it and disputed two tests
+instead of changing the command to suit them. The examples had said "the hook
+running `fig.pyz whoami --hook`", which the test author read as literal text.
+Owner's decision: the test is wrong. The examples now say "the fig hook", a
+hook whose command is exactly C-309's; C-309's test target is reopened.
+

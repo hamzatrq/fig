@@ -5,7 +5,8 @@ file" is a file named by `FIG_CONFIG` in an empty directory. "The bundled
 command" is `scripts/fig.pyz` of a skill bundle, run with Python in isolated
 mode and without site packages, so no installed fig can be used. "No fig
 variable set" means none of the four variables is set and `FIG_CONFIG` names a
-file that does not exist.
+file that does not exist. "The fig hook" is a hook whose command is exactly the
+command C-309 gives.
 
 ## E-370  Saving the settings once
 Checks: C-307
@@ -76,7 +77,7 @@ When `fig skill install --dir <it>` runs
 Then it prints `wrote` lines for `.agents/skills/fig/SKILL.md`, `.agents/skills/fig/scripts/fig.pyz`, `.claude/skills/fig/SKILL.md`, `.claude/skills/fig/scripts/fig.pyz` and `.claude/settings.json`, and exits 0
 And the two `SKILL.md` files are the same and start with front matter holding `name: fig` and a `description:`
 And the skill text names `whoami`, `init`, `claim`, `submit`, `ask`, `--dispute`, `show` and `status`
-And `.claude/settings.json` has one `SessionStart` entry with matcher `startup|resume|compact` whose command runs `fig.pyz whoami --hook`
+And `.claude/settings.json` has one `SessionStart` entry with matcher `startup|resume|compact` holding the fig hook
 
 ## E-391  The bundled command needs nothing installed
 Checks: C-309
@@ -90,7 +91,7 @@ Checks: C-309
 
 Given a directory whose `.claude/settings.json` holds a `permissions` entry and a `SessionStart` hook with matcher `startup` running `echo hi`
 When `fig skill install --dir <it>` runs twice
-Then the file keeps the `permissions` entry and the `echo hi` hook and has exactly one hook running `fig.pyz whoami --hook`
+Then the file keeps the `permissions` entry and the `echo hi` hook and has the fig hook exactly once
 And the second run prints `unchanged` for all five paths, and no file's content changed between the runs
 
 ## E-393  A settings file that is not JSON stops the command
@@ -104,6 +105,6 @@ Then it exits 2, standard error names `.claude/settings.json`, and the directory
 Checks: C-309
 
 Given a project set up with `fig skill install` and `ann` holding `C-1.test`
-When the command of the installed hook runs through the shell with `CLAUDE_PROJECT_DIR` set to the project, once in a session for `ann` and once with no fig variable set
+When the command of the fig hook runs through the shell with `CLAUDE_PROJECT_DIR` set to the project, once in a session for `ann` and once with no fig variable set
 Then the first output contains `C-1.test` and the line `worker ann (anthropic) at <board>`
 And the second prints nothing and exits 0

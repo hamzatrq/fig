@@ -4,12 +4,12 @@ from __future__ import annotations
 
 import argparse
 import json
-import os
 import subprocess
 import sys
 import time
 
-from fig.client.api import Board, BoardError, ConfigError, Unreachable
+from fig.client import setup
+from fig.client.api import Board, BoardError, ConfigError, Unreachable, setting
 from fig.specs.packet import packet_text
 from fig.specs.source import UsageError, read_directory, read_limits
 
@@ -21,6 +21,7 @@ ENV_BY_COMMAND = {
     "show": ["FIG_BOARD_URL", "FIG_TOKEN"],
     "status": ["FIG_BOARD_URL", "FIG_TOKEN"],
 }
+WHOAMI_ENV = ["FIG_BOARD_URL", "FIG_TOKEN", "FIG_WORKER", "FIG_VENDOR"]
 
 
 class NoCommit(Exception):
@@ -69,6 +70,20 @@ def _parser() -> argparse.ArgumentParser:
     show.add_argument("id")
 
     add("status", "project status")
+
+    init = add("init", "save the board settings")
+    init.add_argument("--url", required=True)
+    init.add_argument("--token", required=True)
+    init.add_argument("--worker")
+    init.add_argument("--vendor")
+
+    whoami = add("whoami", "who am I and what do I hold")
+    whoami.add_argument("--packet", action="store_true")
+    whoami.add_argument("--hook", action="store_true")
+
+    skill = add("skill", "set a project up for agent sessions")
+    skill.add_argument("action", choices=["install"])
+    skill.add_argument("--dir", default=".", metavar="DIR")
     return parser
 
 
@@ -80,7 +95,7 @@ def main(argv: list[str]) -> int:
     except SystemExit as stop:
         return int(stop.code or 0)
     try:
-        board = Board.from_env(ENV_BY_COMMAND[args.command])
+        board = Board.from_env(ENV_BY_COMMAND[args.command]) if args.command in ENV_BY_COMMAND else None
         return HANDLERS[args.command](board, args)
     except ConfigError as error:
         return _fail(f"CONFIG: {error}", 2)
@@ -137,7 +152,7 @@ def _poll(fetch, is_done, args: argparse.Namespace):
 
 def _held_target(board: Board) -> str | None:
     """The target this worker holds in `claimed`, or None."""
-    listing = board.get("/api/targets", {"state": "claimed", "worker": os.environ["FIG_WORKER"]})
+    listing = board.get("/api/targets", {"state": "claimed", "worker": setting("FIG_WORKER")})
     targets = listing["targets"]
     return targets[0]["id"] if targets else None
 
@@ -167,7 +182,7 @@ def sync(board: Board, args: argparse.Namespace) -> int:
 # fig claim
 
 def claim(board: Board, args: argparse.Namespace) -> int:
-    request = {"worker": os.environ["FIG_WORKER"], "vendor": os.environ["FIG_VENDOR"]}
+    request = {"worker": setting("FIG_WORKER"), "vendor": setting("FIG_VENDOR")}
     if args.target:
         request["target"] = args.target
     body = _poll(lambda: board.post("/api/claims", request), lambda answer: answer.get("target"), args)
@@ -178,7 +193,7 @@ def claim(board: Board, args: argparse.Namespace) -> int:
     return 0
 
 
-def _claim_text(body: dict) -> str:
+def _claim_text(body: dict, with_packet: bool = True) -> str:
     target = body["target"]
     lines = [f"# {target['id']} ({target['kind']}) attempt {target['attempts'] + 1} "
              f"of {target['attempt_budget']}, state {target['state']}",
@@ -186,7 +201,8 @@ def _claim_text(body: dict) -> str:
     if body["feedback"]:
         lines.append("## Feedback from earlier attempts")
         lines += ["- " + " ".join(entry.splitlines()) for entry in body["feedback"]]
-    return "\n".join(lines) + "\n" + packet_text(body["packet"])
+    text = "\n".join(lines) + "\n"
+    return text + packet_text(body["packet"]) if with_packet else text
 
 
 # fig submit
@@ -197,7 +213,7 @@ def submit(board: Board, args: argparse.Namespace) -> int:
         if not args.json:
             print("nothing to submit")
         return 3
-    request = {"worker": os.environ["FIG_WORKER"], "target": target}
+    request = {"worker": setting("FIG_WORKER"), "target": target}
     if args.dispute:
         request["dispute"] = args.dispute
     else:
@@ -224,7 +240,7 @@ def ask(board: Board, args: argparse.Namespace) -> int:
         card_id = args.card
     else:
         options = [dict(zip(("key", "label"), option.split("=", 1))) for option in args.option]
-        request = {"worker": os.environ["FIG_WORKER"], "question": args.question, "options": options,
+        request = {"worker": setting("FIG_WORKER"), "question": args.question, "options": options,
                    "recommended": args.recommended, "blocking": args.blocking}
         if args.flip:
             request["flip"] = args.flip
@@ -286,4 +302,43 @@ def status(board: Board, args: argparse.Namespace) -> int:
     return 0
 
 
-HANDLERS = {"sync": sync, "claim": claim, "submit": submit, "ask": ask, "show": show, "status": status}
+# fig whoami
+
+def whoami(board: Board | None, args: argparse.Namespace) -> int:
+    try:
+        board = Board.from_env(WHOAMI_ENV)
+        return _whoami(board, args)
+    except ConfigError:
+        if not args.hook:
+            raise
+    except Unreachable as error:
+        if not args.hook:
+            raise
+        print(f"fig: cannot reach the board at {error.address}")
+    except BoardError as error:
+        if not args.hook:
+            raise
+        print(f"fig: the board refused: {error.code}")
+    return 0
+
+
+def _whoami(board: Board, args: argparse.Namespace) -> int:
+    worker, vendor = setting("FIG_WORKER"), setting("FIG_VENDOR")
+    print(f"worker {worker} ({vendor}) at {board.url}")
+    held = [t for t in board.get("/api/targets", {"worker": worker})["targets"]
+            if t["state"] in ("claimed", "waiting")]
+    if not held:
+        print("holding nothing: run fig claim")
+        return 0
+    body = board.post("/api/claims", {"worker": worker, "vendor": vendor, "target": held[0]["id"]})
+    sys.stdout.write(_claim_text(body, args.packet))
+    if body["target"]["state"] == "waiting":
+        cards = board.get("/api/cards", {"status": "open"})["cards"]
+        waiting_for = [c for c in cards if c["target"] == held[0]["id"] and c["blocking"] and c["kind"] == "question"]
+        if waiting_for:
+            print(f"waiting for the owner: fig ask --card {waiting_for[0]['id']} --wait 900")
+    return 0
+
+
+HANDLERS = {"sync": sync, "claim": claim, "submit": submit, "ask": ask, "show": show, "status": status,
+            "init": setup.init, "whoami": whoami, "skill": setup.skill_install}
