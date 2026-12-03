@@ -66,11 +66,12 @@ def status_json(store: Store, spec: Spec | None, settings: Settings) -> dict:
         counts[state] += 1
     journeys, items_total, items_verified = [], 0, 0
     if spec is not None:
-        buildable = [i for i in spec.items if i.buildable]
+        ordered = sorted(spec.items, key=lambda i: natural_key(i.id))
+        buildable = [i for i in ordered if i.buildable]
         scoped = [i for i in buildable if f"{i.id}.test" in targets]
         items_total = len(scoped)
         items_verified = sum(_verified(targets, i.id) for i in scoped)
-        for journey in (i for i in spec.items if i.kind == "journey"):
+        for journey in (i for i in ordered if i.kind == "journey"):
             members = [i for i in buildable if journey.id in i.meta.get("serves", [])]
             in_scope = [i for i in members if f"{i.id}.test" in targets]
             journeys.append({
