@@ -39,12 +39,19 @@ When a target is returned it prints, and exits 0:
    line `- <text>` per entry, with line breaks inside an entry replaced by spaces
 4. the packet as text
 
-When no target is returned it exits 3 and prints a line that depends on the
-answer's `in_progress`: `nothing to claim` when it is 0, `nothing to claim yet:
-1 target in progress` when it is 1, and `nothing to claim yet: <N> targets in
-progress` when it is N, more than 1. With `--wait` it instead asks again every
-`--interval` seconds (default 5) until a target is returned or `SECONDS` have
-passed; the line then follows the last answer.
+When no target is returned it exits 3 and prints one line that depends on the
+answer's `in_progress`:
+
+| `in_progress` | Line |
+|---|---|
+| 0 | `nothing to claim` |
+| 1 | `nothing to claim yet: 1 target in progress` |
+| N, more than 1 | `nothing to claim yet: <N> targets in progress` |
+
+With `--wait` it instead asks again every `--interval` seconds (default 5) until
+a target is returned or `SECONDS` have passed; the line then follows the last
+answer. With `--json` it prints the board's answer unchanged instead of the
+line, also when no target is returned.
 
 ## C-303  Command: hand work in
 Serves: J-4, J-5

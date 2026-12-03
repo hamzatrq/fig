@@ -77,9 +77,11 @@ and is not for this kind of target; it differs between test and build targets.
 
 Answer 200 with `{"target": null, "in_progress": <number>}` when nothing can be
 claimed, including when no spec has been published. `in_progress` is the number
-of targets in `claimed`, `submitted` or `waiting`: work under way that may soon
-make a target claimable. When it is 0, nothing the worker could claim will
-appear until the author, the owner or another worker acts.
+of targets in `claimed` or `submitted`: work under way that will soon end in a
+hand-in or a verdict and may make a target claimable. A target whose lease has
+ended counts as `ready`, not `claimed`; a target in `waiting` waits for the
+owner and is not counted. When `in_progress` is 0, nothing the worker could
+claim will appear until the author, the owner or another worker acts.
 
 ## C-203  Hand work in
 Serves: J-4, J-5

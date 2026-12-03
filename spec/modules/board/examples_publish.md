@@ -152,6 +152,14 @@ Then the answer is 200 with `target` null and `in_progress` 1
 And after `oz` hands `C-1.build` in, `amy`'s claim again has `target` null and `in_progress` 1
 And after the runner records a pass for it, `amy`'s claim has `target` null and `in_progress` 0, while `C-2.build` and `S-1.build` are `ready`
 
+## E-222  A lapsed claim and a question to the owner are not in progress
+Checks: C-202
+
+Given `ann` verified `C-1.test`, `C-2.test` and `S-1.test`, and `oz` claimed `C-1.build` at 10:00
+When the clock is at 11:01 and `amy` claims without naming a target
+Then the answer has `target` null and `in_progress` 0, and `C-1.build` is `ready`
+And when instead `oz` asks a blocking question about `C-1.build` at 10:05 and `amy` claims at 10:06, the answer has `target` null and `in_progress` 0
+
 ## E-220  Feedback from a failed attempt comes with the next claim
 Checks: C-202
 
