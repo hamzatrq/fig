@@ -2,7 +2,8 @@
 # (decision D-8: the judge runs in the project's own container).
 FROM python:3.13-slim
 
-RUN apt-get update && apt-get install -y --no-install-recommends git \
+# libatomic1: Playwright's bundled Node needs it; the slim image leaves it out.
+RUN apt-get update && apt-get install -y --no-install-recommends git libatomic1 \
     && rm -rf /var/lib/apt/lists/*
 
 WORKDIR /app
