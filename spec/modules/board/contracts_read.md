@@ -27,7 +27,8 @@ Request: `{"option": "<key>", "note": "<text>"}`. `note` is optional.
 | `option` is not one of the card's keys | 400 `BAD_OPTION` |
 
 Otherwise "owner answers" happens to the card. Then, only if the card has a
-target and that target is still in the state the card left it in:
+target and that target is now in the state named in this table (the state alone
+decides; other cards about the same target are not looked at):
 
 | Card kind | Target state | Option | What happens to the target |
 |---|---|---|---|
@@ -61,8 +62,9 @@ its `items` are the buildable items that serve it, in natural order, with the
 states of their two targets, or `null` for both when the item is not in scope.
 An item is verified when both its targets are `verified`. A journey's totals
 count its items that are in scope; the top-level totals count each buildable
-item in scope once. `recent` holds the newest 20 activity
-entries, newest first.
+item in scope once. `recent` holds the 20 activity
+entries recorded last, the last recorded first; entries with the same time keep
+that order.
 
 Before any spec is published `revision` is `null` and the lists are empty.
 

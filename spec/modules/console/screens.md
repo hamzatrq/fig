@@ -33,7 +33,7 @@ Uses: EN-501, C-207, C-208, C-212
 
 Shows the cards and lets the owner answer them.
 
-Open cards come first, oldest first. When there are none the view says
+Open cards come first, lowest card ID first. When there are none the view says
 "Nothing needs you right now."
 
 An open card shows:
@@ -51,8 +51,8 @@ Pressing an option button answers the card with that option and the note. The
 card then leaves the open cards without a reload.
 
 Under the open cards, a section headed "Answered" lists answered cards of kind
-`question` and `escalation`, newest first, each with its question and the line
+`question` and `escalation`, highest card ID first, each with its question and the line
 "You chose: <label of the answer>". A section headed "Assumptions made for you"
-lists cards of kind `assumption`, newest first, each with its question and the
+lists cards of kind `assumption`, highest card ID first, each with its question and the
 line "Assumed: <label of the answer>". A section with nothing to list is not
 shown.

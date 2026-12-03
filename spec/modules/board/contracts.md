@@ -115,7 +115,7 @@ Uses: C-203, EN-205, EN-206
 `GET /api/judge/queue` — role: `runner`.
 
 Answer 200: `{"queue": [<queue entry>, ...]}` with one entry for every pending
-submission, oldest first. An empty queue is `{"queue": []}`.
+submission, in order of submission ID. An empty queue is `{"queue": []}`.
 
 ## C-205  Record a verdict
 Serves: J-4, J-5

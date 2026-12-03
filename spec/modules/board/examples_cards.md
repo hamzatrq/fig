@@ -151,7 +151,7 @@ Checks: C-211
 
 Given a board with the shop spec published
 When the owner reads `/api/items/EN-1`, `/api/items/C-3` and `/api/items/C-99`
-Then the first has `targets` null and `used_by` `C-1`, `C-3`; the second has `targets` null; the third is 404 `UNKNOWN_ITEM`
+Then the first has `targets` null and `used_by` `L-1`, `R-1`, `C-1`, `C-3`; the second has `targets` null; the third is 404 `UNKNOWN_ITEM`
 
 ## E-300  The public endpoints need no token
 Checks: C-212
