@@ -3,6 +3,7 @@
 from __future__ import annotations
 
 import http.server
+import json
 import socket
 import threading
 import time
@@ -323,7 +324,6 @@ def test_c405_409_and_404_skip_entry_and_continue_to_next(run_fig, live_board, g
     )
     commit = repo.commit()
     live1.hand_in("ann", "C-1.test", commit)
-    live1.hand_in("oz", "C-2.test", commit)
 
     edited = dict(sample_files)
     path = "modules/orders/contracts.md"
@@ -332,13 +332,24 @@ def test_c405_409_and_404_skip_entry_and_continue_to_next(run_fig, live_board, g
     voided = False
 
     def intercept_409(method, req_path, headers, body):
+        # In the shop spec C-2 and S-1 use C-1, so the edit of C-1 voids every
+        # submission waiting when it is published. The second entry is therefore
+        # C-2.test handed in after the republish; the judge's one queue read
+        # returns the voided C-1.test entry followed by the live C-2.test entry.
         nonlocal voided
         if method == "GET" and req_path.startswith("/api/judge/queue"):
-            resp = httpx.get(live1.url + req_path, headers={"Authorization": headers.get("Authorization", "")}, timeout=10)
-            if not voided:
-                voided = True
-                assert live1.publish(files=edited, revision="r2").status_code == 200
-            return (resp.status_code, resp.headers.get("Content-Type", "application/json"), resp.content)
+            auth = {"Authorization": headers.get("Authorization", "")}
+            resp = httpx.get(live1.url + req_path, headers=auth, timeout=10)
+            if voided:
+                return (resp.status_code, resp.headers.get("Content-Type", "application/json"), resp.content)
+            voided = True
+            before = resp.json()["queue"]
+            assert [e["target"] for e in before] == ["C-1.test"]
+            assert live1.publish(files=edited, revision="r2").status_code == 200
+            live1.hand_in("oz", "C-2.test", commit)
+            after = httpx.get(live1.url + req_path, headers=auth, timeout=10).json()["queue"]
+            assert [e["target"] for e in after] == ["C-2.test"]
+            return (200, "application/json", json.dumps({"queue": before + after}).encode())
         return None
 
     proxy1 = BoardProxy(upstream_url=live1.url, handler_fn=intercept_409)
