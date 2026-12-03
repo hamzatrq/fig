@@ -100,3 +100,8 @@ build targets of C-402 and C-403 stale: new tests first, then the fix.
 | C-202.build, C-205.build (reopened for EN-201) | 2 | PASS | board and client regression pass |
 | C-402.test, C-403.test (stale after spec change 1) | 2 | PASS | new files `test_c_402_settings.py`, `test_c_403_settings.py`; both fail against the current judge for the right reason (it crashes on a broken `fig.toml`) |
 
+| S-501.build, S-502.build | 1 | PASS | 10 passed; regression 118 passed |
+| C-401.build, C-402.build, C-403.build (after spec change 1) | 2 | PASS | 17 judge tests; regression 123 passed |
+
+All 27 items verified. `tools/gate`: 142 tests pass (2 unit, 140 acceptance).
+
