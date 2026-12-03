@@ -14,7 +14,8 @@ commit it is checking:
 | `checks` | empty list | further commands every build must pass |
 | `timeout_seconds` | 900 | longest time one command may run |
 
-A missing file or setting means the default. Commands run through the shell with
+A missing file or setting means the default. A file that is not valid TOML, or a
+setting of the wrong type, cannot be read as settings. Commands run through the shell with
 the top of the checked-out commit as the current directory. `{files}` is
 replaced by the paths of the files, relative to that directory and separated by
 spaces. A command that runs longer than `timeout_seconds` is stopped and counts

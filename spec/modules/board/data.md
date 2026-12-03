@@ -18,8 +18,9 @@ A target on the board is a target definition plus its live state. As JSON:
 
 Besides these fields the board keeps for each target:
 
-- its feedback: the reports of failed verdicts and the owner's notes, oldest
-  first, since the last reset;
+- its feedback: a list of texts, oldest first, since the last reset. A failed
+  verdict adds its report, unchanged. An owner's note adds the text
+  `Owner's note: <note>`;
 - for a test target, its locks: the file fingerprints the judge recorded when it
   was verified.
 

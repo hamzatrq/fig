@@ -29,7 +29,7 @@ When the commit cannot be found the verdict is a fail with code
 The first line of every report is `PASS` or the fail code. For a failed command
 the report continues with the command and the last 4000 characters of its
 output. For `UNTRACED_EXAMPLE` it continues with the missing example IDs; for
-`LOCK_BROKEN` with the paths.
+`LOCK_BROKEN` with the paths; for `BAD_SETTINGS` with what is wrong in the file.
 
 With `--once` the judge handles the queue it read and exits 0, whatever the
 verdicts were. Without it the judge waits `SECONDS` (default 10) and reads the

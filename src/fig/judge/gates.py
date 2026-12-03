@@ -1,0 +1,120 @@
+"""The checks of R-401 and R-402: settings, test files, commands and reports."""
+
+from __future__ import annotations
+
+import re
+import shlex
+import subprocess
+import tomllib
+from dataclasses import dataclass, field
+from pathlib import Path, PurePosixPath
+
+from fig.judge.checkout import fingerprint
+
+OUTPUT_LIMIT = 4000
+
+DEFAULTS = {
+    "test_dir": "tests/spec",
+    "collect_cmd": "python -m pytest --collect-only -q {files}",
+    "test_cmd": "python -m pytest -q {files}",
+    "checks": [],
+    "timeout_seconds": 900,
+}
+
+
+@dataclass
+class Verdict:
+    code: str  # "PASS" or a fail code
+    report: str
+    locks: dict[str, str] = field(default_factory=dict)
+
+    @property
+    def passed(self) -> bool:
+        return self.code == "PASS"
+
+
+def read_settings(root: Path) -> dict:
+    """The `[judge]` settings of `fig.toml` at the top of the checkout."""
+    settings = dict(DEFAULTS)
+    path = root / "fig.toml"
+    if path.is_file():
+        settings.update(tomllib.loads(path.read_text(encoding="utf-8")).get("judge", {}))
+    return settings
+
+
+def test_files(root: Path, test_dir: str, item: str) -> list[str]:
+    """Paths of the item's test files relative to the checkout, in ascending order."""
+    slug = item.lower().replace("-", "_")
+    directory = root / test_dir
+    if not directory.is_dir():
+        return []
+    names = [
+        p.name for p in directory.iterdir()
+        if p.is_file() and (p.stem == f"test_{slug}" or p.stem.startswith(f"test_{slug}_"))
+    ]
+    return [(PurePosixPath(test_dir) / name).as_posix() for name in sorted(names)]
+
+
+def run_command(command: str, root: Path, timeout: float) -> tuple[bool, str]:
+    """Run a shell command in the checkout; return (succeeded, report text)."""
+    try:
+        done = subprocess.run(
+            command, shell=True, cwd=root, timeout=timeout,
+            stdout=subprocess.PIPE, stderr=subprocess.STDOUT,
+        )
+        ok, output = done.returncode == 0, done.stdout
+    except subprocess.TimeoutExpired as exc:
+        ok, output = False, (exc.stdout or b"") + f"\ntimed out after {timeout} seconds\n".encode()
+    text = output.decode(errors="replace")[-OUTPUT_LIMIT:]
+    return ok, f"$ {command}\n{text}"
+
+
+def with_files(template: str, paths: list[str]) -> str:
+    return template.replace("{files}", " ".join(shlex.quote(p) for p in paths))
+
+
+def failure(code: str, detail: str) -> Verdict:
+    return Verdict(code, f"{code}\n{detail}")
+
+
+def judge_test(root: Path, repo: Path, entry: dict) -> Verdict:
+    """R-401: checks for a test target."""
+    settings = read_settings(root)
+    files = test_files(root, settings["test_dir"], entry["item"])
+    if not files:
+        return failure("NO_TESTS", f"no test files for {entry['item']} in {settings['test_dir']}")
+    texts = [(root / f).read_text(encoding="utf-8", errors="replace") for f in files]
+    missing = [
+        example for example in entry["examples"]
+        if not any(re.search(re.escape(example) + r"(?!\d)", text) for text in texts)
+    ]
+    if missing:
+        return failure("UNTRACED_EXAMPLE", "\n".join(missing))
+    ok, output = run_command(with_files(settings["collect_cmd"], files), root, settings["timeout_seconds"])
+    if not ok:
+        return failure("COLLECT_FAILED", output)
+    locks = {f: fingerprint(repo, entry["commit"], f) for f in files}
+    return Verdict("PASS", "PASS", locks)
+
+
+def judge_build(root: Path, repo: Path, entry: dict) -> Verdict:
+    """R-402: checks for a build target."""
+    settings = read_settings(root)
+    timeout = settings["timeout_seconds"]
+    locked, regression = entry["locked"], entry["regression"]
+    broken = [
+        path for path, expected in {**locked, **regression}.items()
+        if fingerprint(repo, entry["commit"], path) != expected
+    ]
+    if broken:
+        return failure("LOCK_BROKEN", "\n".join(broken))
+    for command in settings["checks"]:
+        ok, output = run_command(command, root, timeout)
+        if not ok:
+            return failure("CHECK_FAILED", output)
+    for code, paths in (("TESTS_FAILED", list(locked)), ("REGRESSION_FAILED", list(regression))):
+        if paths:
+            ok, output = run_command(with_files(settings["test_cmd"], paths), root, timeout)
+            if not ok:
+                return failure(code, output)
+    return Verdict("PASS", "PASS")

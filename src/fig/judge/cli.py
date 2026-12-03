@@ -1,0 +1,71 @@
+"""`fig judge`: check handed-in commits and record verdicts on the board (C-401)."""
+
+from __future__ import annotations
+
+import argparse
+import os
+import sys
+import time
+from pathlib import Path
+
+from fig.judge import board_api, checkout, gates
+
+
+def parse_args(argv: list[str]) -> argparse.Namespace | None:
+    parser = argparse.ArgumentParser(prog="fig judge")
+    parser.add_argument("--repo", required=True)
+    parser.add_argument("--once", action="store_true")
+    parser.add_argument("--interval", type=float, default=10)
+    try:
+        return parser.parse_args(argv)
+    except SystemExit:
+        return None
+
+
+def judge_entry(repo: Path, entry: dict) -> gates.Verdict:
+    """Check one queue entry's commit in a temporary checkout."""
+    if not checkout.ensure_commit(repo, entry["commit"]):
+        return gates.failure("COMMIT_NOT_FOUND", f"commit {entry['commit']} is not in the repository")
+    with checkout.checkout(repo, entry["commit"]) as root:
+        judge = gates.judge_test if entry["kind"] == "test" else gates.judge_build
+        return judge(root, repo, entry)
+
+
+def handle_queue(url: str, token: str, repo: Path) -> None:
+    queue = board_api.request(url, token, "GET", "/api/judge/queue")["queue"]
+    for entry in queue:
+        verdict = judge_entry(repo, entry)
+        board_api.request(url, token, "POST", "/api/verdicts", {
+            "submission": entry["submission"],
+            "result": "pass" if verdict.passed else "fail",
+            "report": verdict.report,
+            "locks": verdict.locks,
+        })
+        print(f"{entry['target']} {'PASS' if verdict.passed else 'FAIL ' + verdict.code}", flush=True)
+
+
+def main(argv: list[str]) -> int:
+    args = parse_args(argv[1:])
+    if args is None:
+        return 2
+    for variable in ("FIG_BOARD_URL", "FIG_TOKEN"):
+        if not os.environ.get(variable):
+            sys.stderr.write(f"error: CONFIG: {variable} is not set\n")
+            return 2
+    repo = Path(args.repo)
+    if not checkout.is_repository(repo):
+        sys.stderr.write(f"error: {args.repo} is not a git repository\n")
+        return 2
+    url, token = os.environ["FIG_BOARD_URL"], os.environ["FIG_TOKEN"]
+    try:
+        while True:
+            handle_queue(url, token, repo)
+            if args.once:
+                return 0
+            time.sleep(args.interval)
+    except board_api.BoardRefused as refusal:
+        sys.stderr.write(f"error: {refusal}\n")
+        return 1
+    except board_api.BoardUnreachable as unreachable:
+        sys.stderr.write(f"error: UNREACHABLE: {unreachable}\n")
+        return 2

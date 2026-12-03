@@ -1,5 +1,558 @@
 <!doctype html>
 <html lang="en">
-<head><meta charset="utf-8"><title>fig</title></head>
-<body><p>The console has not been built yet.</p></body>
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>fig</title>
+<style>
+:root {
+  --bg: #f7f6f3;
+  --surface: #ffffff;
+  --text: #1d1d1b;
+  --muted: #5f5e5a;
+  --line: #dedcd5;
+  --accent: #2f5d9e;
+  --accent-text: #ffffff;
+  --track: #e6e4dd;
+  --green: #2e7d4f;
+  --blue: #2f6bb5;
+  --amber: #b26a00;
+  --grey: #77756f;
+  --green-bg: #e3f2e8;
+  --blue-bg: #e2edf9;
+  --amber-bg: #fbeed5;
+  --grey-bg: #eceae4;
+  --shadow: 0 10px 40px rgba(0, 0, 0, 0.18);
+  --font: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, "Helvetica Neue", Arial, sans-serif;
+  --mono: ui-monospace, SFMono-Regular, Menlo, Consolas, monospace;
+}
+@media (prefers-color-scheme: dark) {
+  :root {
+    --bg: #161715;
+    --surface: #1f201d;
+    --text: #ecebe6;
+    --muted: #a4a29b;
+    --line: #34352f;
+    --accent: #7aa7e6;
+    --accent-text: #0f1722;
+    --track: #33342e;
+    --green: #6cc48d;
+    --blue: #7db0ec;
+    --amber: #e5a840;
+    --grey: #a09e97;
+    --green-bg: #1d3025;
+    --blue-bg: #1c2b3f;
+    --amber-bg: #3b2e14;
+    --grey-bg: #2a2b27;
+    --shadow: 0 10px 40px rgba(0, 0, 0, 0.6);
+  }
+}
+* { box-sizing: border-box; }
+html { -webkit-text-size-adjust: 100%; }
+body {
+  margin: 0;
+  background: var(--bg);
+  color: var(--text);
+  font: 16px/1.55 var(--font);
+}
+main { max-width: 760px; margin: 0 auto; padding: 24px 16px 80px; }
+h1, h2, h3, p { margin: 0; }
+a { color: var(--accent); }
+:focus-visible { outline: 3px solid var(--accent); outline-offset: 2px; border-radius: 4px; }
+button { font: inherit; color: inherit; cursor: pointer; }
+
+.top {
+  display: flex; flex-wrap: wrap; align-items: baseline; gap: 8px 24px;
+  padding-bottom: 16px; margin-bottom: 28px; border-bottom: 1px solid var(--line);
+}
+.brand { font-size: 22px; font-weight: 700; letter-spacing: -0.02em; margin-right: 8px; }
+.top nav { display: flex; gap: 20px; flex: 1; }
+.top a { text-decoration: none; color: var(--muted); padding: 4px 0; border-bottom: 2px solid transparent; }
+.top a[aria-current="page"] { color: var(--text); font-weight: 600; border-bottom-color: var(--accent); }
+.top a:hover { color: var(--text); }
+.top .quiet { margin-left: auto; font-size: 14px; }
+
+.notice {
+  background: var(--amber-bg); color: var(--text); border: 1px solid var(--amber);
+  border-radius: 8px; padding: 10px 14px; margin-bottom: 20px;
+}
+.error { color: var(--amber); font-weight: 600; margin-top: 12px; }
+.empty { color: var(--muted); padding: 24px 0; font-size: 17px; }
+
+.summary { font-size: 28px; font-weight: 700; letter-spacing: -0.02em; margin-bottom: 8px; }
+section { margin-top: 36px; }
+h2 { font-size: 19px; font-weight: 650; letter-spacing: -0.01em; }
+.count { color: var(--muted); font-size: 15px; margin-top: 2px; }
+.bar { height: 6px; background: var(--track); border-radius: 3px; margin: 10px 0 14px; overflow: hidden; }
+.bar > span { display: block; height: 100%; background: var(--green); border-radius: 3px; }
+.later h2, .never h2 { font-size: 15px; color: var(--muted); font-weight: 600; }
+.later ul, .never ul { margin: 8px 0 0; padding-left: 20px; color: var(--muted); }
+
+.row {
+  display: block; width: 100%; text-align: left; background: var(--surface);
+  border: 1px solid var(--line); border-radius: 10px; padding: 12px 14px; margin-top: 8px;
+}
+.row:hover { border-color: var(--accent); }
+.row .head { display: flex; gap: 10px; align-items: baseline; }
+.id { font-family: var(--mono); font-size: 13px; color: var(--muted); white-space: nowrap; }
+.row .title { font-weight: 600; overflow-wrap: anywhere; }
+.row .states { display: flex; flex-wrap: wrap; gap: 4px 20px; margin-top: 6px; font-size: 14px; color: var(--muted); }
+.st { display: inline-flex; align-items: center; gap: 7px; }
+.dot { width: 9px; height: 9px; border-radius: 50%; background: var(--grey); flex: none; }
+.dot.green { background: var(--green); }
+.dot.blue { background: var(--blue); }
+.dot.amber { background: var(--amber); }
+
+.card { background: var(--surface); border: 1px solid var(--line); border-radius: 12px; padding: 18px; margin-top: 14px; }
+.card .meta { display: flex; flex-wrap: wrap; gap: 8px 12px; align-items: center; font-size: 14px; }
+.pill { display: inline-block; padding: 1px 10px; border-radius: 999px; font-weight: 600; font-size: 13px; background: var(--grey-bg); }
+.pill.amber { background: var(--amber-bg); color: var(--amber); }
+.pill.blue { background: var(--blue-bg); color: var(--blue); }
+.question { font-size: 19px; font-weight: 600; margin-top: 10px; overflow-wrap: anywhere; }
+.flip { color: var(--muted); margin-top: 6px; }
+.linklike { background: none; border: 0; padding: 4px 0; margin-top: 8px; color: var(--accent); text-decoration: underline; }
+.detail { margin-top: 8px; }
+label { display: block; font-size: 14px; color: var(--muted); margin: 16px 0 4px; }
+input[type="text"], input[type="password"] {
+  width: 100%; font: inherit; color: var(--text); background: var(--bg);
+  border: 1px solid var(--line); border-radius: 8px; padding: 9px 12px;
+}
+.options { display: flex; flex-wrap: wrap; gap: 10px; margin-top: 14px; }
+.btn {
+  background: var(--surface); border: 1px solid var(--line); border-radius: 8px;
+  padding: 9px 16px; font-weight: 600;
+}
+.btn:hover { border-color: var(--accent); }
+.btn.primary { background: var(--accent); color: var(--accent-text); border-color: var(--accent); }
+.btn:disabled { opacity: 0.6; cursor: default; }
+.btn small { font-weight: 500; opacity: 0.85; margin-left: 6px; }
+.past { color: var(--muted); margin-top: 4px; }
+.past .question { font-size: 16px; font-weight: 500; color: var(--text); margin-top: 0; }
+.mini { background: var(--surface); border: 1px solid var(--line); border-radius: 10px; padding: 12px 14px; margin-top: 8px; }
+
+.connect { max-width: 420px; margin: 12vh auto 0; }
+.connect h1 { font-size: 28px; margin-bottom: 20px; letter-spacing: -0.02em; }
+.connect .btn { margin-top: 14px; }
+
+.backdrop { position: fixed; inset: 0; background: rgba(0, 0, 0, 0.35); z-index: 10; }
+.panel {
+  position: fixed; top: 0; right: 0; bottom: 0; width: min(560px, 100%); z-index: 11;
+  background: var(--surface); box-shadow: var(--shadow); overflow-y: auto; padding: 20px 16px 40px;
+}
+@media (min-width: 640px) { .panel { padding: 24px 28px 48px; } }
+.panel h2 { font-size: 21px; margin: 12px 0 14px; overflow-wrap: anywhere; }
+.panel h3 { font-size: 15px; color: var(--muted); margin: 28px 0 8px; }
+pre.body {
+  white-space: pre-wrap; overflow-wrap: anywhere; margin: 0; font: 13.5px/1.55 var(--mono);
+  background: var(--bg); border: 1px solid var(--line); border-radius: 8px; padding: 12px 14px;
+}
+.example { margin-top: 14px; }
+.example .t { font-weight: 600; margin-bottom: 6px; overflow-wrap: anywhere; }
+.used { margin-top: 24px; color: var(--muted); }
+</style>
+</head>
+<body>
+<main id="app"></main>
+<script>
+"use strict";
+
+var STATE_WORDS = {
+  blocked: "waiting on other items", ready: "ready", claimed: "in progress",
+  submitted: "being checked", waiting: "waiting for your answer",
+  verified: "verified", escalated: "needs you"
+};
+var STATE_COLOUR = {
+  blocked: "", ready: "", claimed: "blue", submitted: "blue",
+  waiting: "amber", verified: "green", escalated: "amber"
+};
+var KIND_WORDS = { question: "Question", assumption: "Assumption", escalation: "Stuck" };
+var KIND_COLOUR = { question: "blue", assumption: "", escalation: "amber" };
+var REFRESH_MS = 8000;
+var UNREACHABLE = "Cannot reach the board. Trying again.";
+
+var app = document.getElementById("app");
+var ui = {
+  token: readToken(),
+  view: location.hash === "#inbox" ? "inbox" : "coverage",
+  status: null,
+  cards: [],
+  unreachable: false,
+  tokenMessage: "",
+  panel: null,          // { id, data } when an item panel is open
+  notes: {},            // typed notes by card id
+  openDetails: {},      // expanded "Details" by card id
+  sending: {},          // cards being answered
+  sendFailed: ""
+};
+var lastSignature = "";
+
+function readToken() {
+  try { return localStorage.getItem("fig.token") || ""; } catch (e) { return ""; }
+}
+function saveToken(token) {
+  try {
+    if (token) localStorage.setItem("fig.token", token);
+    else localStorage.removeItem("fig.token");
+  } catch (e) { /* the page still works without storage */ }
+}
+
+/* ---------- small DOM helpers (text is always set as text, never as markup) ---------- */
+
+function h(tag, attrs, kids) {
+  var node = document.createElement(tag);
+  Object.keys(attrs || {}).forEach(function (k) {
+    var v = attrs[k];
+    if (v === null || v === undefined || v === false) return;
+    if (k === "text") node.textContent = v;
+    else if (k.slice(0, 2) === "on") node.addEventListener(k.slice(2), v);
+    else if (k === "value") node.value = v;
+    else node.setAttribute(k, v === true ? "" : v);
+  });
+  (kids || []).forEach(function (kid) {
+    if (kid === null || kid === undefined || kid === false) return;
+    node.appendChild(typeof kid === "string" ? document.createTextNode(kid) : kid);
+  });
+  return node;
+}
+
+function stateDot(state) {
+  return h("span", { "class": "dot " + (STATE_COLOUR[state] || ""), "aria-hidden": "true" });
+}
+function stateWords(state) {
+  return STATE_WORDS[state] || "not being built";
+}
+function statePhrase(label, state) {
+  return h("span", { "class": "st" }, [stateDot(state), label + ": " + stateWords(state)]);
+}
+
+/* ---------- talking to the board ---------- */
+
+function api(method, path, body) {
+  var opts = { method: method, headers: { "Authorization": "Bearer " + ui.token } };
+  if (body !== undefined) {
+    opts.headers["Content-Type"] = "application/json";
+    opts.body = JSON.stringify(body);
+  }
+  return fetch(path, opts).then(function (res) {
+    return res.json().catch(function () { return {}; }).then(function (data) {
+      return { status: res.status, data: data };
+    });
+  });
+}
+
+function refresh() {
+  if (!ui.token) return Promise.resolve();
+  return Promise.all([api("GET", "/api/status"), api("GET", "/api/cards")]).then(function (r) {
+    if (r[0].status === 401) {
+      disconnect("That token was not accepted.");
+      return;
+    }
+    if (r[0].status !== 200 || r[1].status !== 200) throw new Error("board");
+    ui.status = r[0].data;
+    ui.cards = r[1].data.cards || [];
+    ui.unreachable = false;
+    render();
+  }).catch(function () {
+    ui.unreachable = true;
+    render();
+  });
+}
+
+function connect(token) {
+  ui.token = token;
+  ui.tokenMessage = "";
+  return api("GET", "/api/status").then(function (res) {
+    if (res.status === 200) {
+      saveToken(token);
+      ui.unreachable = false;
+      return refresh();
+    }
+    ui.token = "";
+    ui.tokenMessage = res.status === 401 ? "That token was not accepted."
+      : "The board did not accept that. Please try again.";
+    render();
+  }).catch(function () {
+    ui.token = "";
+    ui.tokenMessage = UNREACHABLE;
+    render();
+  });
+}
+
+function disconnect(message) {
+  saveToken("");
+  ui.token = "";
+  ui.status = null;
+  ui.cards = [];
+  ui.panel = null;
+  ui.tokenMessage = message || "";
+  render();
+}
+
+function openItem(id, rowId) {
+  api("GET", "/api/items/" + encodeURIComponent(id)).then(function (res) {
+    if (res.status !== 200) throw new Error("item");
+    ui.panel = { id: id, row: rowId, data: res.data };
+    render();
+    var close = document.getElementById("panel-close");
+    if (close) close.focus();
+  }).catch(function () {
+    ui.unreachable = true;
+    render();
+  });
+}
+
+function closePanel() {
+  var rowId = ui.panel && ui.panel.row;
+  ui.panel = null;
+  render();
+  var back = rowId && document.getElementById(rowId);
+  if (back) back.focus();
+}
+
+function answer(card, option) {
+  ui.sending[card.id] = true;
+  ui.sendFailed = "";
+  render();
+  var body = { option: option.key };
+  var note = (ui.notes[card.id] || "").trim();
+  if (note) body.note = note;
+  api("POST", "/api/cards/" + card.id + "/answer", body).then(function (res) {
+    delete ui.sending[card.id];
+    if (res.status === 200) {
+      delete ui.notes[card.id];
+      delete ui.openDetails[card.id];
+    } else if (res.status !== 409) {
+      ui.sendFailed = "That answer could not be sent. Please try again.";
+    }
+    return refresh();
+  }).catch(function () {
+    delete ui.sending[card.id];
+    ui.unreachable = true;
+    render();
+  });
+}
+
+/* ---------- screens ---------- */
+
+function renderTokenScreen() {
+  var input = h("input", { type: "password", id: "token", name: "token", autocomplete: "off", spellcheck: "false" });
+  var form = h("form", { "class": "connect" }, [
+    h("h1", { text: "fig" }),
+    h("label", { "for": "token", text: "Board token" }),
+    input,
+    h("button", { type: "submit", "class": "btn primary", text: "Connect" }),
+    ui.tokenMessage ? h("p", { "class": "error", role: "alert", text: ui.tokenMessage }) : null
+  ]);
+  form.addEventListener("submit", function (ev) {
+    ev.preventDefault();
+    var value = input.value.trim();
+    if (value) connect(value);
+  });
+  return form;
+}
+
+function renderTop() {
+  var open = openCards().length;
+  function link(view, label, href) {
+    return h("a", { href: href, text: label, "aria-current": ui.view === view ? "page" : null });
+  }
+  return h("header", { "class": "top" }, [
+    h("span", { "class": "brand", text: "fig" }),
+    h("nav", { "aria-label": "Views" }, [
+      link("coverage", "Coverage", "#coverage"),
+      link("inbox", open ? "Inbox (" + open + ")" : "Inbox", "#inbox")
+    ]),
+    h("a", { "class": "quiet", href: "#disconnect", text: "Disconnect", onclick: function (ev) {
+      ev.preventDefault();
+      disconnect("");
+    } })
+  ]);
+}
+
+function openCards() {
+  return ui.cards.filter(function (c) { return c.status === "open"; });
+}
+
+function renderCoverage() {
+  var s = ui.status;
+  var box = h("div", {});
+  if (!s) return box;
+  if (!s.revision) {
+    box.appendChild(h("p", { "class": "empty", text: "No spec has been published yet." }));
+    return box;
+  }
+  box.appendChild(h("p", { "class": "summary", text: s.items_verified + " of " + s.items_total + " items verified" }));
+  var later = [], never = [];
+  s.journeys.forEach(function (j) {
+    if (j.status === "later") later.push(j);
+    else if (j.status === "never") never.push(j);
+    else box.appendChild(renderJourney(j));
+  });
+  [["Later", "later", later], ["Not building", "never", never]].forEach(function (g) {
+    if (!g[2].length) return;
+    box.appendChild(h("section", { "class": g[1] }, [
+      h("h2", { text: g[0] }),
+      h("ul", {}, g[2].map(function (j) { return h("li", { text: j.title }); }))
+    ]));
+  });
+  return box;
+}
+
+function renderJourney(j) {
+  var pct = j.items_total ? Math.round(100 * j.items_verified / j.items_total) : 0;
+  var bar = h("div", { "class": "bar", role: "progressbar", "aria-label": "Verified items",
+    "aria-valuemin": "0", "aria-valuemax": String(j.items_total), "aria-valuenow": String(j.items_verified) },
+    [h("span", { style: "width:" + pct + "%" })]);
+  return h("section", {}, [
+    h("h2", { text: j.title }),
+    h("p", { "class": "count", text: j.items_verified + " of " + j.items_total + " verified" }),
+    bar,
+    h("div", {}, j.items.map(function (it) {
+      return h("button", { type: "button", "class": "row", id: "row-" + j.id + "-" + it.id, onclick: function () { openItem(it.id, "row-" + j.id + "-" + it.id); } }, [
+        h("span", { "class": "head" }, [h("span", { "class": "id", text: it.id }), " ", h("span", { "class": "title", text: it.title })]),
+        h("span", { "class": "states" }, [statePhrase("Tests", it.test), " ", statePhrase("Build", it.build)])
+      ]);
+    }))
+  ]);
+}
+
+function optionLabel(card) {
+  var hit = (card.options || []).filter(function (o) { return o.key === card.answer; })[0];
+  return hit ? hit.label : String(card.answer === null || card.answer === undefined ? "" : card.answer);
+}
+
+function renderOpenCard(card) {
+  var busy = !!ui.sending[card.id];
+  var meta = [h("span", { "class": "pill " + (KIND_COLOUR[card.kind] || ""), text: KIND_WORDS[card.kind] || "Question" })];
+  if (card.target) meta.push(h("span", { "class": "id", text: card.target }));
+  var kids = [h("div", { "class": "meta" }, meta), h("p", { "class": "question", text: card.question })];
+  if (card.flip) kids.push(h("p", { "class": "flip", text: "Would change if: " + card.flip }));
+  if (card.detail) {
+    var shown = !!ui.openDetails[card.id];
+    kids.push(h("button", { type: "button", "class": "linklike", id: "details-" + card.id,
+      "aria-expanded": shown ? "true" : "false", text: "Details", onclick: function () {
+        ui.openDetails[card.id] = !ui.openDetails[card.id];
+        render();
+      } }));
+    if (shown) kids.push(h("pre", { "class": "body detail", text: card.detail }));
+  }
+  kids.push(h("label", { "for": "note-" + card.id, text: "Note (optional)" }));
+  kids.push(h("input", { type: "text", id: "note-" + card.id, value: ui.notes[card.id] || "", autocomplete: "off",
+    oninput: function (ev) { ui.notes[card.id] = ev.target.value; } }));
+  kids.push(h("div", { "class": "options" }, (card.options || []).map(function (o) {
+    var recommended = o.key === card.recommended;
+    return h("button", { type: "button", "class": "btn" + (recommended ? " primary" : ""), disabled: busy,
+      onclick: function () { answer(card, o); } },
+      [o.label, recommended ? h("small", { text: "Recommended" }) : null]);
+  })));
+  return h("article", { "class": "card" }, kids);
+}
+
+function renderPastCards(title, cards, prefix) {
+  if (!cards.length) return null;
+  return h("section", {}, [
+    h("h2", { text: title }),
+    h("div", {}, cards.map(function (c) {
+      return h("div", { "class": "mini" }, [
+        h("p", { "class": "past" }, [h("span", { "class": "id", text: c.target ? c.target + "  " : "" })]),
+        h("p", { "class": "question", text: c.question }),
+        h("p", { "class": "past", text: prefix + optionLabel(c) })
+      ]);
+    }))
+  ]);
+}
+
+function renderInbox() {
+  var open = openCards();
+  var done = ui.cards.filter(function (c) { return c.status === "answered"; })
+    .sort(function (a, b) { return b.id - a.id; });
+  var answered = done.filter(function (c) { return c.kind !== "assumption"; });
+  var assumed = done.filter(function (c) { return c.kind === "assumption"; });
+  var box = h("div", {});
+  if (ui.sendFailed) box.appendChild(h("p", { "class": "notice", role: "alert", text: ui.sendFailed }));
+  if (!open.length) box.appendChild(h("p", { "class": "empty", text: "Nothing needs you right now." }));
+  open.sort(function (a, b) { return a.id - b.id; }).forEach(function (c) { box.appendChild(renderOpenCard(c)); });
+  [renderPastCards("Answered", answered, "You chose: "),
+   renderPastCards("Assumptions made for you", assumed, "Assumed: ")].forEach(function (sec) {
+    if (sec) box.appendChild(sec);
+  });
+  return box;
+}
+
+function renderPanel() {
+  var d = ui.panel.data;
+  var kids = [
+    h("button", { type: "button", "class": "btn", id: "panel-close", text: "Close", onclick: closePanel }),
+    h("h2", {}, [h("span", { "class": "id", text: d.item.id + " " }), d.item.title]),
+    h("pre", { "class": "body", text: d.item.body })
+  ];
+  if (d.examples.length) {
+    kids.push(h("h3", { text: "Examples" }));
+    d.examples.forEach(function (e) {
+      kids.push(h("div", { "class": "example" }, [
+        h("p", { "class": "t" }, [h("span", { "class": "id", text: e.id + " " }), e.title]),
+        h("pre", { "class": "body", text: e.body })
+      ]));
+    });
+  }
+  if (d.used_by.length) kids.push(h("p", { "class": "used", text: "Used by: " + d.used_by.join(", ") }));
+  return h("div", {}, [
+    h("div", { "class": "backdrop", onclick: closePanel }),
+    h("aside", { "class": "panel", role: "dialog", "aria-label": d.item.id + " " + d.item.title }, kids)
+  ]);
+}
+
+/* ---------- drawing ---------- */
+
+function signature() {
+  return JSON.stringify([ui.token, ui.view, ui.status, ui.cards, ui.unreachable, ui.tokenMessage,
+    ui.panel && ui.panel.data, ui.openDetails, ui.sending, ui.sendFailed]);
+}
+
+function render() {
+  var sig = signature();
+  if (sig === lastSignature) return;
+  lastSignature = sig;
+  var active = document.activeElement;
+  var focus = active && active.id ? { id: active.id, from: active.selectionStart, to: active.selectionEnd } : null;
+  var scroll = window.scrollY;
+  var panelScroll = document.querySelector(".panel");
+  panelScroll = panelScroll ? panelScroll.scrollTop : 0;
+  app.textContent = "";
+  if (!ui.token) {
+    app.appendChild(renderTokenScreen());
+  } else {
+    app.appendChild(renderTop());
+    if (ui.unreachable) app.appendChild(h("p", { "class": "notice", role: "status", text: UNREACHABLE }));
+    app.appendChild(ui.view === "inbox" ? renderInbox() : renderCoverage());
+    if (ui.panel) app.appendChild(renderPanel());
+  }
+  window.scrollTo(0, scroll);
+  var panel = document.querySelector(".panel");
+  if (panel) panel.scrollTop = panelScroll;
+  if (focus) {
+    var again = document.getElementById(focus.id);
+    if (again) {
+      again.focus();
+      if (focus.from !== null && focus.from !== undefined && again.setSelectionRange) {
+        try { again.setSelectionRange(focus.from, focus.to); } catch (e) { /* not a text field */ }
+      }
+    }
+  }
+}
+
+window.addEventListener("hashchange", function () {
+  if (location.hash === "#inbox") ui.view = "inbox";
+  else if (location.hash === "#coverage") ui.view = "coverage";
+  render();
+});
+document.addEventListener("keydown", function (ev) {
+  if (ev.key === "Escape" && ui.panel) closePanel();
+});
+
+render();
+if (ui.token) refresh();
+setInterval(refresh, REFRESH_MS);
+</script>
+</body>
 </html>

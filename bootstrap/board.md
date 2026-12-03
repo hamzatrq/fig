@@ -72,3 +72,27 @@ After the specs module passed, it was run on fig's own spec: `ok: 234 items`,
 
 | C-201.build to C-213.build (13 targets) | 1 | PASS | 60 passed; specs regression 31 passed |
 
+| C-401.build, C-402.build, C-403.build | 1 | PASS | 15 passed; regression 91 passed |
+| C-301, C-303, C-304, C-305, C-306 .build | 1 | PASS | regression 91 passed |
+| C-302.build | 1 | FAIL TESTS_FAILED | E-321 expects the feedback line `- NO_TESTS`; the board stored `Attempt 1 failed:\nNO_TESTS` |
+
+### Dispute 1: what a feedback entry holds
+
+The client builder did not work around the failing test and disputed it with a
+concrete case: E-321 (client) expects the line `- NO_TESTS`, while the board
+prefixes every failed report with `Attempt N failed:`. The board's own examples
+only check that an entry *contains* the report, so both readings passed there.
+
+Owner's decision: the spec was open; EN-201 now says a failed verdict adds its
+report unchanged and an owner's note adds `Owner's note: <note>`. The board's
+build is reopened for that one change; the client is not changed.
+
+### Spec change 1: settings the judge cannot read
+
+The judge builder reported that a commit with a broken `fig.toml` makes the
+judge crash instead of failing the submission, which would leave the target
+`submitted` for ever. No example covered it, so it was not a test failure; it
+was a gap in the spec. Added: `BAD_SETTINGS` as the first row of R-401 and
+R-402, and examples E-414 (C-402) and E-426 (C-403). This makes the test and
+build targets of C-402 and C-403 stale: new tests first, then the fix.
+

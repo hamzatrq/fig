@@ -7,6 +7,7 @@ The checks run in the order of the table; the first that applies decides.
 
 | Problem | => Verdict |
 |---|---|
+| `fig.toml` exists at the commit but cannot be read as settings | fail BAD_SETTINGS |
 | The item has no test files | fail NO_TESTS |
 | An example ID of the queue entry appears in none of the item's test files | fail UNTRACED_EXAMPLE |
 | `collect_cmd` on the item's test files fails | fail COLLECT_FAILED |
@@ -22,6 +23,7 @@ The checks run in the order of the table; the first that applies decides.
 
 | Problem | => Verdict |
 |---|---|
+| `fig.toml` exists at the commit but cannot be read as settings | fail BAD_SETTINGS |
 | A path in `locked` or `regression` is missing at the commit or has another fingerprint | fail LOCK_BROKEN |
 | A command in `checks` fails | fail CHECK_FAILED |
 | `test_cmd` on the paths in `locked` fails | fail TESTS_FAILED |

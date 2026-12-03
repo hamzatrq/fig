@@ -73,6 +73,15 @@ Given the shop repository's `collect_cmd` is `python -m pytest --collect-only -q
 When the judge runs
 Then it prints `C-1.test FAIL COLLECT_FAILED`
 
+## E-414  Settings that cannot be read fail the test target
+Checks: C-402
+
+Given `ann` handed in `C-1.test` at a commit whose test file names `E-1` and `E-2` and whose `fig.toml` is the text `[judge` followed by nothing
+When the judge runs
+Then it prints `C-1.test FAIL BAD_SETTINGS` and exits 0
+And the target's `last_report` has the first line `BAD_SETTINGS`
+And when `oz` then hands in a commit that repairs `fig.toml` and the judge runs again, it prints `C-1.test PASS`
+
 ## E-420  A build that passes its locked tests
 Checks: C-403
 
@@ -116,3 +125,10 @@ Checks: C-403
 Given `C-1.test` was verified by the judge with one test file, and `oz` handed in `C-1.build` at a commit that makes it pass and adds a failing `tests/spec/test_c_1_extra.py`
 When the judge runs
 Then it prints `C-1.build PASS`
+
+## E-426  Settings that cannot be read fail the build target
+Checks: C-403
+
+Given `C-1.test` was verified by the judge, and `oz` handed in `C-1.build` at a commit whose `fig.toml` sets `checks` to the number `5`
+When the judge runs
+Then it prints `C-1.build FAIL BAD_SETTINGS`
