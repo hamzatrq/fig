@@ -3,14 +3,15 @@
 ## EN-301  Client configuration, output and exit codes
 Uses: EN-205, D-6
 
-The client commands read their configuration from the environment:
+The client commands read their configuration from the environment and, for a
+variable the environment does not set, from the settings file:
 
 | Variable | Needed by | Meaning |
 |---|---|---|
 | `FIG_BOARD_URL` | every command | address of the board, such as `https://board.example.com` |
 | `FIG_TOKEN` | every command | the token for the role the session has |
-| `FIG_WORKER` | `claim`, `submit`, `ask` | the worker's name |
-| `FIG_VENDOR` | `claim` | the worker's vendor |
+| `FIG_WORKER` | `claim`, `submit`, `ask`, `whoami` | the worker's name |
+| `FIG_VENDOR` | `claim`, `whoami` | the worker's vendor |
 
 A command checks the variables it needs in the order of the table, before it
 contacts the board, and reports only the first one that is missing.
@@ -29,3 +30,33 @@ contacting the board for its main request prints nothing with `--json`.
 | The arguments are wrong | 2 | a usage message |
 | The board cannot be reached | 2 | `error: UNREACHABLE: <address>` |
 | There is nothing to do or the wait ran out | 3 | - |
+
+## EN-302  Settings file
+Uses: EN-301
+
+The settings file is `~/.fig.env`, or the file named by the environment variable
+`FIG_CONFIG` when it is set. Each line is `NAME=value` for one of the four
+variables of EN-301; other lines are ignored. A variable set in the environment
+wins over the file. A missing file is the same as an empty one.
+
+## EN-303  Skill bundle
+Uses: EN-301, EN-302, G-5
+
+The skill bundle is a folder named `fig` holding two files:
+
+- `SKILL.md`: instructions for an agent session. It starts with a front matter
+  block (a line `---`, the lines `name: fig` and `description: <one sentence>`,
+  a line `---`). The description says to use the skill when working on a
+  project built with fig: claiming, building or testing a target, handing work
+  in, asking the owner, or finding out what the session is working on. The
+  body tells the session, in this order: to run `whoami` first and, when it
+  reports missing configuration, to ask the person once for the board address
+  and token and save them with `init`; the work loop of `claim`, doing the work,
+  committing and pushing, and `submit`; the rules for test targets and build
+  targets of `AGENTS.md`; when and how to `ask` and to `submit --dispute`; and
+  `show` and `status` for reading. Every command is written as
+  `python3 <this folder>/scripts/fig.pyz <command>`.
+- `scripts/fig.pyz`: a Python zip application holding every `fig` command
+  except `fig board`. It runs on Python 3.11 or newer with nothing else
+  installed. `fig board` from it exits 2 saying the board needs the full
+  installation. Building it twice from the same fig gives the same bytes.

@@ -64,6 +64,17 @@ The owner opens the board in a browser. They see each journey, how much of it is
 verified, and the cards waiting for them. They can open any item to read what it
 says and which examples check it, and answer cards with one click.
 
+## J-8  Owner sets a project up so any vendor's session can work with the board
+Status: in
+Actor: owner
+
+The owner runs one command in a project. From then on every agent session that
+opens the project, from any vendor, finds instructions for working with the
+board and a tool to do it, without installing anything. The board's address and
+the session's token are asked for once per machine. A session that has lost
+track of its job, for example after its conversation was compacted, is told
+again who it is and what it is working on.
+
 ## J-20  Changes from several workers are merged through a queue
 Status: later
 Actor: worker
