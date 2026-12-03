@@ -141,7 +141,16 @@ Checks: C-202
 
 Given a fresh board
 When `ann` claims without naming a target
-Then the answer is 200 with `target` null
+Then the answer is 200 with `target` null and `in_progress` 0
+
+## E-221  Nothing yet while others work, then nothing for this vendor
+Checks: C-202
+
+Given `ann` verified `C-1.test`, `C-2.test` and `S-1.test`, and `oz` claimed `C-1.build`
+When `amy` claims without naming a target
+Then the answer is 200 with `target` null and `in_progress` 1
+And after `oz` hands `C-1.build` in, `amy`'s claim again has `target` null and `in_progress` 1
+And after the runner records a pass for it, `amy`'s claim has `target` null and `in_progress` 0, while `C-2.build` and `S-1.build` are `ready`
 
 ## E-220  Feedback from a failed attempt comes with the next claim
 Checks: C-202

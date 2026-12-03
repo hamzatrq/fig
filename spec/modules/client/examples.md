@@ -75,6 +75,14 @@ When `ann` runs `fig claim --json`
 Then standard output is one JSON object with the keys `target`, `packet`, `reminder` and `feedback`
 And on a fresh board `fig claim --json` prints `{"target": null}` and exits 3
 
+## E-325  Nothing yet, or nothing at all
+Checks: C-302
+
+Given a running board with the shop spec published where `ann` verified `C-1.test`, `C-2.test` and `S-1.test`, `oz` claimed `C-1.build`, and a session for `amy` with vendor `anthropic`
+When `amy` runs `fig claim`
+Then it prints `nothing to claim yet: 1 target in progress` and exits 3
+And after `oz` hands `C-1.build` in and the runner records a pass for it, `fig claim` for `amy` prints `nothing to claim` and exits 3
+
 ## E-330  Handing in the current commit of the held target
 Checks: C-303
 

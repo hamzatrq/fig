@@ -75,8 +75,11 @@ is a short text that names the target ID and tells the worker what its job is
 and is not for this kind of target; it differs between test and build targets.
 `feedback` is the target's feedback.
 
-Answer 200 with `{"target": null}` when nothing can be claimed, including when
-no spec has been published.
+Answer 200 with `{"target": null, "in_progress": <number>}` when nothing can be
+claimed, including when no spec has been published. `in_progress` is the number
+of targets in `claimed`, `submitted` or `waiting`: work under way that may soon
+make a target claimable. When it is 0, nothing the worker could claim will
+appear until the author, the owner or another worker acts.
 
 ## C-203  Hand work in
 Serves: J-4, J-5

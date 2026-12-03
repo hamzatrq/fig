@@ -53,7 +53,9 @@ The skill bundle is a folder named `fig` holding two files:
   body tells the session, in this order: to run `whoami` first and, when it
   reports missing configuration, to ask the person once for the board address
   and token and save them with `init`; the work loop of `claim`, doing the work,
-  committing and pushing, and `submit`; the rules for test targets and build
+  committing and pushing, and `submit`, where `nothing to claim yet` means to
+  claim again with a wait and only `nothing to claim` means to stop and tell the
+  person; the rules for test targets and build
   targets of `AGENTS.md`; when and how to `ask` and to `submit --dispute`; and
   `show` and `status` for reading. Every command is written as
   `python3 <this folder>/scripts/fig.pyz <command>`.
