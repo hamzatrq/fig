@@ -1,6 +1,9 @@
 # board: examples for feedback, reviews, themes and reports
 
-The cast of `examples_publish.md` and `examples_projects.md` is used. The
+## G-54  The feedback examples' setting
+Uses: G-40, G-41
+
+The cast of G-40 and G-41 is used. The
 board's clock is a fake clock; a time without a date is on 2026-12-03, in UTC.
 Every example starts from a board with the shop spec published in `main` as
 `r1`, and nothing else unless it says so. "Fig's own project is `cafe`" means
@@ -8,6 +11,7 @@ the owner set the owner setting `fig_project` to `cafe`.
 
 ## E-730  An agent gives feedback
 Checks: C-231
+Uses: G-54
 
 Given `ann` holds `C-1.test`
 When `main`'s worker token posts feedback with `about` `spec`, `text` `E-2 and E-3 disagree on the fee`, `target` `C-1.test`, `worker` `ann` and `vendor` `anthropic`
@@ -16,6 +20,7 @@ And the status's `recent` starts with an entry of kind `feedback`
 
 ## E-731  Feedback that is refused
 Checks: C-231
+Uses: G-54
 
 Given nothing more
 When `main`'s worker token posts feedback with `about` `mood`; with an empty `text`; with a `text` of 2001 characters; with `target` `C-9.test`; and the owner posts valid feedback
@@ -24,6 +29,7 @@ And the owner's list of feedback has `total` 0
 
 ## E-732  The owner reads feedback page by page
 Checks: C-231
+Uses: G-54
 
 Given `main`'s worker token gave feedback 1 about `spec`, 2 about `fig` and 3 about `spec`, in that order
 When the owner reads `/api/feedback?about=spec&size=1`, then `/api/feedback?state=gone`, and a worker token reads `/api/feedback`
@@ -32,6 +38,7 @@ And the second answer is 400 `BAD_REQUEST` and the third 403 `FORBIDDEN`
 
 ## E-733  Sending feedback on makes a report
 Checks: C-231
+Uses: G-54
 
 Given `main`'s worker token gave feedback 1 about `spec` with text `The fee table has no gift row`
 When the owner changes feedback 1 to `noted`, then to `sent`, then to `dismissed`
@@ -41,6 +48,7 @@ And report 1 of `main` is `open` with `kind` `improvement`, `title` `Feedback 1 
 
 ## E-734  Feedback about fig needs fig's own project
 Checks: C-231
+Uses: G-54
 
 Given `main`'s worker token gave feedback 1 about `fig`, and the owner setting `fig_project` is null
 When the owner changes feedback 1 to `sent`, and then to `new`
@@ -48,6 +56,7 @@ Then the first answer is 409 `NO_FIG_PROJECT`, the second 400 `BAD_REQUEST`, and
 
 ## E-735  A worker gives a retro
 Checks: C-231
+Uses: G-54
 
 Given `ann` handed in `C-1.test`, which was verified, and then handed in `C-2.test`, which failed
 When `main`'s worker token posts a retro with `worker` `ann`, `vendor` `anthropic` and only `went_well` `The packets were short`
@@ -56,6 +65,7 @@ And the owner's `/api/retros` has `total` 1, and the status's `recent` starts wi
 
 ## E-736  Retros that are refused
 Checks: C-231
+Uses: G-54
 
 Given nothing more
 When `main`'s worker token posts a retro with all four answers empty; one with `unclear` of 2001 characters; and the owner posts a retro with `went_well` `fine`
@@ -63,6 +73,7 @@ Then the answers are 400 `BAD_REQUEST`, 400 `BAD_REQUEST` and 403 `FORBIDDEN`
 
 ## E-740  The owner asks for a step-back review
 Checks: C-232
+Uses: G-54
 
 Given nothing more
 When the owner posts `/api/reviews` with `reason` `Builds got slower`; the overseer then posts `/api/reviews`; and a worker token posts `/api/reviews`
@@ -72,6 +83,7 @@ And the status's `recent` starts with an entry of kind `review_opened`
 
 ## E-741  Taking a review hands over the brief
 Checks: C-232
+Uses: G-54
 
 Given review 1 of `main` is `open` and `main`'s worker token gave feedback 1 about `setup`
 When `main`'s worker token takes review 1 as `claude-8`, then again as `claude-8`, then as `codex-9`
@@ -82,6 +94,7 @@ And the second answer is 200 with the same review, and the third is 409 `INVALID
 
 ## E-742  Proposing and finishing
 Checks: C-232
+Uses: G-54
 
 Given `claude-8` took review 1 of `main`
 When `claude-8` proposes `title` `Cache the sandbox`, `problem` `Setup takes 6 minutes per check`, `change` `Keep a warm image`, `gain` `5 minutes per check`, `effort` `medium`, `kind` `setup`; `codex-9` proposes the same; `claude-8` proposes with `effort` `huge`; and `claude-8` finishes with `summary` `One proposal`
@@ -91,6 +104,7 @@ And a proposal from `claude-8` after that is 409 `INVALID_STATE`
 
 ## E-743  The owner accepts and declines proposals
 Checks: C-232
+Uses: G-54
 
 Given review 1 of `main` holds proposal 1 of kind `checks`, proposal 2 of kind `tool` and proposal 3 of kind `fig`, and the owner setting `fig_project` is null
 When the owner accepts proposal 1; declines proposal 2 with `note` `Not now`; accepts proposal 3; accepts proposal 1 again; and the overseer declines proposal 3
@@ -102,28 +116,34 @@ And `/api/proposals?review=1&state=new` lists only proposal 3
 
 ## E-744  Work that slows down opens a review
 Checks: C-232
+Uses: G-54
 
-Given no review was ever opened in `main`; three targets reached `verified` between 2026-11-24 and 2026-11-27, each 2 hours after its last entry into `ready`; and three more between 2026-11-29 and 09:00, each 3 hours after
-When the runner records a fail in `main` at 10:00
+Given no review was ever opened in `main`; `C-1.test`, `C-2.test` and `S-1.test` reached `verified` between 2026-11-24 and 2026-11-26, each 2 hours after its last entry into `ready`; `C-1.build` and `C-2.build` reached `verified` on 2026-12-01 and 2026-12-02, each 3 hours after its last entry into `ready`
+And `S-1.build` last entered `ready` at 07:00 and is handed in
+When the runner records a pass for `S-1.build` at 10:00
 Then `main` has review 1 with `trigger` `slowdown`, `state` `open` and `reason` `Targets took 3.0 hours from ready to verified in the last 5 days, against 2.0 hours in the 5 days before.`
 
 ## E-745  A small slowdown opens no review
 Checks: C-232
+Uses: G-54
 
-Given no review was ever opened in `main`; three targets reached `verified` between 2026-11-24 and 2026-11-27, each 2 hours after its last entry into `ready`; and three more between 2026-11-29 and 09:00, each 2.5 hours after
-When the runner records a fail in `main` at 10:00
+Given no review was ever opened in `main`; `C-1.test`, `C-2.test` and `S-1.test` reached `verified` between 2026-11-24 and 2026-11-26, each 2 hours after its last entry into `ready`; `C-1.build` and `C-2.build` reached `verified` on 2026-12-01 and 2026-12-02, each 2.5 hours after its last entry into `ready`
+And `S-1.build` last entered `ready` at 07:30 and is handed in
+When the runner records a pass for `S-1.build` at 10:00
 Then `/api/reviews` of `main` is `{"reviews": []}`
 
 ## E-746  No second review within 7 days
 Checks: C-232
+Uses: G-54
 
-Given three targets of `main` reached `verified` between 2026-11-24 and 2026-11-27, each 2 hours after its last entry into `ready`, and three more between 2026-11-29 and 09:00, each 3 hours after
-And a review of `main` that the owner opened on 2026-11-28 is `done`
-When the runner records a fail in `main` at 10:00
+Given `C-1.test`, `C-2.test` and `S-1.test` of `main` reached `verified` between 2026-11-24 and 2026-11-26, each 2 hours after its last entry into `ready`; `C-1.build` and `C-2.build` reached `verified` on 2026-12-01 and 2026-12-02, each 3 hours after its last entry into `ready`
+And `S-1.build` last entered `ready` at 07:00 and is handed in, and a review of `main` that the owner opened on 2026-11-28 is `done`
+When the runner records a pass for `S-1.build` at 10:00
 Then `main` still has only that one review
 
 ## E-750  Feedback about fig from every project
 Checks: C-233
+Uses: G-54
 
 Given the shop spec is published in `cafe` too; `main`'s worker token gave feedback 1 about `fig` and 2 about `spec`; then `cafe`'s worker token gave feedback 3 about `fig`
 When the owner reads `/api/fig-feedback`, `cafe`'s overseer token reads it, and `cafe`'s worker token reads it
@@ -132,6 +152,7 @@ And the third answer is 403 `FORBIDDEN`
 
 ## E-751  The overseer groups feedback into a theme
 Checks: C-233
+Uses: G-54
 
 Given feedback 1 of `main` and 3 of `cafe` are about `fig`, and feedback 2 of `main` is about `spec`
 When `main`'s overseer posts a theme `Checks are slow` with feedback `main` 1; changes theme 1 with feedback `cafe` 3; posts a theme `Other` with feedback `main` 1; and posts a theme `Spec` with feedback `main` 2
@@ -141,6 +162,7 @@ And `/api/fig-feedback` shows `theme` 1 on both, and `/api/themes` lists only th
 
 ## E-752  Sending a theme to fig's own project
 Checks: C-233
+Uses: G-54
 
 Given theme 1 holds feedback 1 of `main`, text `Checks are slow in sandboxes`, and feedback 3 of `cafe`, text `Setup runs every time`, and fig's own project is `cafe`
 When the owner sends theme 1, and then changes its title
@@ -150,6 +172,7 @@ And feedback 1 of `main` and 3 of `cafe` are `sent` with that `report`
 
 ## E-753  Sending needs fig's own project, and dismissing
 Checks: C-233
+Uses: G-54
 
 Given theme 1 is `open` and the owner setting `fig_project` is null
 When the owner sends theme 1; `main`'s overseer sends it; and `main`'s overseer dismisses it
@@ -157,6 +180,7 @@ Then the answers are 409 `NO_FIG_PROJECT`, 403 `FORBIDDEN` and 200 with theme 1 
 
 ## E-760  The owner reports a bug
 Checks: C-234
+Uses: G-54
 
 Given nothing more
 When the owner posts a report with `kind` `bug`, `title` `Gift orders charge a fee` and `text` `A gift order of 10 was charged 5.`
@@ -165,6 +189,7 @@ And the status's `recent` starts with an entry of kind `reported`
 
 ## E-761  Reports that are refused
 Checks: C-234
+Uses: G-54
 
 Given nothing more
 When the owner posts a report of kind `idea`; one with a `title` of 121 characters; one with an empty `text`; and the runner posts a valid report
@@ -172,6 +197,7 @@ Then the answers are 400 `BAD_REQUEST` three times and 403 `FORBIDDEN`
 
 ## E-762  A report about fig goes to fig's own project
 Checks: C-234
+Uses: G-54
 
 Given fig's own project is `cafe`
 When `main`'s worker token posts a report of kind `fig` titled `fig sync is slow`
@@ -180,6 +206,7 @@ And `/api/reports?project=cafe` read by the owner lists it, and `main`'s `/api/r
 
 ## E-763  The overseer takes a report and closes it with a revision
 Checks: C-234
+Uses: G-54
 
 Given report 1 of `main` is `open`
 When the overseer takes it; takes it again; the author publishes the shop spec as `r2`; the overseer marks it done with revision `r9`; and then with revision `r2`
@@ -188,6 +215,7 @@ And the status's `recent` starts with an entry of kind `report_closed`
 
 ## E-764  Declining a report
 Checks: C-234
+Uses: G-54
 
 Given report 1 of `main` is `open`
 When a worker token declines it; the owner declines it with an empty `reason`; the owner declines report 99; and the owner declines it with `reason` `Works as specified`
@@ -195,6 +223,7 @@ Then the answers are 403 `FORBIDDEN`, 400 `BAD_REQUEST`, 404 `UNKNOWN_REPORT`, a
 
 ## E-765  Reading reports page by page
 Checks: C-234
+Uses: G-54
 
 Given the owner reported a `bug`, then a `feature`, then a `bug`, as reports 1, 2 and 3
 When a worker token reads `/api/reports?kind=bug&size=1`, then `/api/reports?state=closed`

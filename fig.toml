@@ -3,7 +3,7 @@
 [limits]
 item_words = 400
 file_lines = 300
-packet_words = 6000
+packet_words = 8000
 
 [judge]
 test_dir = "tests/spec"

@@ -2,9 +2,9 @@
 
 ## S-503  Project overview
 Serves: J-7, J-23, J-30, J-31, J-33
-Uses: EN-501, EN-502, I-501, I-502, C-209, C-210, C-224, C-226, C-228, C-232
+Uses: EN-501, EN-502, I-501, I-502, C-209, C-210, C-215, C-224, C-226, C-227, C-228, C-232, EN-207
 
-Route `/p/<id>`, the tab "Overview": how the project is going.
+Address `/p/<id>`, the tab "Overview": how the project is going.
 
 Under the project header, a summary whose `h2` states what matters most, the
 first that holds of:
@@ -17,31 +17,31 @@ first that holds of:
 | `likely` is known | On pace to finish about <likely>. |
 | otherwise | Too little was verified this week to tell when the rest will be done. |
 
-Then the figures "<v> of <t> targets verified"; "<n> verified this week", the
-last 7 days, followed by "(+<d> on the week before)" or "(−<d> on the week
-before)"; "<median> h to verify a target", from the last day of `cycle` with a
-count, or "– to verify a target" when none has one; "<n> wait for you", the open
-cards.
+Then the figures "<v> of <t> targets verified"; "<n> targets verified this
+week", the last 7 days, followed by "(+<d> on the week before)" or "(−<d> on
+the week before)"; "<median> h to verify a target", from the last day of
+`cycle` with a count, or "– to verify a target" when none has one; "<n> cards
+wait for you", the open cards.
 
 Then the chart "Verified targets" of the last 14 days, with the series
-"Verified" (verified in all, by day) and "All targets". Its heading reads "<v>
-of <t> targets verified, the rest expected about <likely>", or "<v> of <t>
-targets verified" when `likely` is null. When `likely` is known the line
-"Expected between <earliest> and <latest> at this week's pace." follows. Its
-table has the columns "Day", "Verified" and "All targets".
+"Verified" (`total_verified` by day) and "All targets" (today's
+`targets_total`, drawn flat across the 14 days). Its heading reads "<v> of <t>
+targets verified, the rest expected about <likely>", or "<v> of <t> targets
+verified" when `likely` is null. When `likely` is known the line "Expected
+between <earliest> and <latest> at this week's pace." follows. Its table has
+the columns "Day", "Verified" and "All targets".
 
 Then these `h2` sections:
 
-- "Working now": each target in `claimed` or `submitted`, as its ID (a link to
-  its item), its state word and "<worker> (<vendor word>)"; or "Nobody is
-  working.";
-- "Blocking the most": the first three blockers that hold back at least one
-  target, each with its target, its state word and "Holds back <holds>
-  targets" ("1 target"), and a link "All blockers" to the Blockers tab; or
-  "Nothing holds other work back.";
-- "Latest results": the last five activity entries of kind `passed` or
-  `failed`, each "Pass" or "Fail", its target and its time, and a link
-  "Activity"; or "No results yet.";
+- "Working now": each target in `claimed` or `submitted`, as a link named by
+  its ID to its item, its state word and its worker; or "Nobody is working.";
+- "Blocking the most": the first three blockers, each with its target, its
+  state word and "Holds back <holds> targets", and a link "All blockers" to
+  the Blockers tab; or "Nothing holds other work back.";
+- "Latest results": the five activity entries of kind `passed` or `failed`
+  recorded last (read with `kind=passed` and with `kind=failed`), last first,
+  each "Pass" or "Fail", its target and its time, and a link "Activity" to the
+  Activity tab; or "No results yet.";
 - "Stages": each stage the project has been in, oldest first, as "<stage
   word>: <start date> to <end date>", or "<stage word>: since <start date>"
   for the current one.
@@ -50,15 +50,15 @@ The header's "Pause", "Resume" and "Step back" act as on every project page.
 
 ## S-511  Project settings
 Serves: J-21, J-26, J-28, J-23
-Uses: EN-501, I-501, I-502, C-215, C-216, C-222, C-228, C-238
+Uses: EN-501, I-501, I-502, C-215, C-216, C-222, C-228, C-238, EN-213
 
-Route `/p/<id>/settings`, the tab "Settings". Each change is saved when made and
-the page says "Saved."
+Address `/p/<id>/settings`, the tab "Settings". Each change is saved when made
+and the page shows the status "Saved."
 
 "Workers": a switch "Start sessions when there is work" (`launch`); the line
 "Running now: <worker names>" for the project's running sessions, or "No
-sessions running."; the line "How many run at once is set for the whole board
-in Settings." with a link "Settings" to `/settings`.
+sessions running."; the line "How many run at once is set for the whole board."
+with a link "Board settings" to `/settings`.
 
 "Overseer": a switch "Overseer may answer for me" (`delegate`) with the line
 "What it answers is listed under Done for you in the inbox."
@@ -66,24 +66,26 @@ in Settings." with a link "Settings" to `/settings`.
 "Stage": the line "Stage: <stage word>". In `discover`, `shape` and `detail` a
 button "Move to Shape", "Move to Detail" or "Move to Building" moves the project
 to the next stage; in `detail` the line "Publishing the spec also moves it to
-Building." When the board refuses, the page says "The project cannot move to
-that stage now." In `adopting` the line "Adoption ends on the Adoption tab."
+Building." When the board refuses, the page shows the alert "The project cannot
+move to that stage now." In `adopting` the line "Adoption ends on the Adoption
+tab."
 
 "Repository": fields "Name", "Repository" and "Branch" holding the project's
 values and a button "Save". An empty "Repository" saves no repository. When the
-board refuses, the page says "Check the fields."
+board refuses, the page shows the alert "Check the fields."
 
 "Tokens": buttons "New author token", "New worker token" and "New overseer
-token". Each opens a dialog "Make a new <role> token?" saying "The old one stops
-working at once." with buttons "Make a new token" and "Cancel". A token made is
-shown under "<Role> token" with "Shown once. Copy it now.", a button "Copy" and
-a button "Done"; after "Done" it is never shown again.
+token". Each opens a dialog named "Make a new <role> token?" saying "The old
+one stops working at once." with buttons "Make a new token" and "Cancel". A
+token made is shown under "<Role> token" with "Shown once. Copy it now.", a
+button shown as "Copy" and named "Copy <role> token", and a button "Done";
+after "Done" it is never shown again.
 
 ## S-512  New project
 Serves: J-26, J-36
 Uses: EN-501, I-501, I-502, C-215
 
-Route `/new`. Makes a project in three steps, under the breadcrumb "Projects /
+Address `/new`. Makes a project in three steps, under the breadcrumb "Projects /
 New project".
 
 First, the `h1` "New project", the line "What are you starting from?" and two
@@ -107,13 +109,16 @@ sentence. Buttons "Create the project" and "Back".
 
 "Create the project" makes the project with the given fields and `origin`
 `idea` or `code`; empty fields are left out. Nothing is sent when "Project ID"
-breaks its form ("Check the project ID.") or a product has no repository ("Give
-the repository of the code."). A taken ID gives "That project ID is taken.",
-any other refusal "Check the fields."
+breaks its form (the page marks the field with "Check the project ID.") or a
+product has no repository (it marks "Repository" with "Give the repository of
+the code."). A taken ID marks "Project ID" with "That project ID is taken.";
+any other refusal shows the alert "Check the fields."
 
 Third, the `h1` "<name> is ready", the line "Stage: <stage word>", and for each
 of "Author token", "Worker token" and "Overseer token" the token with a button
-"Copy", under the line "Shown once. Copy it now." Then "In the repository, run:"
-and the command `fig init --url <board address> --token <worker token>`, with
-the page's own address as board address, and a link "Open the project" to
-`/p/<id>`. Leaving the page drops the tokens for good.
+shown as "Copy" and named "Copy <role> token", under the line "Shown once. Copy
+it now." Then "In the repository, run:" and the command
+`fig init --url <board address> --token <worker token>`, where the board address
+is the page's origin with no trailing slash, such as `http://127.0.0.1:8000`,
+and a link "Open the project" to `/p/<id>`. Leaving the page drops the tokens
+for good.

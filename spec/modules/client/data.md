@@ -41,7 +41,7 @@ variables of EN-301; other lines are ignored. A variable set in the environment
 wins over the file. A missing file is the same as an empty one.
 
 ## EN-303  Skill bundle
-Uses: EN-301, EN-302, G-5, G-18, R-204
+Uses: EN-301, EN-302, G-5
 
 The skill bundle is a folder named `fig` holding two files:
 
@@ -49,10 +49,11 @@ The skill bundle is a folder named `fig` holding two files:
   block (a line `---`, the lines `name: fig` and `description: <one sentence>`,
   a line `---`). The description says to use the skill when working on a
   project built with fig: claiming, building or testing a target, handing work
-  in, asking the owner, or giving feedback. Commands are written as
-  `python3 <this folder>/scripts/fig.pyz <command>`; the tools named `fig_...`
-  are preferred when the session has them, and every `wait` runs in the
-  background. The body says, in this order:
+  in, asking the owner, giving feedback, reporting, overseeing or reviewing.
+  Commands are written as `python3 <this folder>/scripts/fig.pyz <command>`.
+  The text says to prefer the tools named `fig_...` when the session has them,
+  and to wait only with the `wait` command run in the background, never
+  through a tool. The body says, in this order:
   1. run `whoami` first; when it reports missing configuration, ask the person
      once for the board address and token and save them with `init`;
   2. the loop of `claim`, work, commit and push, `submit`. After a line
@@ -64,18 +65,41 @@ The skill bundle is a folder named `fig` holding two files:
      records what the code does now, and build targets are never claimed;
   4. `ask`, with `wait --for answer:<card ID>` for a blocking one, and
      `submit --dispute`; `show` and `status` for reading;
-  5. `feedback` as soon as something slows the work or could be better, and
-     `retro` at the end of every session;
-  6. for the project's overseer: skip `whoami` and `init`; keep the address
-     and overseer token in its own `FIG_BOARD_URL` and `FIG_TOKEN`, not in the
-     settings file; repeat `wait --for card`, study each card, then `draft`
-     with reasons, or `answer` when allowed; fix a wrong spec, run
-     `spec lint` and publish with `sync`; take reports with `report take`,
-     make the change R-204 gives for its kind (the text copies R-204), close
-     it with `report done`; before building, save work with `draft --spec`
-     and move on with `stage` when the owner agrees; group
-     feedback about fig with `themes` and `theme add`; never claim or submit.
+  5. `feedback` as soon as something slows the work or could be better, with
+     `--about` `spec`, `setup`, `tools`, `work` or `fig`; `report` with its
+     kind for a bug, a missing feature or another problem found on the way;
+     and, in a worker session only, `retro` before it stops;
+  6. the sections for the overseer and for reviewers.
 - `scripts/fig.pyz`: a Python zip application holding every `fig` command
   except `fig board`. It runs on Python 3.11 or newer with nothing else
   installed. `fig board` from it exits 2, with `full installation` in its
-  message on standard error. Building it twice from the same fig gives the same bytes.
+  message on standard error. Building it twice from the same fig gives the
+  same bytes.
+
+## EN-305  Skill text for the overseer and reviewers
+Uses: EN-303, G-18
+
+The last two sections of the skill's `SKILL.md`:
+
+- For a session the person makes the project's overseer. It skips `whoami`
+  and `init` and keeps the board address and overseer token in its own
+  `FIG_BOARD_URL` and `FIG_TOKEN`, not in the settings file worker sessions
+  use. Its loop: handle what `inbox` and `reports --state open` list, then run
+  `wait --for card` and `wait --for report` in the background and start again
+  when either ends. For a card it looks into the code, the spec and the board,
+  then runs `draft` with its reasons, or `answer` when the person has let it.
+  When the spec is wrong it edits it, runs `spec lint` and publishes with
+  `sync`. It takes a report with `report take`, makes the change the triage
+  rule `R-204` gives for its kind (the text copies that rule's table), and
+  closes it with
+  `report done --revision`. Before the project builds it saves its work with
+  `draft --spec` and moves it on with `stage` once the owner agrees. In a
+  project in adoption it lists every way into the code with `adopt ways` and
+  follows `adopt status` until it is ready. It groups feedback about fig with
+  `themes` and `theme add`. It never claims or submits work and runs no
+  `retro`.
+- For a step-back reviewer: take the review it was given, or one that
+  `wait --for review` finds, with `review take`; study the packet and the
+  repository; `review propose` each change that would get the work done
+  faster, however far from the current way of working; end with
+  `review finish --summary`.

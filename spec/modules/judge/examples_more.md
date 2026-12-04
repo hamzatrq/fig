@@ -1,7 +1,10 @@
 # judge: examples for verdict codes and times, and baseline checks
 
-The examples use the cast of the judge examples, the projects of the board's
-project examples and the fake sandbox service of the judge's sandbox examples.
+## G-60  The recording proxy
+Uses: G-45, G-41, G-46
+
+The examples use the cast of G-45, the projects of G-41
+and the fake sandbox service of G-46.
 
 "The recording proxy" stands at the address the judge is given as
 `FIG_BOARD_URL`. It passes every request on to the board and every answer back
@@ -18,6 +21,7 @@ the file `shop/fee.py` exists. "The judge runs for every project" means
 
 ## E-451  A failed build sends its code
 Checks: C-408
+Uses: G-60
 
 Given `C-1.test` was verified by the judge with a test file that fails until `shop/fee.py` exists, and `oz` handed in `C-1.build` at a commit without it
 When the judge runs through the recording proxy
@@ -26,6 +30,7 @@ And the verdict sent has `code` `TESTS_FAILED` and a `timing` whose `setup_secon
 
 ## E-452  A pass sends no code
 Checks: C-408
+Uses: G-60
 
 Given `ann` handed in `C-1.test` at a commit that has `tests/spec/test_c_1.py` naming `E-1` and `E-2`
 When the judge runs through the recording proxy
@@ -34,6 +39,7 @@ And the verdict sent has no field `code`, and its `timing` has `setup_seconds` 0
 
 ## E-453  Time spent on checks and on tests
 Checks: C-408
+Uses: G-60
 
 Given the shop repository's `fig.toml` lists the check `sleep 2`, `C-1.test` was verified by the judge with a test file that waits 3 seconds and then passes when `shop/fee.py` exists, and `oz` handed in `C-1.build` at a commit that adds `shop/fee.py`
 When the judge runs through the recording proxy
@@ -42,6 +48,7 @@ And the verdict sent has `checks_seconds` 2 and `tests_seconds` at least 3
 
 ## E-454  A fail decided before any command ran
 Checks: C-408
+Uses: G-60
 
 Given `ann` handed in `C-1.test` with a good commit ID that is not in the shop repository
 When the judge runs through the recording proxy
@@ -50,6 +57,7 @@ And the verdict sent has `code` `COMMIT_NOT_FOUND` and `timing` `{"setup_seconds
 
 ## E-455  Checks that are not reached take no time
 Checks: C-408
+Uses: G-60
 
 Given the shop repository's `fig.toml` lists the check `sleep 2`, `C-1.test` was verified by the judge, and `oz` handed in `C-1.build` at a commit that changes the locked test file
 When the judge runs through the recording proxy
@@ -58,6 +66,7 @@ And the verdict sent has `checks_seconds` 0 and `tests_seconds` 0
 
 ## E-456  Setup time in a sandbox
 Checks: C-408
+Uses: G-60
 
 Given `ann` handed in `C-1.test` at a commit that has `tests/spec/test_c_1.py` naming `E-1` and `E-2` and whose `fig.toml` has `setup` `["sleep 2"]`
 When the judge runs in sandboxes through the recording proxy
@@ -66,6 +75,7 @@ And the verdict sent has `setup_seconds` at least 2
 
 ## E-457  Existing code that passes its tests
 Checks: C-409
+Uses: G-60
 
 Given the head of `main` in `cafe`'s repository has `shop/fee.py` and nothing is handed in
 When the judge runs for every project
@@ -74,6 +84,7 @@ And `C-1.build` is `verified` in `cafe` and its `commit` is the head of `main`
 
 ## E-458  Existing code that fails its tests
 Checks: C-409
+Uses: G-60
 
 Given the head of `main` in `cafe`'s repository has no `shop/fee.py` and nothing is handed in
 When the judge runs for every project through the recording proxy
@@ -83,6 +94,7 @@ And `C-1.build` is `escalated` with an open card of kind `disagreement` about it
 
 ## E-459  Handed-in work comes first
 Checks: C-409
+Uses: G-60
 
 Given the head of `main` in `cafe`'s repository has `shop/fee.py`, and `oz` handed in `C-2.test` in `cafe` at a commit that has `tests/spec/test_c_2.py` naming `E-3`
 When the judge runs for every project, and then runs again with the same `W`
@@ -91,13 +103,15 @@ And the second run prints `C-1.build baseline PASS`
 
 ## E-460  The newest commit of the branch is checked
 Checks: C-409
+Uses: G-60
 
-Given `W/cafe` is a clone of `cafe`'s repository made while the head of `main` had no `shop/fee.py`, and a commit adding `shop/fee.py` was made on `main` there since
+Given `W/cafe` is a clone of `cafe`'s repository made while the head of `main` had no `shop/fee.py`, and a commit adding `shop/fee.py` was made on `main` in `cafe`'s repository since
 When `fig judge --workdir W --once` runs with the runner token
 Then it prints `C-1.build baseline PASS` and `C-1.build`'s `commit` is the new commit
 
 ## E-461  A branch that is not there
 Checks: C-409
+Uses: G-60
 
 Given `cafe`'s `branch` is `release`, which its repository does not have
 When the judge runs for every project
@@ -106,6 +120,7 @@ And `C-1.build` is still `ready` in `cafe`
 
 ## E-462  Existing code checked in a sandbox
 Checks: C-409
+Uses: G-60
 
 Given the head of `main` in `cafe`'s repository has `shop/fee.py`
 When `fig judge --workdir W --sandbox --once` runs with the runner token
@@ -114,6 +129,7 @@ And the fake service made one sandbox, ran `test_cmd` on `tests/spec/test_c_1.py
 
 ## E-463  A judge for one repository leaves other projects alone
 Checks: C-409
+Uses: G-60
 
 Given the head of `main` in `cafe`'s repository has `shop/fee.py`, and `main`, the first project, is in `building`
 When the judge runs

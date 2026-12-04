@@ -27,7 +27,7 @@ The launcher removes them from a session's `tail` before sending it.
 
 ## C-221  What the launcher should start
 Serves: J-21, J-31, J-33
-Uses: C-220, C-222, EN-209, EN-213, EN-218, EN-224, R-201, EN-201
+Uses: C-216, C-220, C-222, C-228, C-229, C-232, EN-201, EN-209, EN-213, EN-218, EN-224, R-201
 
 `GET /api/launch` — role: `launcher`.
 
@@ -40,23 +40,25 @@ Answer 200:
 ```
 
 It lists every project whose `launch` is true, whose `paused` is false and whose
-`repo` is not `null`, in order of creation. Its `vendors` hold `anthropic` when the `claude` connection
-is set and `openai` when the `codex` connection is set, in that order; a project
-with neither has an empty list.
+`repo` is not `null`, in order of creation. Its `vendors` hold `anthropic` when
+the `claude` connection is set and `openai` when the `codex` connection is set,
+in that order; a project with neither has an empty list.
 
 `claimable` is the number of the project's `ready` targets that the claim rule
-allows for a new worker of that vendor, one that holds nothing. `running` is
-the number of the project's running sessions of that vendor. `limit` is how
-many sessions of that vendor the project may run now: the vendor's number in
-the `limits` of owner settings minus the running sessions of that vendor in all
-other projects, and never below 0.
+allows for a new worker of that vendor, one that holds nothing. A worker
+session is a session whose `review` is `null`. `running` is the number of the
+project's running worker sessions of that vendor. `limit` is how many worker
+sessions of that vendor the project may run now: the vendor's number in the
+`limits` of owner settings minus the running worker sessions of that vendor in
+all other projects, and never below 0. Sessions started for a review are not
+counted and are started whatever the limit.
 
 `reviews` lists, in order of ID, the IDs of the project's step-back reviews in
 state `open`; it is empty when there are none.
 
 ## C-222  Start and end a session
 Serves: J-21, J-33
-Uses: EN-213, EN-210, EN-209, EN-207, EN-218, C-202
+Uses: EN-213, EN-210, EN-209, EN-207, EN-218, C-202, C-232
 
 `POST /api/sessions` — role: `launcher`. Request
 `{"project": "<ID>", "vendor": "<anthropic or openai>", "hours": 3}`. `hours` is

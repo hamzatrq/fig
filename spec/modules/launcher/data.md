@@ -10,16 +10,17 @@ environment:
 |---|---|
 | `FIG_BOARD_URL`, `FIG_TOKEN` | the board's address and the launcher token |
 | `RAILWAY_TOKEN`, `RAILWAY_ENVIRONMENT_ID`, `FIG_RAILWAY_API` | as for making sandboxes |
-| `FIG_SESSION_HOURS` | how long a session may run, in whole hours; default 3 |
+| `FIG_SESSION_HOURS` | how long a session may run: a whole number of hours from 1 to 12; default 3 |
 
-A missing variable without a default, or a value of the wrong form, makes the
+A missing variable without a default, or a value of the wrong form, such as a
+`FIG_SESSION_HOURS` that is not a whole number from 1 to 12, makes the
 command exit 2 with `error: CONFIG: <VARIABLE> is not set` or
 `error: CONFIG: <VARIABLE> is not valid` before it contacts the board. Board
 refusals and an unreachable board are reported as the client commands report
 them. The launcher uses only the Python standard library.
 
 ## EN-602  A vendor's session in a sandbox
-Uses: EN-212, EN-213, EN-303, D-10
+Uses: EN-212, EN-213, D-10
 
 Every session's sandbox gets these variables: `FIG_BOARD_URL`, `FIG_TOKEN` (the
 session token), `FIG_WORKER` and `FIG_VENDOR` (the session's), `GIT_AUTHOR_NAME`

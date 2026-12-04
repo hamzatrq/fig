@@ -6,15 +6,17 @@ is a usage error.
 
 ## C-313  Command: wait for something to happen
 Serves: J-40
-Uses: C-202, C-207, C-310, C-232, EN-301
+Uses: C-202, C-207, C-310, C-232, C-234, EN-301
 
 `fig wait --for WHAT [--timeout SECONDS] [--interval SECONDS] [--json]`
 
-Asks the board every `--interval` seconds (default 5) until what it waits for
-has happened, then prints one line and exits 0. When `--timeout` seconds
-(default 3600) pass first, it prints `timed out` and exits 3. It prints nothing
-before it ends, so an agent can run it in the background and read its output
-when it exits.
+Asks the board at once and then every `--interval` seconds (default 5) until
+what it waits for has happened, then prints one line and exits 0. When
+`--timeout` seconds (default 3600) pass first, it prints `timed out` and exits
+3. It never sleeps past the timeout: the last pause is cut to the time left,
+and the board is asked once more when the timeout is reached. It prints
+nothing before it ends, so an agent can run it in the background and read its
+output when it exits.
 
 | `WHAT` | Asks | Happened when | Line |
 |---|---|---|---|
@@ -22,6 +24,7 @@ when it exits.
 | `card` | `GET /api/cards?status=open` | an open card has no draft | the line `fig inbox` prints for the lowest such card |
 | `answer:<card ID>` | `GET /api/cards/<card ID>` | the card is answered | `answer: <key> (<label>)` |
 | `review` | `GET /api/reviews` | a review is in state `open` | `review <ID> open`, for the lowest such ID |
+| `report` | `GET /api/reports?state=open&size=100` | an open report is listed that the first answer did not list | `report <ID> open: <title>`, for the lowest such ID |
 
 Waiting for work claims the target, so a later `fig claim` hands back the same
 target with its packet; it needs `FIG_WORKER` and `FIG_VENDOR`. Any other
@@ -87,8 +90,9 @@ Uses: C-232, EN-301
 | `fig review propose ID --title T --problem T --change T --gain T --effort E --kind K` | `proposal <proposal ID> for review <ID>: <title>` |
 | `fig review finish ID --summary TEXT` | `review <ID> done: <proposals> proposals` |
 
-All six options of `propose` are required. `fig review take ID` takes the
-review, sending `worker` from `FIG_WORKER` when it is set, and prints the line
+All six options of `propose` are required. `take`, `propose` and `finish`
+send `worker` from `FIG_WORKER` when it is set and leave it out otherwise.
+`fig review take ID` takes the review and prints the line
 `# Review <ID> (<trigger>): <reason, or - when it has none>`, then the board's
 answer, the review packet, as JSON indented by two spaces with the keys in the
 board's order. Each command exits 0 on success.
@@ -110,19 +114,27 @@ any other form is a usage error. Both print
 `theme <ID>: <title> (<N> feedback)`, where `N` counts the theme's feedback
 after the change, and exit 0.
 
-## C-318  Commands: save a draft and move the stage
-Serves: J-23
+## C-318  Commands: drafts and stages
+Serves: J-23, J-39
 Uses: C-236, C-238, C-215, C-301, EN-301
 
-`fig draft [--spec DIR] [--note TEXT] [--json]`
+`fig draft [--spec DIR] [--config FILE] [--note TEXT] [--json]`
 
-Without `--card`, `fig draft` saves the spec as the project's draft: it sends
-the files under `DIR` (default `spec`) as `fig sync` does, with `note` (empty
-when not given). On success it prints
+Without `--card` or a first argument `publish`, `fig draft` saves the spec as
+the project's draft: it sends the files under `DIR` (default `spec`) and the
+limits of the project settings file exactly as `fig sync` sends them, with
+`note` when given. On success it prints
 `saved draft: <a> added, <c> changed, <r> removed`, the lengths of the draft's
-three lists, and exits 0. When the board answers `SPEC_INVALID` it prints the
-findings and their count as `fig sync` does and exits 1. A missing `DIR` is a
-usage error.
+three lists, and exits 0. A missing `DIR` is a usage error.
+
+`fig draft publish [--revision LABEL] [--config FILE] [--json]`
+
+Publishes the project's draft, with the revision chosen as `fig sync` chooses
+it. Its output and exit code, the delete lines for removed items included, are
+those of `fig sync` for the board's answer.
+
+When the board answers `SPEC_INVALID`, both forms print the findings and their
+count as `fig sync` does, print nothing on standard error, and exit 1.
 
 `fig stage STAGE [--json]`
 
@@ -140,10 +152,12 @@ one way in, with `item` null without `--item`.
 
 `fig adopt ways --file FILE [--json]` saves the ways in of the first Markdown
 table in `FILE` whose header cells are exactly `Way in`, `Kind`, `Area` and
-`Item`, in this order. Each row after the separator row is one way in: cells
-are trimmed, one pair of backticks around a whole cell is removed, and an
-`Item` of `-` or empty is null. All rows go in one request. A missing file, no
-such table, or a row with another number of cells is a usage error naming the
+`Item`, in this order. A table row is split into cells at every `|`, leaving
+out the empty text before a leading `|` and after a trailing one. Each row
+after the separator row is one way in: cells are trimmed, one pair of
+backticks around a whole cell is removed, and an `Item` of `-` or empty is
+null. All rows go in one request. A missing file, no such table, a table with
+no rows, or a row with another number of cells is a usage error naming the
 file, and nothing is sent.
 
 Both print `saved ways in: <N>`, `N` being the number sent, and exit 0.

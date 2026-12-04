@@ -26,7 +26,7 @@ a fail decided before any command ran, such as `COMMIT_NOT_FOUND`,
 
 ## C-409  Checking code that already exists
 Serves: J-37
-Uses: C-401, C-406, C-407, C-408, C-240, R-402, EN-401
+Uses: C-401, C-406, C-407, C-408, C-215, C-240, R-402, EN-401
 
 While a project is being adopted its build targets are checked against the code
 as it is, on the head of the project's branch, instead of being handed to

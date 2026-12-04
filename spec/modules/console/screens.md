@@ -2,10 +2,10 @@
 
 ## S-501  Projects
 Serves: J-7, J-26, J-27
-Uses: EN-501, I-501, I-502, C-241, C-214
+Uses: EN-501, I-501, I-502, C-241, C-214, C-215, C-228
 
-Route `/`, the first page after connecting. Shows every project and what waits
-for the owner.
+Address `/`, the first page after connecting. Shows every project and what
+waits for the owner.
 
 Under the `h1` "Projects": the line "Everything this board builds" and a link
 "New project" to `/new`.
@@ -23,9 +23,10 @@ minutes before `now` and `seen_at` is null or more than 10 minutes before
 `now`, the warning "Handed-in work is waiting and the judge is not running."
 follows.
 
-Then one card per project, in order of creation, each an `article` with:
+Then one card per project, in order of creation, each an `article` named by its
+`h2`, with:
 
-1. an `h2` holding the project's name as a link to `/p/<id>`;
+1. the `h2` holding a link named by the project's name, to `/p/<id>`;
 2. "Paused" while the project is paused, otherwise its stage word;
 3. its repository, or "No repository";
 4. "<verified> of <total> targets verified";
@@ -36,55 +37,66 @@ Then one card per project, in order of creation, each an `article` with:
    null;
 8. in `adopting`, the line "Changes are locked until adoption ends."
 
+In the navigation "Board" a project's link is named "<name> <verified>/<total>";
+the links on this page that go to the same place as one there ("New project",
+"Open the inbox" and a project's name) are the only links with those names.
+
 ## S-502  Inbox
 Serves: J-5, J-6, J-7, J-28
-Uses: EN-501, I-501, I-502, C-207, C-208, C-219
+Uses: EN-501, I-501, I-502, C-207, C-208, C-219, C-215, C-216, C-218, EN-202, EN-211
 
-Route `/inbox`. Shows the cards of every project and lets the owner answer them.
+Address `/inbox`. Shows the cards of every project and lets the owner answer
+them.
 
 Under the `h1` "Inbox": a group "Project" of toggle buttons, "All projects (N)"
-and one per project "<name> (N)", with N its open cards, and a select "Kind"
-with "Every kind", "Questions", "Stuck" and "Disagreements". The pressed project
-is kept in the address as `?project=<id>`; at first it is "All projects".
+and one per project "<name> (N)", with N its open cards, of which exactly one is
+pressed (`aria-pressed`); and a select "Kind" with "Every kind", "Questions",
+"Stuck" and "Disagreements". The pressed project is kept in the address as
+`?project=<id>`; at first it is "All projects".
 
-Open cards of the chosen projects and kind come first, lowest card ID first.
-Each is an `article` whose `h2` is the question, with:
+Open cards of the chosen project (or all) and kind come first, lowest card ID
+first. Each is an `article` named by its `h2`, the question, with:
 
 1. its kind word, its project's name, "card <id>" and, when it has a target,
-   the target ID as a link to that item's page;
+   a link named by the target ID to that item's page;
 2. "Would change if: <flip>" when it has a flip;
 3. "Overseer suggests: <label of the drafted option>" and the draft's reasoning
    when it has a draft;
-4. a button "Details" when it has a detail; the detail is hidden until it is
-   pressed and hidden again by a second press (`aria-expanded` follows);
+4. a button "Details" when it has a detail; the detail, preformatted, is hidden
+   until it is pressed and hidden again by a second press (`aria-expanded`
+   follows);
 5. a field "Note (optional)";
-6. one button per option, named by its label; the recommended option's button
-   also carries the word "Recommended".
+6. one button per option, named by its label alone; the recommended option's
+   button is followed by the text "Recommended", which describes it
+   (`aria-describedby`).
 
 An option button answers the card with that option, and the note when one was
-typed. The card leaves the open cards without a reload and the page says
-"Answered card <id>: <label>." When the card was answered already the page says
-"Someone answered this card already." and the card leaves.
+typed. The card leaves the open cards without a reload and the page shows the
+status "Answered card <id>: <label>." When the card was answered already, the
+page shows the alert "Someone answered this card already." and the card leaves.
 
 With no open card to show, the page says "Nothing needs you right now."
 
-Below, each shown only when it has something:
+Below, for the chosen project (or all) whatever the kind, each shown only when
+it has something:
 
 - "Answered": cards the owner answered, last answered first, at most 20, each
   with its question and "You chose: <label>";
 - "Assumptions made for you": cards of kind `assumption`, highest ID first,
   each with its question and "Assumed: <label>";
-- "Done for you": the chosen projects' actions, last recorded first, each with
-  its project's name and its text, 10 to a page.
+- "Done for you": the actions, last recorded first, each with its project's
+  name and its text, 10 to a page.
 
 ## S-504  Settings
 Serves: J-21, J-31, J-33, J-34, J-41
-Uses: EN-501, I-501, I-502, C-220, C-229
+Uses: EN-501, I-501, I-502, C-220, C-229, C-215, EN-212, EN-224
 
-Route `/settings`. Under the `h1` "Settings" the line "For the whole board. Each
-project has its own under its Settings tab." Then these `h2` sections. A change
-is saved when made and the page says "Saved."; a removal says "Removed.". No
-secret or address is ever shown, also not after a reload.
+Address `/settings`. Under the `h1` "Settings" the line "For the whole board.
+Each project has its own under its Settings tab." Then these `h2` sections. A
+change is saved when made and the page shows the status "Saved."; a removal
+"Removed.". No secret or address is ever shown, also not after a reload. In
+"Connections" and "Notifications" a button shown as "Save" or "Remove" is named
+after its field, such as "Save Claude token" or "Remove ntfy topic address".
 
 "Connections": a group each for "Claude", "Codex" and "GitHub" (`claude`,
 `codex`, `github`), saying "Connected, updated <date>" or "Not connected", with
@@ -105,18 +117,18 @@ the ends.
 "Notifications": a group each for "Phone (ntfy)" and "Slack", saying "Set,
 updated <date>" or "Not set", with a hidden-text field "ntfy topic address" or
 "Slack webhook address", "Save" and, while set, "Remove". When the board
-refuses an address the page says "Give an address that starts with https://."
-Then a group "Tell me when" of checkboxes, one per event: "A card
-needs me" (`card`), "A journey is verified" (`journey`), "A whole project is
-verified" (`project`), "The judge has gone quiet with work waiting"
+refuses an address, the page marks the field with "Give an address that starts
+with https://." Then a group "Tell me when" of checkboxes, one per event: "A
+card needs me" (`card`), "A journey is verified" (`journey`), "A whole project
+is verified" (`project`), "The judge has gone quiet with work waiting"
 (`judge_quiet`), "A step-back review has proposals" (`proposals`).
 
 "Step-back reviews": a number field "Start a review when targets take longer
 by (%)" (`review_slowdown`) and "Save"; outside 10 to 500 nothing is sent and
-the page says "Choose a number from 10 to 500."
+the page marks the field with "Choose a number from 10 to 500."
 
 "fig's own project": a select "Reports about fig go to" with "Nowhere yet"
 (`null`) and each project's name.
 
-"This browser": a button "Disconnect" that forgets the token and shows "Board
-token".
+"This browser": a button "Disconnect" that forgets the token and shows the
+connect page.

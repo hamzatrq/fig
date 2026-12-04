@@ -573,17 +573,19 @@ def page(_browser, console_build):
 
 @pytest.fixture
 def page_at(_browser, console_build):
-    """page_at(width, height=900, dark=False, touch=False) -> a fresh page of that size.
+    """page_at(width, height=900, dark=False, touch=False, reduced_motion=False) -> a fresh page.
 
-    Use it for the narrow layout (below 820 pixels), the dark colour scheme and
-    touch input. Every page it made is closed after the test.
+    Use it for the narrow layout (below 820 pixels), the dark colour scheme,
+    touch input and the reduced-motion preference. Every page it made is closed after the test.
     """
     contexts = []
 
-    def make(width: int, height: int = 900, dark: bool = False, touch: bool = False):
+    def make(width: int, height: int = 900, dark: bool = False, touch: bool = False,
+             reduced_motion: bool = False):
         context = _browser.new_context(
             viewport={"width": width, "height": height},
             color_scheme="dark" if dark else "light",
+            reduced_motion="reduce" if reduced_motion else "no-preference",
             has_touch=touch,
             is_mobile=touch,
         )

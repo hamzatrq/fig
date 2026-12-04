@@ -84,7 +84,7 @@ Otherwise: refuse INVALID_STATE
 | new | decline | - | declined | `note` set |
 
 ## L-205  Project stage lifecycle
-Uses: EN-209, R-205
+Uses: EN-209
 States: new, discover, shape, detail, adopting, building
 Initial: new
 Otherwise: refuse BAD_STAGE
@@ -102,12 +102,12 @@ Otherwise: refuse BAD_STAGE
 | detail | publish | - | building | stage ends; stage starts |
 | adopting | publish | - | adopting | - |
 | building | publish | - | building | - |
-| adopting | adoption finished | the adoption gate says ready | building | stage ends; stage starts |
-| adopting | adoption finished | the adoption gate says not ready | refuse NOT_READY | - |
+| adopting | adoption finished | - | building | stage ends; stage starts |
 
 `new` stands for a project being made: the board applies "made" as it makes the
 project, so no project is ever seen in `new`. "Stage ends" means the last entry
 of the project's `stages` gets `ended_at` now; "stage starts" means an entry for
 the state reached is added with `started_at` now and `ended_at` `null`.
 "Publish" is a publish of a spec, from a request or from a draft, before its
-files are checked.
+files are checked. "Adoption finished" happens only once the adoption gate says
+the project is ready.

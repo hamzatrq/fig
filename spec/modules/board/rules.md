@@ -58,15 +58,14 @@ revision holds it.
 | correction | the item the existing code disagrees with | the item changed to say what the code does |
 
 ## R-205  Adoption gate
-Uses: EN-209, EN-202, EN-225, G-30, G-32
+Uses: EN-209, EN-225, G-30, G-32
 
 Decides whether a project may leave adoption.
 
 "Spec published" is yes when the project has a published spec. "Ways in" is
 yes when the project lists at least one way in. "All ways specced" is yes when
 every way in names an item that is in the published spec. "Areas settled" is
-yes when every area with at least one build target has a `share` of at least
-0.8. "Disagreements open" is yes when a card of kind `disagreement` is open.
+yes when every area is `adopted`. "Disagreements open" is yes when a card of kind `disagreement` is open.
 
 | Project adopting | Spec published | Ways in | All ways specced | Areas settled | Disagreements open | => Ready |
 |---|---|---|---|---|---|---|
@@ -82,9 +81,10 @@ An area is a module name that a way in names or that a build target of the
 project has. For an area, `build_targets` counts the project's build targets of
 that module, `verified` those that are `verified`, and `settled` those that are
 `verified` or are `escalated` with their last `disagreement` card answered
-`after_adoption`. `share` is `settled` divided by `build_targets`, rounded to
-two decimals in answers but compared unrounded, or `null` when there are no
-build targets.
+`after_adoption`. `share` is `settled` divided by `build_targets`, rounded half up to two
+decimals, or `null` when there are no build targets. `adopted` is true when
+the area has no build targets or when `settled` divided by `build_targets`,
+not rounded, is at least 0.8.
 
 `missing` lists, in this order, a sentence for every condition that keeps the
 project from being ready:
@@ -93,5 +93,5 @@ project from being ready:
 - `No spec is published.`
 - `No way in is listed.`
 - `Way in <key> is not specced.`, for each way in, in order of key, whose `item` is `null` or not in the published spec
-- `Area <area> has <settled> of <build_targets> build targets settled.`, for each area, in order of name, whose `share` is below 0.8
+- `Area <area> has <settled> of <build_targets> build targets settled.`, for each area, in order of name, that is not `adopted`
 - `Disagreements open: <n>.`, when at least one is open

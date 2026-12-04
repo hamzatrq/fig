@@ -1,30 +1,36 @@
 # console: data
 
 ## EN-501  The console: connecting, pages and layout
-Uses: EN-503, C-212, C-241, C-209
+Uses: EN-503, EN-504, C-212, C-241, C-209, R-203, EN-209
 
 The console is the board's web page, titled `fig`. The board answers it for
 every GET path not under `/api/`, not `/healthz` and not a file of the build, so
-every route below loads directly.
+every address below loads directly. Requests about one project name it with
+`?project=<id>`, as R-203 says.
 
-Until the browser holds a token the board accepts as the owner's, every route
-shows only a field "Board token" and a button "Connect". Any other token gives
-"That token was not accepted." An accepted token is kept in the browser; a
-reload does not ask again.
+Until the browser holds a token the board accepts as the owner's, every address
+shows only the connect page: the `h1` "Connect to your board", a field "Board
+token" and a button "Connect", and no navigation. Any other token gives the
+alert "That token was not accepted." An accepted token is kept in the browser;
+a reload does not ask again.
 
-| Route | Page and its `h1` |
-|---|---|
-| `/` | Projects |
-| `/inbox` | Inbox |
-| `/improve` | Improve fig |
-| `/settings` | Settings |
-| `/new` | New project |
-| `/p/<id>` | the project's Overview; `h1` the project's name |
-| `/p/<id>/<tab>` | that tab of the project; `h1` the project's name |
-| `/p/<id>/item/<item ID>` | one item; `h1` its ID and title |
+| Address | Page | Its one `h1` |
+|---|---|---|
+| `/` | Projects | Projects |
+| `/inbox` | Inbox | Inbox |
+| `/improve` | Improve fig | Improve fig |
+| `/settings` | Settings | Settings |
+| `/new` | New project | New project |
+| `/p/<id>` | the project's Overview | the project's name |
+| `/p/<id>/<tab>` | that tab of the project | the project's name |
+| `/p/<id>/item/<item ID>` | one item | the item's, as its page says |
+| any other | Page not found | Page not found |
+| `/p/<id>...` for no project | Project not found | Project not found |
 
 Tabs: `product` (and `product/<section>`), `work`, `blockers`, `analytics`,
-`feedback`, `reports`, `activity`, `settings`, `adoption`.
+`feedback`, `reports`, `activity`, `settings`, `adoption`. "Page not found"
+says "This page does not exist." and "Project not found" says "There is no
+project <id>.", each with a link "Projects"; neither has a project header.
 
 At 820 CSS pixels wide and more, a navigation landmark "Board" at the side links
 "Projects", "Inbox", "Improve fig", "Settings", then each project in order of
@@ -35,56 +41,51 @@ fixed at the bottom links "Projects", "Inbox", "Improve" and "Settings". While N
 cards are open in all projects, the inbox link reads "Inbox (N)". The current
 page's link has `aria-current="page"`.
 
-Every project page starts with its header: a breadcrumb "Projects / <name>";
-the `h1`; the line "<repository> · <branch> · revision <revision>", with "No
-repository" for no repository and "nothing published" for the last part before
-any publish; the stage word, and
-"Paused" while paused; a button "Pause" (or "Resume" while paused) and a button
-"Step back". Then a navigation landmark "Project" links the tabs "Overview",
-"Product", "Work", "Blockers", "Analytics", "Agent feedback", "Reports",
-"Activity" and "Settings", with "Adoption" first while the stage is `adopting`.
-
-"Pause" pauses the project and says "Paused. No new work is handed out.";
-"Resume" resumes it and says "Resumed." "Step back" opens a step-back review
-and says "A step-back review has started. Its proposals will come to your
-inbox.", or "A step-back review is already under way." when one is open.
-
 ## EN-502  Charts and diagrams
 
 Every chart:
 
 - sits under a heading that states what it shows most, as the page gives it;
-- has a legend naming each series in words, also when there is one series;
+- has a legend naming every series, also when there is only one; every series
+  has a name;
 - has a button "Show as table" that puts a table with the chart's numbers in
-  its place, one row per point and one column per series, with column headings;
-  the button then reads "Show as chart" and brings the chart back.
+  its place: one row per point, one column per series with the series' name as
+  heading, and any further columns the page names, such as "Change" or
+  "Total"; the button then reads "Show as chart" and brings the chart back.
 
 Every diagram sits in a canvas that:
 
 - has the buttons "Zoom in", "Zoom out", "Fit" (the whole diagram in view) and
   "Full screen", which fills the window and then reads "Close"; Escape also
   closes it;
-- moves when dragged with a mouse or a finger, and zooms by pinching or by the
-  wheel with ctrl held; the wheel alone scrolls the page;
+- moves when dragged with the mouse, and zooms with the wheel while ctrl is
+  held; the wheel alone scrolls the page; on a touch screen a finger drags and
+  pinching zooms, which the library does and no test checks;
+- takes focus with Tab; while it has focus the arrow keys move the diagram and
+  `+` and `-` zoom;
 - shows the whole diagram when it first appears;
 - has a button "Show as text" that puts the same content in its place as a list
   or a table, naming every box and every line between boxes; the button then
-  reads "Show as picture".
+  reads "Show as picture". This text is the keyboard's way to reach a box: the
+  boxes themselves need not take focus.
 
-What a chart or diagram shows is also never told by colour alone: series and
-boxes carry their names or a pattern.
+Every box of a diagram carries its name as text.
 
 ## EN-503  Console words and messages
 Uses: G-6
 
-Every page reads the board again every 10 seconds without a reload. When the
-board cannot be reached the page says "Cannot reach the board. Trying again."
-and keeps what it showed. An unknown route shows "This page does not exist.",
-an unknown project "There is no project <id>.", each with a link "Projects". A refusal a page names no words for shows "The
-board refused that. Nothing was changed." The console never shows error codes,
-JSON, `null`, `undefined` or a stack trace.
+Every page reads the board again every 10 seconds without a reload, but never
+replaces a value the owner is typing: a field the owner changed keeps its value
+until it is saved or left. When the board cannot be reached the page shows the
+alert "Cannot reach the board. Trying again." and keeps what it showed. A
+refusal a page names no words for shows the alert "The board refused that.
+Nothing was changed."
 
-Board values are always shown with these words.
+The console never shows error codes, JSON, `null`, `undefined` or a stack trace
+of its own. Text quoted from the spec, from reports, from cards' details and
+from agents is exempt: it is shown as written, preformatted.
+
+Board values are shown with these words.
 
 | Target state | Shown as |
 |---|---|
@@ -95,13 +96,6 @@ Board values are always shown with these words.
 | `waiting` | Waiting for you |
 | `verified` | Verified |
 | `escalated` | Stuck |
-
-| Card kind | Shown as |
-|---|---|
-| `question` | Question |
-| `assumption` | Assumption |
-| `escalation` | Stuck |
-| `disagreement` | Disagreement |
 
 | Report kind | Shown as |
 |---|---|
@@ -114,26 +108,45 @@ Board values are always shown with these words.
 | `improvement` | Improvement |
 | `correction` | Correction |
 
-| Stage | Shown as |
-|---|---|
-| `discover` | Discover |
-| `shape` | Shape |
-| `detail` | Detail |
-| `adopting` | Adopting |
-| `building` | Building |
+Card kinds are shown as "Question", "Assumption", "Stuck" (`escalation`) and
+"Disagreement"; stages as "Discover", "Shape", "Detail", "Adopting" and
+"Building"; a vendor as "Claude" (`anthropic`), "Codex" (`openai`),
+"Antigravity" (`google`) or as written. A worker is shown as "<worker>
+(<vendor>)", and as "An agent" when there is none.
 
-| Vendor | Shown as |
-|---|---|
-| `anthropic` | Claude |
-| `openai` | Codex |
-| `google` | Antigravity |
-
-Any other vendor is shown as written.
+A count is written with its noun in the singular for 1 and in the plural
+otherwise: "1 target", "0 targets", "2 targets"; "1 card waits", "2 cards
+wait".
 
 Times come from the board and are shown in UTC: a date as `Dec 3, 2026`, a time
-as `Dec 3, 2026, 10:15 UTC`. A duration in hours has one decimal and the unit
-`h`, as `4.2 h`. The console shows no time relative to the browser's own clock.
+as `Dec 3, 2026, 10:15 UTC`. Hours always have one decimal and " h", in tables
+too: `2.0 h`. The console shows no time relative to the browser's own clock.
 
-A list shown page by page has the line "Page <n> of <m>" and the buttons
+Every list shown page by page has the line "Page <n> of <m>" and the buttons
 "Previous page" and "Next page"; a button that would leave the pages is
 disabled.
+
+## EN-504  The project header
+Uses: EN-503
+
+Every page of one project, its tabs and its item pages, starts with the project
+header:
+
+- a breadcrumb "Projects / <name>";
+- the project's name, which is the page's `h1` on a tab and plain text on an
+  item page, where the item takes the `h1`;
+- the line "<repository> · <branch> · revision <revision>", with "No
+  repository" for no repository and "nothing published" in place of "revision
+  <revision>" before any publish;
+- the stage word, and "Paused" while the project is paused;
+- a button "Pause", or "Resume" while paused, and a button "Step back";
+- a navigation landmark "Project" with the tab links "Overview", "Product",
+  "Work", "Blockers", "Analytics", "Agent feedback", "Reports", "Activity" and
+  "Settings", and "Adoption" first while the stage is `adopting`. The current
+  tab's link has `aria-current="page"`; on an item page no tab is current.
+
+"Pause" pauses the project and shows the status "Paused. No new work is handed
+out."; "Resume" resumes it and shows the status "Resumed." "Step back" opens a
+step-back review and shows the status "A step-back review has started. Its
+proposals will appear under Agent feedback, Step-back reviews.", or the alert
+"A step-back review is already under way." when one is open.

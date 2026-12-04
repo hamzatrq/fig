@@ -6,7 +6,7 @@ revision changed, the decisions and the glossary.
 
 ## S-514  Product: sections, stages and the draft
 Serves: J-35, J-23
-Uses: EN-501, I-501, I-502, C-215, C-235, C-236
+Uses: EN-501, EN-209, EN-222, I-501, I-502, C-201, C-215, C-235, C-236, C-237, C-238
 
 The tab draws the project's spec as the board gives it (C-235), in eight
 sections at `/p/<id>/product/<section>`; `/p/<id>/product` shows the first. A
@@ -59,14 +59,16 @@ sections.
 
 ## S-515  Product: map and screens
 Serves: J-35
-Uses: S-514, EN-501, EN-502, I-501, I-502, C-209, C-235
+Uses: S-514, EN-501, EN-502, I-501, I-502, C-201, C-202, C-203, C-205, C-209, C-235
 
 **Map** (`map`). Under the heading "How the journeys reach the code", a diagram
-has three columns: every journey with status `in`, every buildable item in
-scope, and the modules of those items. A line joins each journey to each item
-that serves it, and each item to its module. A journey's box reads its ID,
-title and "<v>/<t>": the targets of its items that are verified, of all of
-them (C-209). An item's box reads its ID and one of these words, which a legend
+has three columns, taken from the items the section draws (the published spec
+or the draft): every journey whose `Status` is `in`, every contract and screen
+whose `Serves` holds one of them, and the modules of those items. A line joins
+each journey to each item that serves it, and each item to its module. Target
+states come from C-209; an item it does not list has no targets. A journey's
+box reads its ID, title and "<v>/<t>": the targets of its items that are
+verified, of all of them. An item's box reads its ID and one of these words, which a legend
 explains:
 
 | The item's two targets | Box reads |
@@ -98,7 +100,7 @@ the section says "This spec has no screens."
 
 ## S-516  Product: flows and lifecycles
 Serves: J-35
-Uses: S-514, EN-501, EN-502, I-501, I-502, C-235
+Uses: S-514, EN-102, EN-109, R-103, EN-501, EN-502, I-501, I-502, C-201, C-235
 
 **Flows** (`flows`). One button per journey that has a flow, in natural order,
 labelled "<ID> <title>"; the chosen one has `aria-pressed="true"` and is in the
@@ -114,23 +116,25 @@ its `Next`. The text version is a table "Step", "Actor", "Does", "Item", "Next"
 holding the rows as written. In both, an `Item` links to `/p/<id>/item/<Item>`.
 
 A disclosure "The spec text this is drawn from" shows the journey's heading
-line and body as written, then "The overseer writes this table in the journey.
+line and body as written, preformatted so every space is kept, then "The overseer writes this table in the journey.
 The checker makes sure every contract and screen in it serves the journey."
 
 **Lifecycles** (`lifecycles`). One part per lifecycle of the spec, in natural
 order, headed "<ID> · <title>", each with its own diagram: one box per state in
-its `States`; a start mark pointing at its initial state; and, for each row of
-its table whose `From` and `To` are states, an arrow from `From` to `To`
+its `States`; a start mark pointing at its initial state (its `Initial`, else
+the first of its `States`); and, for each row of its table whose `From` and
+`To` are states, an arrow from `From` to `To`
 labelled with the `Event`, drawn once when rows share all three. Rows whose
 `From` is `any` are listed under the diagram as "From any state, <event> leads
-to <To>." Rows whose `To` is a refusal are neither drawn nor listed. The text
+to <To>." Rows whose `To` is a refusal, `refuse` and a code, are neither drawn nor
+listed. The text
 version is a table "From", "Event", "Condition", "To" holding the drawn and
 listed rows as written, with `any` shown as "any state". With no lifecycle the
 section says "This spec has no lifecycles."
 
 ## S-517  Product: data, changes, decisions and glossary
 Serves: J-35, J-39
-Uses: S-514, EN-501, EN-502, I-501, I-502, C-235, C-237
+Uses: S-514, EN-106, EN-223, EN-501, EN-502, I-501, I-502, C-201, C-235, C-237
 
 **Data** (`data`). Under the heading "What the product keeps", a diagram has
 one box per entity of the spec, reading its title and its fields: the values of
