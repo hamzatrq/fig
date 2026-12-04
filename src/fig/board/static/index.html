@@ -116,6 +116,12 @@ h2 { font-size: 19px; font-weight: 650; letter-spacing: -0.01em; }
 .pill.blue { background: var(--blue-bg); color: var(--blue); }
 .question { font-size: 19px; font-weight: 600; margin-top: 10px; overflow-wrap: anywhere; }
 .flip { color: var(--muted); margin-top: 6px; }
+.draft-box {
+  background: var(--blue-bg); border: 1px solid var(--blue); border-radius: 8px;
+  padding: 10px 12px; margin-top: 10px;
+}
+.draft-head { font-weight: 600; color: var(--text); }
+.draft-reason { color: var(--muted); margin-top: 4px; overflow-wrap: anywhere; }
 .linklike { background: none; border: 0; padding: 4px 0; margin-top: 8px; color: var(--accent); text-decoration: underline; }
 .detail { margin-top: 8px; }
 label { display: block; font-size: 14px; color: var(--muted); margin: 16px 0 4px; }
@@ -211,6 +217,7 @@ var ui = {
   project: readProject(),
   runningSessions: [],
   connections: [],
+  actions: [],
   status: null,
   judge: null,         // the answer of /api/judge
   cards: [],
@@ -325,7 +332,8 @@ function refresh() {
       api("GET", "/api/cards" + q),
       api("GET", "/api/judge"),
       api("GET", "/api/sessions?running=true"),
-      api("GET", "/api/connections")
+      api("GET", "/api/connections"),
+      api("GET", "/api/actions" + q)
     ]).then(function (r) {
       if (seq !== refreshSeq) return;
       if (r[0].status === 401) {
@@ -338,6 +346,7 @@ function refresh() {
       ui.judge = r[2].data;
       ui.runningSessions = r[3].status === 200 ? (r[3].data.sessions || []) : [];
       ui.connections = r[4].status === 200 ? (r[4].data.connections || []) : [];
+      ui.actions = r[5].status === 200 ? (r[5].data.actions || []) : [];
       ui.unreachable = false;
       render();
     });
@@ -377,6 +386,7 @@ function disconnect(message) {
   ui.project = "";
   ui.runningSessions = [];
   ui.connections = [];
+  ui.actions = [];
   ui.status = null;
   ui.judge = null;
   ui.cards = [];
@@ -562,6 +572,7 @@ function renderProjectPicker() {
       ui.panel = null;
       ui.status = null;
       ui.cards = [];
+      ui.actions = [];
       render();
       refresh();
     }
@@ -668,9 +679,13 @@ function renderJourney(j) {
   ]);
 }
 
+function optionLabelByKey(card, key) {
+  var hit = (card.options || []).filter(function (o) { return o.key === key; })[0];
+  return hit ? hit.label : String(key === null || key === undefined ? "" : key);
+}
+
 function optionLabel(card) {
-  var hit = (card.options || []).filter(function (o) { return o.key === card.answer; })[0];
-  return hit ? hit.label : String(card.answer === null || card.answer === undefined ? "" : card.answer);
+  return optionLabelByKey(card, card.answer);
 }
 
 function renderOpenCard(card) {
@@ -679,6 +694,12 @@ function renderOpenCard(card) {
   if (card.target) meta.push(h("span", { "class": "id", text: card.target }));
   var kids = [h("div", { "class": "meta" }, meta), h("p", { "class": "question", text: card.question })];
   if (card.flip) kids.push(h("p", { "class": "flip", text: "Would change if: " + card.flip }));
+  if (card.draft) {
+    kids.push(h("div", { "class": "draft-box" }, [
+      h("p", { "class": "draft-head", text: "Overseer suggests: " + optionLabelByKey(card, card.draft.option) }),
+      h("p", { "class": "draft-reason", text: card.draft.reasoning })
+    ]));
+  }
   if (card.detail) {
     var shown = !!ui.openDetails[card.id];
     kids.push(h("button", { type: "button", "class": "linklike", id: "details-" + card.id,
@@ -714,17 +735,30 @@ function renderPastCards(title, cards, prefix) {
   ]);
 }
 
+function renderActions(actions) {
+  if (!actions.length) return null;
+  return h("section", {}, [
+    h("h2", { text: "Done for you" }),
+    h("div", {}, actions.map(function (a) {
+      return h("div", { "class": "mini" }, [
+        h("p", { "class": "question", text: a.text })
+      ]);
+    }))
+  ]);
+}
+
 function renderInbox() {
   var open = openCards();
   var done = ui.cards.filter(function (c) { return c.status === "answered"; })
     .sort(function (a, b) { return b.id - a.id; });
-  var answered = done.filter(function (c) { return c.kind !== "assumption"; });
+  var answered = done.filter(function (c) { return c.kind !== "assumption" && c.answered_by === "owner"; });
   var assumed = done.filter(function (c) { return c.kind === "assumption"; });
   var box = h("div", {});
   if (ui.sendFailed) box.appendChild(h("p", { "class": "notice", role: "alert", text: ui.sendFailed }));
   if (!open.length) box.appendChild(h("p", { "class": "empty", text: "Nothing needs you right now." }));
   open.sort(function (a, b) { return a.id - b.id; }).forEach(function (c) { box.appendChild(renderOpenCard(c)); });
   [renderPastCards("Answered", answered, "You chose: "),
+   renderActions(ui.actions),
    renderPastCards("Assumptions made for you", assumed, "Assumed: ")].forEach(function (sec) {
     if (sec) box.appendChild(sec);
   });
@@ -978,7 +1012,7 @@ function renderConnections() {
 /* ---------- drawing ---------- */
 
 function signature() {
-  return JSON.stringify([ui.token, ui.view, ui.projects, ui.project, ui.runningSessions, ui.connections,
+  return JSON.stringify([ui.token, ui.view, ui.projects, ui.project, ui.runningSessions, ui.connections, ui.actions,
     ui.status, ui.cards, judgeLines(), ui.unreachable, ui.tokenMessage, ui.panel && ui.panel.data,
     ui.openDetails, ui.sending, ui.sendFailed, ui.projErrors, ui.createError, ui.shownTokens, ui.connErrors]);
 }
