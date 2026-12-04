@@ -41,7 +41,7 @@ Checks: C-312
 
 Given a running fresh board and an MCP session for `ann`
 When the test calls `fig_claim` with `{}`
-Then `result.content[0].text` is `nothing to claim`, `result.isError` is false and `result.structuredContent` is `{"target": null, "in_progress": 0}`
+Then `result.content[0].text` is `nothing to claim`, `result.isError` is false and `result.structuredContent` is `{"target": null, "in_progress": 0, "paused": false}`
 
 ## E-904  A refusal from the board
 Checks: C-312
