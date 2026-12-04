@@ -21,6 +21,8 @@ ENV_BY_COMMAND = {
     "show": ["FIG_BOARD_URL", "FIG_TOKEN"],
     "status": ["FIG_BOARD_URL", "FIG_TOKEN"],
     "inbox": ["FIG_BOARD_URL", "FIG_TOKEN"],
+    "draft": ["FIG_BOARD_URL", "FIG_TOKEN"],
+    "answer": ["FIG_BOARD_URL", "FIG_TOKEN"],
 }
 WHOAMI_ENV = ["FIG_BOARD_URL", "FIG_TOKEN", "FIG_WORKER", "FIG_VENDOR"]
 
@@ -88,6 +90,16 @@ def _parser() -> argparse.ArgumentParser:
 
     inbox_cmd = add("inbox", "open cards without a draft")
     add_wait(inbox_cmd)
+
+    draft_cmd = add("draft", "draft an answer for a card")
+    draft_cmd.add_argument("--card", type=int, required=True, metavar="ID")
+    draft_cmd.add_argument("--option", required=True, metavar="KEY")
+    draft_cmd.add_argument("--reasoning", required=True, metavar="TEXT")
+
+    answer_cmd = add("answer", "answer a card")
+    answer_cmd.add_argument("--card", type=int, required=True, metavar="ID")
+    answer_cmd.add_argument("--option", required=True, metavar="KEY")
+    answer_cmd.add_argument("--note", required=True, metavar="TEXT")
     return parser
 
 
@@ -370,5 +382,28 @@ def inbox(board: Board, args: argparse.Namespace) -> int:
     return 0
 
 
+# fig draft / fig answer
+
+def _option_label(card: dict, key: str) -> str:
+    return next((o["label"] for o in card["options"] if o["key"] == key), key)
+
+
+def draft(board: Board, args: argparse.Namespace) -> int:
+    body = board.post(f"/api/cards/{args.card}/draft",
+                      {"option": args.option, "reasoning": args.reasoning})
+    card = body["card"]
+    _emit(args, body, f"drafted card {card['id']}: {_option_label(card, args.option)}")
+    return 0
+
+
+def answer(board: Board, args: argparse.Namespace) -> int:
+    body = board.post(f"/api/cards/{args.card}/answer",
+                      {"option": args.option, "note": args.note})
+    card = body["card"]
+    _emit(args, body, f"answered card {card['id']}: {_option_label(card, args.option)}")
+    return 0
+
+
 HANDLERS = {"sync": sync, "claim": claim, "submit": submit, "ask": ask, "show": show, "status": status,
-            "init": setup.init, "whoami": whoami, "skill": setup.skill_install, "inbox": inbox}
+            "init": setup.init, "whoami": whoami, "skill": setup.skill_install,
+            "inbox": inbox, "draft": draft, "answer": answer}
