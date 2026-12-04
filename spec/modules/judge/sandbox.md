@@ -56,7 +56,7 @@ its commands.
 
 ## C-406  One judge for every project
 Serves: J-26, J-27
-Uses: C-401, C-404, C-405, EN-206
+Uses: C-401, C-404, EN-206
 
 `fig judge --workdir DIR [--sandbox] [--once] [--interval SECONDS]`
 
@@ -77,7 +77,7 @@ started for one project keeps working when the owner adds another.
 
 ## C-407  Checks run in a sandbox
 Serves: J-29
-Uses: C-401, C-402, C-403, C-405, EN-401, EN-402, EN-403
+Uses: C-401, C-402, C-403, EN-401, EN-402, EN-403
 
 With `--sandbox` the judge runs the project's commands in a sandbox instead of
 on its own machine. Everything else, reading the settings, finding the test

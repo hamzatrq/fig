@@ -175,7 +175,7 @@ And `tok-e434-secret` appears in none of the files under that directory, in neit
 And the same command with `FIG_GIT_TOKEN` not set exits 2 with `error: CLONE: <that address>`
 
 ## E-435  The judge waits for a board that is away
-Checks: C-405
+Checks: C-401
 
 Given a judge started without `--once`, with `--interval 1`, on the shop repository and a board address where nothing answers yet
 When 3 seconds later a board starts at that address with the shop spec published and `ann` hands in `C-1.test` at a commit of the shop repository that has `tests/spec/test_c_1.py` naming `E-1` and `E-2`
@@ -183,14 +183,14 @@ Then within 30 seconds the judge prints `C-1.test PASS` and is still running
 And its standard error contains `board unreachable, retrying`
 
 ## E-436  With --once an unreachable board is an error
-Checks: C-405
+Checks: C-401
 
 Given a board address where nothing answers
 When the judge runs on the shop repository with `--once`
 Then it exits 2 with a line starting `error: UNREACHABLE:` on standard error
 
 ## E-437  A server error is the board being away, not a refusal
-Checks: C-405
+Checks: C-401
 
 Given a judge started without `--once`, with `--interval 1`, on the shop repository, whose board address answers every request with HTTP status 502 for its first 3 seconds
 When after that a board with the shop spec published answers at that address and `ann` hands in `C-1.test` at a commit of the shop repository that has `tests/spec/test_c_1.py` naming `E-1` and `E-2`
@@ -198,7 +198,7 @@ Then within 30 seconds the judge prints `C-1.test PASS` and is still running
 And its standard error contains `board unreachable, retrying`
 
 ## E-438  A verdict the board no longer wants
-Checks: C-405
+Checks: C-401
 
 Given `ann` handed in `C-1.test` at a commit of the shop repository that has `tests/spec/test_c_1.py` naming `E-1` and `E-2`, and the author published the spec with one word changed in the body of `C-1` after the judge read the queue and before it recorded the verdict
 When the judge records the verdict and is answered 409

@@ -11,7 +11,16 @@ Uses: EN-204, G-17
 | `branch` | the branch workers commit to; default `main` |
 | `delegate` | whether the project's overseer may answer cards for the owner; default false |
 | `launch` | whether the launcher starts worker sessions for the project; default false |
+| `paused` | whether work on the project is stopped for now; default false |
+| `origin` | `idea` when the project started from an idea, `code` when it came with code, or `null` for a project made without saying |
+| `stage` | `discover`, `shape`, `detail`, `adopting` or `building` |
+| `stages` | the stages it has been in, oldest first, each `{"stage": <stage>, "started_at": <time>, "ended_at": <time or null>}` |
 | `created_at` | time |
+
+A project made with `origin` `idea` starts in `discover`, one made with `code` in
+`adopting`, and any other in `building`. The first project and every project
+from before stages existed are in `building`, with one entry in `stages`
+starting when the project was made.
 
 Each project has its own published spec, targets, cards, submissions, actions
 and activity. Every project uses the board's settings. Card IDs and submission IDs are counted across the whole board, so no
@@ -103,5 +112,6 @@ Uses: EN-209, EN-210, G-20
 | `ended_at` | time it ended, or `null` |
 | `exit_code` | the session's exit code, or `null` |
 | `tail` | the last 4000 characters of its output, or `null` |
+| `review` | the ID of the step-back review the session was started for, or `null` |
 
 A session is running while `ended_at` is `null` and `ends_at` is later than now.

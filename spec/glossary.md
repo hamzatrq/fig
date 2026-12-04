@@ -76,3 +76,62 @@ A worker the launcher started in a sandbox, from its start until it ends.
 ## G-21  Connection
 A secret that lets fig use one of the owner's accounts: their Claude or Codex
 subscription, or GitHub.
+
+## G-22  Flow
+The steps of one journey in order, written as a table inside the journey: who
+acts at each step, what they do, the item that does it and the step that comes
+next.
+
+## G-23  Feedback
+A short note from an agent about what slowed it down or what it would change,
+about the spec, the project's setup, its tools, the work or fig itself.
+
+## G-24  Retro
+The feedback a session gives about its own work when it stops: what went well,
+what slowed it down, what was unclear and what fig should change.
+
+## G-25  Step-back review
+A look at how a whole project is going, by a session that holds no target, to
+find faster ways of getting the work done.
+
+## G-26  Proposal
+One idea from a step-back review: the problem it sees, what it would change, the
+time it expects to save and the effort it takes.
+
+## G-27  Theme
+Feedback about fig from one or more projects that the overseer grouped because
+it is about the same problem.
+
+## G-28  Report
+Something the owner, an agent or a review wants changed: a bug, a missing
+feature, a problem between parts, a debt in the code, a setup problem or a
+problem with fig. Every report ends as a change to a spec or is declined.
+
+## G-29  Stage
+Where a project is on its way: `discover`, `shape`, `detail` or `adopting`
+before work is built, then `building`.
+
+## G-30  Adoption
+The stage of a project that already had code when fig met it, in which the code
+is specced as it is and no worker may change it.
+
+## G-31  Way in
+One way a codebase can be used from outside: a page, an HTTP endpoint, a
+command, a scheduled job or a message it listens for. Each names the item that
+specs it.
+
+## G-32  Disagreement
+A card raised during adoption when existing code fails the tests of the spec
+written for it, so the owner says whether the code or the spec is right.
+
+## G-33  Draft
+A spec saved to the board without being published. It makes no targets; the
+console shows how it differs from the published spec.
+
+## G-34  Notification channel
+A phone notification service or chat channel the board posts to when something
+needs the owner.
+
+## G-35  fig's own project
+The project on the board whose repository is fig itself. Reports about fig from
+any project go there.

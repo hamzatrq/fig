@@ -9,7 +9,13 @@ packet_words = 6000
 test_dir = "tests/spec"
 collect_cmd = "python -m pytest --collect-only -q {files}"
 test_cmd = "python -m pytest -q {files}"
-checks = ["python -m pytest -q tests/unit"]
+# The console's lint, types, format, component tests and build (D-13); the
+# build is what the browser tests open.
+checks = [
+  "python -m pytest -q tests/unit",
+  "npm --prefix console ci --no-audit --no-fund",
+  "npm --prefix console run verify",
+]
 timeout_seconds = 1800
 # Prepares a fresh sandbox when the judge runs with --sandbox (C-407). The
 # tests import fig from src/, so only the dependencies are installed here.
@@ -17,4 +23,5 @@ setup = [
   "command -v python >/dev/null || ln -s \"$(command -v python3)\" /usr/local/bin/python",
   "python3 -m pip install --quiet --break-system-packages fastapi uvicorn pytest httpx playwright",
   "python3 -m playwright install --with-deps chromium",
+  "command -v node >/dev/null || (apt-get update -qq && apt-get install -y -qq curl ca-certificates && curl -fsSL https://deb.nodesource.com/setup_22.x | bash - && apt-get install -y -qq nodejs)",
 ]

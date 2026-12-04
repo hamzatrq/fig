@@ -43,8 +43,8 @@ Answer 200:
 is a count.
 
 ## C-202  Claim a target
-Serves: J-3
-Uses: C-201, EN-104, EN-201, EN-204, EN-205, L-201, R-201, I-201, G-5
+Serves: J-3, J-31
+Uses: C-201, EN-104, EN-201, EN-204, EN-205, EN-209, EN-215, L-201, R-201, I-201, G-5
 
 `POST /api/claims` — role: `worker`.
 
@@ -57,12 +57,15 @@ In order:
    `target` is absent or names that target, the board answers with it again,
    and if it is `claimed` its lease starts afresh. When `target` names another
    target the board refuses with 409 `ALREADY_HOLDING`.
-2. If `target` is given: an unknown ID is refused with 404 `UNKNOWN_TARGET`; a
+2. If the project's `paused` is true, nothing can be claimed, whether or not
+   `target` is given.
+3. If `target` is given: an unknown ID is refused with 404 `UNKNOWN_TARGET`; a
    target that is not `ready` with 409 `NOT_READY`; a target the claim rule
    refuses with 409 and the rule's code. Otherwise it is claimed.
-3. If `target` is absent the board claims the first `ready` target the claim
-   rule allows, looking at build targets before test targets and, within each
-   kind, in natural order of their items.
+4. If `target` is absent the board claims the first `ready` target the claim
+   rule allows, looking first at the targets at the front of the queue, the
+   most recently moved first, then at build targets before test targets and,
+   within each kind, in natural order of their items.
 
 Answer 200 when a target is claimed or held:
 
@@ -75,8 +78,9 @@ is a short text that names the target ID and tells the worker what its job is
 and is not for this kind of target; it differs between test and build targets.
 `feedback` is the target's feedback.
 
-Answer 200 with `{"target": null, "in_progress": <number>}` when nothing can be
-claimed, including when no spec has been published. `in_progress` is the number
+Answer 200 with `{"target": null, "in_progress": <number>, "paused": <true or false>}`
+when nothing can be claimed, including when no spec has been published.
+`paused` is the project's `paused`. `in_progress` is the number
 of targets in `claimed` or `submitted`: work under way that will soon end in a
 hand-in or a verdict and may make a target claimable. A target whose lease has
 ended counts as `ready`, not `claimed`; a target in `waiting` waits for the
@@ -123,7 +127,7 @@ Answer 200: `{"queue": [<queue entry>, ...]}` with one entry for every pending
 submission, in order of submission ID. An empty queue is `{"queue": []}`.
 
 ## C-205  Record a verdict
-Serves: J-4, J-5
+Serves: J-4, J-5, J-30
 Uses: C-204, C-203, EN-201, EN-202, EN-203, EN-205, L-201, I-202, I-203, I-204
 
 `POST /api/verdicts` — role: `runner`.
@@ -131,12 +135,17 @@ Uses: C-204, C-203, EN-201, EN-202, EN-203, EN-205, L-201, I-202, I-203, I-204
 Request:
 
 ```
-{"submission": 12, "result": "pass", "report": "<text>", "locks": {"<path>": "<fingerprint>"}}
+{"submission": 12, "result": "pass", "report": "<text>", "locks": {"<path>": "<fingerprint>"},
+ "code": "TESTS_FAILED", "timing": {"setup_seconds": 40, "checks_seconds": 12, "tests_seconds": 95}}
 ```
 
 `result` is `pass` or `fail`. `report` is required; only its last 20000
 characters are kept. `locks` is required and not empty for a pass on a test
-target and ignored otherwise.
+target and ignored otherwise. `code` and `timing` are optional and may be
+`null`: `code` is 1 to 40 capital letters, digits and `_`; `timing` holds the
+three fields shown, each a whole number of at least 0. Any other form is
+refused with 400 `BAD_REQUEST`. A verdict that is recorded stores both on the
+submission, `null` when absent, and sets its `judged_at` to now.
 
 | Situation | Answer |
 |---|---|

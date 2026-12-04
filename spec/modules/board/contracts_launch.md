@@ -26,8 +26,8 @@ No answer to the owner's token, and no activity entry, ever contains a value.
 The launcher removes them from a session's `tail` before sending it.
 
 ## C-221  What the launcher should start
-Serves: J-21
-Uses: C-220, C-222, EN-209, EN-213, R-201, EN-201
+Serves: J-21, J-31, J-33
+Uses: C-220, C-222, EN-209, EN-213, EN-218, EN-224, R-201, EN-201
 
 `GET /api/launch` — role: `launcher`.
 
@@ -35,26 +35,37 @@ Answer 200:
 
 ```
 {"projects": [{"project": "<ID>", "repo": "<address>", "branch": "<name>",
-               "vendors": [{"vendor": "anthropic", "claimable": 2, "running": 0}]}]}
+               "vendors": [{"vendor": "anthropic", "claimable": 2, "running": 0, "limit": 1}],
+               "reviews": [4]}]}
 ```
 
-It lists every project whose `launch` is true and whose `repo` is not `null`, in
-order of creation. Its `vendors` hold `anthropic` when the `claude` connection
+It lists every project whose `launch` is true, whose `paused` is false and whose
+`repo` is not `null`, in order of creation. Its `vendors` hold `anthropic` when the `claude` connection
 is set and `openai` when the `codex` connection is set, in that order; a project
 with neither has an empty list.
 
 `claimable` is the number of the project's `ready` targets that the claim rule
 allows for a new worker of that vendor, one that holds nothing. `running` is
-the number of the project's running sessions of that vendor.
+the number of the project's running sessions of that vendor. `limit` is how
+many sessions of that vendor the project may run now: the vendor's number in
+the `limits` of owner settings minus the running sessions of that vendor in all
+other projects, and never below 0.
+
+`reviews` lists, in order of ID, the IDs of the project's step-back reviews in
+state `open`; it is empty when there are none.
 
 ## C-222  Start and end a session
-Serves: J-21
-Uses: EN-213, EN-210, EN-209, EN-207, C-202
+Serves: J-21, J-33
+Uses: EN-213, EN-210, EN-209, EN-207, EN-218, C-202
 
 `POST /api/sessions` — role: `launcher`. Request
 `{"project": "<ID>", "vendor": "<anthropic or openai>", "hours": 3}`. `hours` is
-a whole number from 1 to 12, 3 when absent. An unknown project is refused with
-404 `UNKNOWN_PROJECT`, another vendor or hours with 400 `BAD_REQUEST`.
+a whole number from 1 to 12, 3 when absent. The request may also hold
+`"review": <review ID>` when the session is started for a step-back review; the
+session's `review` is that ID, or `null` without it. An unknown project is
+refused with 404 `UNKNOWN_PROJECT`, another vendor or hours, or a `review` that
+is not a whole number, with 400 `BAD_REQUEST`, and a `review` that names no
+review of the project with 404 `UNKNOWN_REVIEW`.
 
 The board makes the session and its token, and records an activity entry of
 kind `started` in the project. Answer 201

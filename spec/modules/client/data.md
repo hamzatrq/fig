@@ -10,11 +10,11 @@ variable the environment does not set, from the settings file:
 |---|---|---|
 | `FIG_BOARD_URL` | every command that talks to the board except `init` | address of the board, such as `https://board.example.com` |
 | `FIG_TOKEN` | every command that talks to the board except `init` | the token for the role the session has |
-| `FIG_WORKER` | `claim`, `submit`, `ask`, `whoami` | the worker's name |
-| `FIG_VENDOR` | `claim`, `whoami` | the worker's vendor |
+| `FIG_WORKER` | `claim`, `submit`, `ask`, `whoami`, `wait --for work` | the worker's name |
+| `FIG_VENDOR` | `claim`, `whoami`, `wait --for work` | the worker's vendor |
 
-`init`, `skill install`, the `spec` commands and `board serve` check none of
-these variables. A command checks the variables it needs in the order of the table, before it
+`init`, `skill install`, `mcp`, the `spec` commands and `board serve` check
+none of these variables. A command checks the variables it needs in the order of the table, before it
 contacts the board, and reports only the first one that is missing.
 
 Every client command accepts `--json`. It changes one thing: after a successful

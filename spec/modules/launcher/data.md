@@ -10,7 +10,6 @@ environment:
 |---|---|
 | `FIG_BOARD_URL`, `FIG_TOKEN` | the board's address and the launcher token |
 | `RAILWAY_TOKEN`, `RAILWAY_ENVIRONMENT_ID`, `FIG_RAILWAY_API` | as for making sandboxes |
-| `FIG_MAX_SESSIONS` | the most running sessions per project and vendor; default 1 |
 | `FIG_SESSION_HOURS` | how long a session may run, in whole hours; default 3 |
 
 A missing variable without a default, or a value of the wrong form, makes the
@@ -33,7 +32,7 @@ connection is set, `FIG_GIT_TOKEN` holding it. Then, by vendor:
 | `anthropic` | `claude` | the variable `CLAUDE_CODE_OAUTH_TOKEN` set to the connection | `claude -p "<prompt>" --dangerously-skip-permissions` |
 | `openai` | `codex` | the file `~/.codex/auth.json` holding the connection, readable by its owner only | `codex exec --dangerously-bypass-approvals-and-sandbox "<prompt>"` |
 
-The prompt is: `You are a fig worker for this repository. Use the fig skill: run whoami, then claim a target, do the work, commit, push and submit, and keep going until claim says there is nothing to claim.`
+The prompt of a worker's session is: `You are a fig worker for this repository. Use the fig skill: run whoami, then claim a target, do the work, commit, push and submit, and keep going until claim says there is nothing to claim. Before you stop, run fig retro.`
 
 The project's repository is cloned at its `branch` into `~/repo` in the
 sandbox, and when `FIG_GIT_TOKEN` is set git there is set up so that fetching

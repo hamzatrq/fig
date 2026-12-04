@@ -4,7 +4,8 @@
 Status: assumed
 
 Chosen: Python 3.13 and FastAPI for the board; plain Python standard library for
-everything a worker session runs.
+everything a worker session runs. The console the board serves is a separate
+TypeScript application.
 
 Options considered: Python with FastAPI; TypeScript with a Node server.
 
@@ -12,8 +13,8 @@ Because: the owner's current board and test runner are Python with FastAPI and
 run on Railway, and a worker-side tool with no dependencies installs in any
 vendor's cloud session by copying files.
 
-Would change if: the owner wants the board and its console to share one
-TypeScript codebase.
+Would change if: the board's own logic starts needing what only the console's
+libraries offer.
 
 ## D-2  The board stores its state in one SQLite file
 Status: assumed
