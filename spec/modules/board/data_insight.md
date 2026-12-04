@@ -63,3 +63,34 @@ A channel's address is a secret kept like a connection: no answer and no
 activity entry ever contains it. An address is 1 to 2000 characters and starts
 with `https://`, or with `http://localhost` or `http://127.0.0.1` followed by
 `:` or `/`, for a receiver on the board's own machine.
+
+## EN-227  Activity texts
+
+These activity kinds are recorded as follows. `target` is the target the event
+happened to, for cards the card's target, and otherwise null.
+
+| `kind` | Recorded when | `text` |
+|---|---|---|
+| `synced` | a publish is accepted, after the entries of its targets | `The spec was published as <revision>.` |
+| `removed` | a publish removes a target | `<target> was removed from the spec.` |
+| `reset` | "spec changed" happens to a target | `<target> was reset because its spec changed.` |
+| `claimed` | "claim" happens | `<worker> claimed <target>.` |
+| `submitted` | "submit" happens | `<worker> handed in <target>.` |
+| `passed` | "verdict pass" happens | `<target> passed.` |
+| `failed` | "verdict fail" happens | `<target> failed attempt <attempts>.` |
+| `expired` | "lease expired" happens | `The claim of <target> by <worker> expired.` |
+| `escalated` | an escalation card is opened | `<target> was escalated to the owner.` |
+| `resumed` | "owner resumes" happens | `The owner let <target> try again.` |
+| `reopened` | "owner reopens tests" happens | `The owner reopened the tests of <item ID>.` |
+| `asked` | a question card is made; an assumption card | `<worker> asked the owner a question.`; `<worker> asked a question; the board assumed <key>.` |
+| `answered` | the owner or the overseer answers a card | `The owner answered card <ID>.` or `The overseer answered card <ID>.` |
+| `stop_requested` | the owner stops a session, in its project | `The owner asked <worker> to stop.` |
+| `token_made` | the board makes a token, in the first project | `New <role> token` |
+| `note` | the owner sends the overseer a note | `The owner sent note <id>.` |
+| `note_read` | the overseer marks a note read | `The overseer read note <id>.` |
+| `journey_moved` | the owner moves a journey in the project's draft | `<journey ID> moved to <status> in the draft.` |
+| `reviews_opened_all` | the owner steps back in every project; in each project where a review opened | `The owner opened step-back review <review ID> in every project.` |
+
+A baseline check makes the same events happen as any work, with the worker
+`baseline`, and records the same entries; a failed one records `disagreed`
+instead of `escalated`.

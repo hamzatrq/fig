@@ -126,7 +126,7 @@ Then the panel shows `J-1`, "Shopper places an order", "2 of 4 targets verified"
 And after pressing `C-1` in the panel the address holds `select=C-1` and the panel shows "Tests: Verified", "Build: Verified", "Serves" with `J-1`, and a link "Open the item" to `/p/main/item/C-1`
 
 ## E-990  The screens of the spec
-Checks: S-515
+Checks: S-516
 Uses: G-65
 
 Given `main` has the shop spec with pictures published
@@ -219,3 +219,43 @@ Given `main` has the shop spec published
 When the owner opens `/p/main/product/glossary` and types `BASKET` into "Search the glossary"
 Then the one entry shown is "Order" with `G-1` and "A basket the shopper has asked the shop to deliver."
 And after typing `zebra` in its place the section says "No term matches."
+
+## E-1040  Every journey with its status and a button to move it
+Checks: S-515
+Uses: G-65
+
+Given `main` has the shop spec with pictures published and no draft
+When the owner opens `/p/main/product`
+Then the list "Journeys" holds `J-1` "Shopper places an order", `J-2` "Shopper cancels an order" and `J-3` "Shopper earns loyalty points", in that order
+And `J-1` and `J-2` read "In scope" and `J-3` reads "Later"
+And the buttons are named `Move to later: J-1 Shopper places an order`, `Move to later: J-2 Shopper cancels an order` and `Move to in: J-3 Shopper earns loyalty points`
+
+## E-1041  Moving a journey to later makes a draft
+Checks: S-515
+Uses: G-65
+
+Given `main` has the shop spec with pictures published and no draft
+When the owner opens `/p/main/product` and presses `Move to later: J-2 Shopper cancels an order`
+Then the page announces "Added to the draft. Publish it under Draft." and the address holds `draft=1`
+And the region "Draft" says "0 added, 1 changed, 0 removed." as part of its first line, and shows the note `Move J-2 to later`
+And in the list "Journeys" `J-2` reads "Later" and "Changed in the draft", with the button `Move to in: J-2 Shopper cancels an order`
+And `GET /api/spec?project=main` still gives `J-2` the status `in`
+
+## E-1042  Moving a journey adds to the draft already there
+Checks: S-515
+Uses: G-65
+
+Given `main` has the shop spec with pictures published, and its overseer saved the refund draft with the note `Refunds`
+When the owner opens `/p/main/product` and presses `Move to later: J-2 Shopper cancels an order`
+Then the region "Draft" says "2 added, 2 changed, 0 removed." as part of its first line
+And it shows the note as two lines, `Refunds` and then `Move J-2 to later`
+
+## E-1043  Moving a journey in a project with nothing published
+Checks: S-515
+Uses: G-65
+
+Given `cafe` is in `detail` with no published spec, and its overseer saved the shop spec with pictures as a draft
+When the owner opens `/p/cafe/product` and presses `Move to later: J-1 Shopper places an order`
+Then the page announces "Added to the draft. Publish it under Draft."
+And the region "Draft" says "19 added, 0 changed, 0 removed." as part of its first line and has no switch "Show the draft"
+And in the list "Journeys" `J-1` reads "Later" and "New in the draft"

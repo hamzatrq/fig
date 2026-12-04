@@ -1,14 +1,14 @@
 # console: screens for the whole board
 
 ## S-501  Projects
-Serves: J-7, J-26, J-27
-Uses: EN-501, I-501, I-502, C-241, C-214, C-215, C-228
+Serves: J-7, J-26, J-27, J-33
+Uses: EN-501, EN-502, I-501, I-502, C-241, C-214, C-215, C-228, C-246
 
 Address `/`, the first page after connecting. Shows every project and what
 waits for the owner.
 
-Under the `h1` "Projects": the line "Everything this board builds" and a link
-"New project" to `/new`.
+Under the `h1` "Projects": the line "Everything this board builds", a link "New
+project" to `/new` and a button "Step back in every project".
 
 Then a summary with an `h2` that states what matters most: "Nothing waits for
 you.", "1 card waits for you." or "<N> cards wait for you.", with N the open
@@ -23,23 +23,25 @@ minutes before `now` and `seen_at` is null or more than 10 minutes before
 `now`, the warning "Handed-in work is waiting and the judge is not running."
 follows.
 
-Then one card per project, in order of creation, each an `article` named by its
-`h2`, with:
+Then one card per project, in order of creation, an `article` named by its
+`h2`, which holds a link named by the project's name to `/p/<id>`. It shows:
+"Paused" while paused, else its stage word; its repository or "No repository";
+"<verified> of <total> targets verified"; "Verified today: <n>"; "Waits for you:
+<n>" ("nothing" at 0); "<n> sessions running"; "<n> proposals" while it has
+open proposals; "Draft waiting" while it has a draft; "Finish: done" when there
+are targets and all are verified, otherwise "Finish: about <likely date>" or,
+when `likely` is null, "Finish: not known yet"; and in `adopting` "Changes are
+locked until adoption ends."
 
-1. the `h2` holding a link named by the project's name, to `/p/<id>`;
-2. "Paused" while the project is paused, otherwise its stage word;
-3. its repository, or "No repository";
-4. "<verified> of <total> targets verified";
-5. "Verified today: <n>";
-6. "Waits for you: <n>", or "Waits for you: nothing" at 0;
-7. "Finish: done" when there are targets and all are verified; otherwise
-   "Finish: about <likely date>", or "Finish: not known yet" when `likely` is
-   null;
-8. in `adopting`, the line "Changes are locked until adoption ends."
+Each card has a small chart of `cumulative`, the series "Verified", under the
+heading "From <first> to <last> targets verified in 14 days"; its table has the
+columns "Day" and "Verified", the 14 days ending today.
 
-In the navigation "Board" a project's link is named "<name> <verified>/<total>";
-the links on this page that go to the same place as one there ("New project",
-"Open the inbox" and a project's name) are the only links with those names.
+"Step back in every project" opens a dialog of that name with a field "Why
+(optional)" and the buttons "Start reviews" and "Cancel". "Start reviews" opens
+a step-back review in every project that has none open, with the reason when
+one was typed, and shows the status "Step-back reviews started in <n>
+projects.", or "Every project already has one open." when none was opened.
 
 ## S-502  Inbox
 Serves: J-5, J-6, J-7, J-28
