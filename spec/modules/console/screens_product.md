@@ -46,7 +46,7 @@ A refusal changes nothing.
 
 While "Show the draft" is on, the address carries `draft=1`, the line "You are
 looking at the draft. It is not published." is shown, and every section draws
-the draft (C-235 with `draft=true`) in place of the published spec. Wherever a
+the draft (C-235 with `draft=true`). Wherever a
 section names an item the draft adds, changes or removes, it carries the words
 "New in the draft", "Changed in the draft" or "Removed in the draft"; in a
 diagram these words are in the item's box. Opening an address with `draft=1`

@@ -172,7 +172,8 @@ From top to bottom:
 6. "Questions and answers": "<asked> questions asked", "<by_owner> answered by
    you", "<by_overseer> answered by the overseer", "<assumptions> assumptions
    made for you", "<median_wait_minutes> min typical wait for an answer",
-   "<drafts_kept ÷ drafted>% of the overseer's drafts you kept".
+   "<drafts_kept ÷ drafted>% of the overseer's drafts you kept" (with "–" for a
+   wait that is null or a share of 0 drafts).
 7. "By module": a table "Module", "Verified" ("<verified> of <targets>"),
    "First try" (`first_try_rate` as a percentage), "Typical time"
    (`median_hours`) and "Agent time" (`agent_hours`), in hours.

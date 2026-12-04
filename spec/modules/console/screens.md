@@ -103,9 +103,9 @@ the ends.
 
 "Notifications": a group each for "Phone (ntfy)" and "Slack", saying "Set,
 updated <date>" or "Not set", with a hidden-text field "ntfy topic address" or
-"Slack webhook address", "Save" and, while set, "Remove". An address not
-starting with `https://` is not sent: "Give an address that starts with
-https://." Then a group "Tell me when" of checkboxes, one per event: "A card
+"Slack webhook address", "Save" and, while set, "Remove". When the board
+refuses an address the page says "Give an address that starts with https://."
+Then a group "Tell me when" of checkboxes, one per event: "A card
 needs me" (`card`), "A journey is verified" (`journey`), "A whole project is
 verified" (`project`), "The judge has gone quiet with work waiting"
 (`judge_quiet`), "A step-back review has proposals" (`proposals`).

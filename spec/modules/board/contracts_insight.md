@@ -1,15 +1,10 @@
 # board: contracts for seeing how the work goes
 
-In these contracts "all project roles" are `owner`, `author`, `worker` and
-`overseer`; other tokens are refused with 403 `FORBIDDEN`. Days are dates in
-UTC and today is the date of the board's clock. Hours and other figures given
-"to one decimal" or "to two decimals" are rounded half up.
-
 ## C-223  Read a target's history
 Serves: J-7, J-30
 Uses: EN-214, EN-205, R-203
 
-`GET /api/history` — all project roles.
+`GET /api/history` — roles: `owner`, `author`, `worker`, `overseer`.
 
 With `?target=<target ID>` the answer is 200 `{"entries": [<history entry>, ...]}`
 with every history entry of that target in the project, oldest first. A target
@@ -22,10 +17,11 @@ Without `target` the answer holds the project's last 500 entries, oldest first.
 Serves: J-30
 Uses: EN-214, EN-201, EN-205, R-203
 
-`GET /api/progress` — all project roles.
+`GET /api/progress` — roles: `owner`, `author`, `worker`, `overseer`.
 
 `?days=` is `7`, `14` or `30`, and 14 when absent; any other value is refused
-with 400 `BAD_REQUEST`. "Verified on a day" counts the project's history entries
+with 400 `BAD_REQUEST`. Days are dates in UTC; today is the date of the board's
+clock. Figures "to one decimal" are rounded half up. "Verified on a day" counts the project's history entries
 with `to` `verified` whose `at` falls on that day; a target verified twice
 counts twice.
 
@@ -67,8 +63,8 @@ ceil(0.9 × count) when sorted from shortest, to one decimal; both are null when
 Serves: J-30
 Uses: C-224, EN-201, EN-202, EN-203, EN-214, EN-205, R-203
 
-`GET /api/quality` — all project roles. Everything counts the whole life of the
-project.
+`GET /api/quality` — roles: `owner`, `author`, `worker`, `overseer`. Everything
+counts the whole life of the project. Figures are rounded half up.
 
 Answer 200:
 
@@ -111,11 +107,12 @@ entry and a stay still going counted to now, in hours to one decimal.
 Serves: J-30
 Uses: EN-201, EN-203, EN-214, EN-205, R-203
 
-`GET /api/blockers` — all project roles.
+`GET /api/blockers` — roles: `owner`, `author`, `worker`, `overseer`.
 
 `?days=` is a whole number from 1 to 30, and 7 when absent; another value is
 refused with 400 `BAD_REQUEST`. The window is the `days` × 24 hours that end
-now; the window before is as long and ends where the window starts.
+now; the window before is as long and ends where the window starts. Hours are
+rounded half up.
 
 Answer 200:
 
@@ -168,7 +165,7 @@ under the key `none` for those without one.
 Serves: J-30
 Uses: EN-207, EN-205, R-203
 
-`GET /api/activity` — all project roles.
+`GET /api/activity` — roles: `owner`, `author`, `worker`, `overseer`.
 
 Query parameters, all optional: `kind`, one of the activity kinds; `target`, a
 target ID; `page`, a whole number from 1, default 1; `size`, a whole number from

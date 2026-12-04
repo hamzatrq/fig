@@ -86,15 +86,15 @@ settings, the board sends its text to every channel that is set:
 The judge is quiet while `waiting_since` is more than 10 minutes before now and
 `seen_at` is null or more than 10 minutes before now, as the judge's check-in
 gives them. The board looks whenever a request reaches it. A quiet spell starts
-when it finds the judge quiet and ends when it finds it not quiet, so each spell
-is notified once. Its project is that of the submission `waiting_since` belongs
+when it finds the judge quiet and ends when it finds it not quiet. Its project is that of the submission `waiting_since` belongs
 to.
 
 When one verdict causes several events, they are sent in the order of the table,
 journeys in natural order.
 
-Each channel gets one `POST` to its address per event, within 10 seconds
-of the event as a wall clock measures them; the request that caused the event does not wait for it:
+Each channel that is set gets one `POST` to its address per event, within 10
+seconds of the event as a wall clock measures them; the request that caused the
+event does not wait for it:
 
 | Channel | Body | Header |
 |---|---|---|
@@ -105,6 +105,4 @@ A post answered with a status from 200 to 299 within 10 seconds is sent, and an
 activity entry of kind `notified` with text `Notified <channel> of <event>.` is
 recorded in the event's project. Any other outcome records `notify_failed` with
 text `Could not notify <channel> of <event>.`, and the post is not tried again.
-The entry's `target` is the card's target for `card`, otherwise null. Nothing is
-sent, and nothing recorded, for an event the owner did not choose or when no
-channel is set.
+The entry's `target` is the card's target for `card`, otherwise null.

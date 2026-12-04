@@ -1,22 +1,23 @@
 # board: contracts for projects and the overseer
 
 ## C-215  Make and list projects
-Serves: J-26
-Uses: EN-209, EN-210, EN-205
+Serves: J-26, J-36
+Uses: EN-209, EN-210, EN-205, L-205
 
 `POST /api/projects` — role: `owner`.
 
-Request: `{"id": "<project ID>", "name": "<text>", "repo": "<address>", "branch": "<name>"}`.
+Request: `{"id": "<project ID>", "name": "<text>", "repo": "<address>", "branch": "<name>", "origin": "<idea or code>"}`.
 Only `id` is required. Without `name` the name is the ID; without `repo` it is
-`null`; without `branch` it is `main`.
+`null`; without `branch` it is `main`; without `origin` it is `null`.
 
 | Situation | Answer |
 |---|---|
 | A field breaks the form the project's fields allow | 400 `BAD_REQUEST` |
 | A project already has that ID | 409 `PROJECT_EXISTS` |
 
-Otherwise the project is made, with no spec, and the board makes its three
-tokens. Answer 201:
+Otherwise the project is made, with no spec, `paused` false and the stage that
+"made" in the project stage lifecycle gives for its `origin`, and the board
+makes its three tokens. Answer 201:
 
 ```
 {"project": <project>, "tokens": {"author": "fig_...", "worker": "fig_...", "overseer": "fig_..."}}
