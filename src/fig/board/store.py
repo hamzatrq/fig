@@ -387,6 +387,17 @@ class Store:
         )
         return self.project(project_id)
 
+    def update_project(self, project_id: str, **fields) -> dict:
+        if fields:
+            columns = []
+            values = []
+            for key, value in fields.items():
+                columns.append(key)
+                values.append(int(value) if key in ("delegate", "launch") else value)
+            sets = ", ".join(f"{column} = ?" for column in columns)
+            self._db.execute(f"UPDATE projects SET {sets} WHERE id = ?", (*values, project_id))
+        return self.project(project_id)
+
     def ensure_first_project(self, project_id: str, now: str) -> dict:
         existing = self.projects()
         first = existing[0] if existing else self.create_project(project_id, project_id, None, "main", now)

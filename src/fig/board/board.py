@@ -123,6 +123,39 @@ class Board:
         return {"project": project, "tokens": issued}
 
     @atomic
+    def update_project(self, project_id: str, changes: dict) -> dict:
+        if self.store.project(project_id) is None:
+            raise Refusal(404, "UNKNOWN_PROJECT", f"There is no project {project_id!r}.")
+        updates: dict = {}
+        if "name" in changes:
+            name = changes["name"]
+            if not isinstance(name, str) or not (1 <= len(name) <= 80):
+                raise Refusal(400, "BAD_REQUEST", "name must be 1 to 80 characters.")
+            updates["name"] = name
+        if "repo" in changes:
+            repo = changes["repo"]
+            if repo is not None and (not isinstance(repo, str) or not repo.startswith(REPO_SCHEMES)):
+                raise Refusal(400, "BAD_REQUEST", "repo must be null or start with https://, http:// or file://.")
+            updates["repo"] = repo
+        if "branch" in changes:
+            branch = changes["branch"]
+            if not isinstance(branch, str) or not branch:
+                raise Refusal(400, "BAD_REQUEST", "branch must be a non-empty string.")
+            updates["branch"] = branch
+        if "delegate" in changes:
+            delegate = changes["delegate"]
+            if not isinstance(delegate, bool):
+                raise Refusal(400, "BAD_REQUEST", "delegate must be true or false.")
+            updates["delegate"] = delegate
+        if "launch" in changes:
+            launch = changes["launch"]
+            if not isinstance(launch, bool):
+                raise Refusal(400, "BAD_REQUEST", "launch must be true or false.")
+            updates["launch"] = launch
+        updated = self.store.update_project(project_id, **updates)
+        return {"project": updated}
+
+    @atomic
     def rotate_token(self, project_id: str, role_name: str) -> dict:
         if role_name not in PROJECT_ROLES:
             raise Refusal(400, "BAD_REQUEST", "role must be author, worker or overseer.")
@@ -210,6 +243,44 @@ class Board:
     @atomic
     def sessions(self, running: bool = False) -> dict:
         return {"sessions": self.store.sessions(running_at=self.now if running else None)}
+
+    @atomic
+    def launch(self) -> dict:
+        stored_conns = self.store.connections()
+        active_vendors = [
+            vendor for conn_name, vendor in (("claude", "anthropic"), ("codex", "openai"))
+            if stored_conns.get(conn_name) and stored_conns[conn_name]["value"] is not None
+        ]
+        running_sessions = self.store.sessions(running_at=self.now)
+        entries = []
+        for project in self.store.projects():
+            if not project["launch"] or project["repo"] is None:
+                continue
+            pid = project["id"]
+            pstore = self._pstore(pid)
+            ready = [t for t in pstore.targets() if t["state"] == "ready"]
+            vendor_entries = []
+            for vendor in active_vendors:
+                claimable = sum(
+                    1 for t in ready
+                    if claim_rule(t, vendor, pstore, self.settings, "") is None
+                )
+                running = sum(
+                    1 for s in running_sessions
+                    if s["project"] == pid and s["vendor"] == vendor
+                )
+                vendor_entries.append({
+                    "vendor": vendor,
+                    "claimable": claimable,
+                    "running": running,
+                })
+            entries.append({
+                "project": pid,
+                "repo": project["repo"],
+                "branch": project["branch"],
+                "vendors": vendor_entries,
+            })
+        return {"projects": entries}
 
     # ---- publishing ------------------------------------------------------
 

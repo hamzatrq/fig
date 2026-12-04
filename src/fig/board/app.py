@@ -264,6 +264,11 @@ def create_app(db_path: str, tokens: dict, config: dict | None = None,
         branch = body.text("branch", empty=False) if "branch" in body.data else None
         return board.create_project(project_id, name, repo, branch)
 
+    @app.patch("/api/projects/{project_id}", dependencies=[role("owner")])
+    async def update_project(project_id: str, request: Request):
+        body = await Body.read(request)
+        return board.update_project(project_id, body.data)
+
     @app.post("/api/projects/{project_id}/tokens", dependencies=[role("owner")], status_code=201)
     async def rotate_token(project_id: str, request: Request):
         body = await Body.read(request)
@@ -290,6 +295,10 @@ def create_app(db_path: str, tokens: dict, config: dict | None = None,
     @app.delete("/api/connections/{name}", dependencies=[role("owner")])
     def delete_connection(name: str):
         return board.delete_connection(name)
+
+    @app.get("/api/launch", dependencies=[role("launcher")])
+    def launch():
+        return board.launch()
 
     @app.post("/api/sessions", dependencies=[role("launcher")], status_code=201)
     async def start_session(request: Request):
