@@ -13,11 +13,11 @@ Otherwise: refuse INVALID_STATE
 | ready | claim | the claim rule allows the worker | claimed | worker and vendor set; lease starts |
 | ready | claim | the claim rule refuses because of the vendor | refuse VENDOR_CONFLICT | - |
 | ready | claim | the claim rule refuses because the module is busy | refuse MODULE_BUSY | - |
-| ready | claim | the claim rule refuses because the project is adopting | refuse ADOPTING | - |
+| ready | claim | the claim rule refuses because of adoption | refuse ADOPTING | - |
 | claimed | lease expired | - | ready | worker cleared |
 | claimed | submit | by the worker who holds it | submitted | `attempts` plus one; pending submission recorded |
 | claimed | submit | by any other worker | refuse NOT_YOUR_CLAIM | - |
-| claimed | dispute | by the worker who holds it | escalated | escalation card opened, or a disagreement card for a baseline check |
+| claimed | dispute | by the worker who holds it | escalated | escalation card opened (disagreement card for a baseline check) |
 | claimed | dispute | by any other worker | refuse NOT_YOUR_CLAIM | - |
 | claimed | blocking question | by the worker who holds it | waiting | lease stops |
 | claimed | blocking question | by any other worker | refuse NOT_YOUR_CLAIM | - |

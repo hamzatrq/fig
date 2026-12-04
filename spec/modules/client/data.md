@@ -41,7 +41,7 @@ variables of EN-301; other lines are ignored. A variable set in the environment
 wins over the file. A missing file is the same as an empty one.
 
 ## EN-303  Skill bundle
-Uses: EN-301, EN-302, G-5, G-18
+Uses: EN-301, EN-302, G-5, G-18, R-204
 
 The skill bundle is a folder named `fig` holding two files:
 
@@ -49,27 +49,41 @@ The skill bundle is a folder named `fig` holding two files:
   block (a line `---`, the lines `name: fig` and `description: <one sentence>`,
   a line `---`). The description says to use the skill when working on a
   project built with fig: claiming, building or testing a target, handing work
-  in, asking the owner, or finding out what the session is working on. The
-  body tells the session, in this order: to run `whoami` first and, when it
-  reports missing configuration, to ask the person once for the board address
-  and token and save them with `init`; the work loop of `claim`, doing the work,
-  committing and pushing, and `submit`. When `claim` prints a line starting
-  `nothing to claim yet:`, the session claims again with `--wait 600`, and
-  after six such lines in a row it tells the person what is in progress and
-  stops; only a line that is exactly `nothing to claim` means to stop at once
-  and tell the person; the rules for test targets and build
-  targets of `AGENTS.md`; when and how to `ask` and to `submit --dispute`; and
-  `show` and `status` for reading. A last section is for a session the person
-  makes the project's overseer: it skips `whoami` and `init`, keeps the board
-  address and the overseer token in its own `FIG_BOARD_URL` and `FIG_TOKEN`
-  rather than in the settings file, which worker sessions on the same machine
-  use, and runs
-  `inbox --wait 1800` again and again; for each card it looks into the code, the
-  spec and the board, then runs `draft` with its reasons, or `answer` when the
-  person has let it answer for them; when a card shows that the spec is wrong it
-  edits the spec, runs `spec lint` and publishes with `sync`; it never claims or
-  submits work. Every command is written as
-  `python3 <this folder>/scripts/fig.pyz <command>`.
+  in, asking the owner, giving feedback, or finding out what the session is
+  working on. Every command is written as
+  `python3 <this folder>/scripts/fig.pyz <command>`; the text says to prefer
+  the tools whose names start with `fig_` when the session has them, and to run
+  every `wait` in the background. The body tells the session, in this order:
+  1. to run `whoami` first and, when it reports missing configuration, to ask
+     the person once for the board address and token and save them with `init`;
+  2. the work loop of `claim`, doing the work, committing and pushing, and
+     `submit`. When `claim` prints a line starting `nothing to claim yet:`, the
+     session runs `wait --for work --timeout 600` and claims again when it
+     ends; after six waits in a row that time out it tells the person what is
+     in progress and stops. Only a line that is exactly `nothing to claim`
+     means to stop at once and tell the person;
+  3. the rules for test targets and build targets of `AGENTS.md`; in a project
+     in adoption, a test records what the code does now, and build targets are
+     never claimed;
+  4. when and how to `ask`, waiting for a blocking answer with
+     `wait --for answer:<card ID>`, and to `submit --dispute`; `show` and
+     `status` for reading;
+  5. to run `feedback` as soon as something in the spec, the setup, its tools,
+     the work or fig slows it down or could be better, and to end every
+     session with `retro`;
+  6. a last section for a session the person makes the project's overseer. It
+     skips `whoami` and `init` and keeps the board address and the overseer
+     token in its own `FIG_BOARD_URL` and `FIG_TOKEN`, not in the settings
+     file that worker sessions use. It runs `wait --for card` again and again;
+     for each card it looks into the code, the spec and the board, then runs
+     `draft` with its reasons, or `answer` when the person has let it answer
+     for them. When the spec is wrong it edits it, runs `spec lint` and
+     publishes with `sync`. It takes open reports with `report take`, makes
+     for each kind the change the triage table names (repeated in the text),
+     and closes them with `report done`. Before building it saves its work
+     with `draft --spec` and moves the project on with `stage` once the owner
+     agrees. It groups feedback about fig with `themes` and `theme add`. It
+     never claims or submits work.
 - `scripts/fig.pyz`: a Python zip application holding every `fig` command
   except `fig board`. It runs on Python 3.11 or newer with nothing else
   installed. `fig board` from it exits 2 with a message on standard error that contains
