@@ -48,7 +48,7 @@ And `targets_total` is 6 and `targets_verified` is 3
 ## E-804  When the rest is likely to be done
 Checks: C-224
 
-Given the board of E-803
+Given the shop spec was published on 2026-12-01; `ann` verified `C-1.test` on 2026-12-01; `ann` verified `C-2.test` and `oz` verified `C-1.build` on 2026-12-02
 When the owner reads `/api/progress` on 2026-12-03 at 12:00
 Then `days` has 14 entries, the last dated 2026-12-03
 And `pace` is `{"per_day": 0.4, "days_left": 7, "likely": "2026-12-10", "earliest": "2026-12-09", "latest": "2026-12-13"}`
