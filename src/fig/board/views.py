@@ -27,12 +27,21 @@ def submission_json(submission: dict) -> dict:
             ("id", "target", "worker", "commit", "note", "status", "created_at")}
 
 
-def queue_json(store: Store, spec: Spec) -> list[dict]:
-    """The judge's queue (EN-206): one entry for every pending submission."""
-    targets = {t["id"]: t for t in store.targets()}
-    examples = _checking_examples(spec)
+def queue_json(store: Store, specs: dict[str, Spec]) -> list[dict]:
+    """The judge's queue (EN-206): one entry for every pending submission across all projects."""
+    projects = {p["id"]: p for p in store.projects()}
+    targets_by_project: dict[str, dict[str, dict]] = {}
+    examples_by_project: dict[str, dict[str, list[str]]] = {}
     entries = []
-    for submission in store.pending_submissions():
+    for submission in store.all_pending_submissions():
+        project_id = submission["project_id"]
+        spec = specs.get(project_id)
+        if spec is None:
+            continue
+        if project_id not in targets_by_project:
+            targets_by_project[project_id] = {t["id"]: t for t in store.for_project(project_id).targets()}
+            examples_by_project[project_id] = _checking_examples(spec)
+        targets = targets_by_project[project_id]
         target = targets[submission["target"]]
         locked, regression = {}, {}
         if target["kind"] == "build":
@@ -41,10 +50,19 @@ def queue_json(store: Store, spec: Spec) -> list[dict]:
                 if (other["kind"] == "build" and other["state"] == "verified"
                         and other["item"] != target["item"]):
                     regression.update(targets[f"{other['item']}.test"]["locks"])
+        proj = projects.get(project_id)
         entries.append({
-            "submission": submission["id"], "target": target["id"], "item": target["item"],
-            "kind": target["kind"], "module": target["module"], "commit": submission["commit"],
-            "examples": examples.get(target["item"], []), "locked": locked, "regression": regression,
+            "submission": submission["id"],
+            "project": project_id,
+            "repo": proj["repo"] if proj else None,
+            "target": target["id"],
+            "item": target["item"],
+            "kind": target["kind"],
+            "module": target["module"],
+            "commit": submission["commit"],
+            "examples": examples_by_project[project_id].get(target["item"], []),
+            "locked": locked,
+            "regression": regression,
         })
     return entries
 

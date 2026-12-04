@@ -8,20 +8,23 @@ import re
 import secrets
 import string
 import threading
+from datetime import datetime, timedelta
 from typing import Callable
 
 from fig.board import views
 from fig.board.errors import Refusal
-from fig.board.lifecycle import Lifecycle, Settings, claim_rule, format_time, question_rule
-from fig.board.store import Store
+from fig.board.lifecycle import Lifecycle, Settings, TIME_FORMAT, claim_rule, format_time, question_rule
+from fig.board.store import ProjectStore, Store
 from fig.specs import Spec
 
 REPORT_KEPT = 20000
+TAIL_KEPT = 4000
 KEY_FORM = re.compile(r"^[a-z0-9_]{1,20}$")
 COMMIT_FORM = re.compile(r"^[0-9a-f]{40}$")
 PROJECT_ID_FORM = re.compile(r"^[a-z][a-z0-9-]{1,39}$")
 REPO_SCHEMES = ("https://", "http://", "file://")
 PROJECT_ROLES = ("author", "worker", "overseer")
+SESSION_VENDORS = ("anthropic", "openai")
 _TOKEN_ALPHABET = string.ascii_lowercase + string.digits
 
 
@@ -45,7 +48,8 @@ def atomic(method: Callable) -> Callable:
     def run(self: Board, *args, **kwargs):
         with self._lock, self.store.transaction():
             self.now = format_time(self._clock())
-            self.lifecycle.expire_leases(self.now)
+            for project in self.store.projects():
+                Lifecycle(self.store.for_project(project["id"]), self.settings).expire_leases(self.now)
             return method(self, *args, **kwargs)
 
     return run
@@ -57,21 +61,32 @@ class Board:
     def __init__(self, db_path: str, settings: Settings, clock: Callable):
         self.store = Store(db_path)
         self.settings = settings
-        self.lifecycle = Lifecycle(self.store, settings)
         self._clock = clock
         self._lock = threading.RLock()
         self.now = ""
-        files = self.store.get_meta("files")
-        self.spec = Spec(json.loads(files)) if files else None
         with self._lock, self.store.transaction():
             first = self.store.ensure_first_project(self.settings.project, format_time(self._clock()))
         self.first_project_id = first["id"]
+        self._specs: dict[str, Spec] = {}
+        for project in self.store.projects():
+            files = self.store.for_project(project["id"]).get_meta("files")
+            if files:
+                self._specs[project["id"]] = Spec(json.loads(files))
+
+    def _pid(self, project_id: str | None) -> str:
+        return self.first_project_id if project_id is None else project_id
+
+    def _pstore(self, project_id: str | None) -> ProjectStore:
+        return self.store.for_project(self._pid(project_id))
+
+    def _lifecycle(self, project_id: str | None) -> Lifecycle:
+        return Lifecycle(self._pstore(project_id), self.settings)
 
     # ---- projects --------------------------------------------------------
 
-    def lookup_token(self, token: str) -> tuple[str, str] | None:
+    def lookup_token(self, token: str) -> tuple[str, str, str | None, str | None] | None:
         with self._lock:
-            return self.store.lookup_token(token)
+            return self.store.lookup_token(token, format_time(self._clock()))
 
     def has_project(self, project_id: str) -> bool:
         with self._lock:
@@ -152,10 +167,55 @@ class Board:
         row = self.store.delete_connection(name, self.now)
         return {"connection": self._connection_json(name, row, False)}
 
+    # ---- sessions --------------------------------------------------------
+
+    @atomic
+    def start_session(self, project_id: str, vendor: str, hours: int) -> dict:
+        if vendor not in SESSION_VENDORS:
+            raise Refusal(400, "BAD_REQUEST", "vendor must be anthropic or openai.")
+        if not (1 <= hours <= 12):
+            raise Refusal(400, "BAD_REQUEST", "hours must be a whole number from 1 to 12.")
+        if self.store.project(project_id) is None:
+            raise Refusal(404, "UNKNOWN_PROJECT", f"There is no project {project_id!r}.")
+        started = datetime.strptime(self.now, TIME_FORMAT)
+        ends_at = (started + timedelta(hours=hours)).strftime(TIME_FORMAT)
+        token = make_token()
+        session = self.store.create_session(project_id, vendor, token, self.now, ends_at)
+        self.store.for_project(project_id).log(
+            self.now, "started", None, f"Started session {session['id']} ({session['worker']})."
+        )
+        return {"session": session, "token": token}
+
+    @atomic
+    def set_session_sandbox(self, session_id: int, sandbox: str) -> dict:
+        if self.store.session(session_id) is None:
+            raise Refusal(404, "UNKNOWN_SESSION", f"There is no session {session_id}.")
+        updated = self.store.set_session_sandbox(session_id, sandbox)
+        return {"session": updated}
+
+    @atomic
+    def end_session(self, session_id: int, exit_code: int | None, tail: str | None) -> dict:
+        session = self.store.session(session_id)
+        if session is None:
+            raise Refusal(404, "UNKNOWN_SESSION", f"There is no session {session_id}.")
+        if session["ended_at"] is not None:
+            raise Refusal(409, "INVALID_STATE", f"Session {session_id} has already ended.")
+        kept_tail = tail[-TAIL_KEPT:] if tail is not None else None
+        updated = self.store.end_session(session_id, exit_code, kept_tail, self.now)
+        self.store.for_project(updated["project"]).log(
+            self.now, "ended", None, f"Ended session {updated['id']} ({updated['worker']})."
+        )
+        return {"session": updated}
+
+    @atomic
+    def sessions(self, running: bool = False) -> dict:
+        return {"sessions": self.store.sessions(running_at=self.now if running else None)}
+
     # ---- publishing ------------------------------------------------------
 
     @atomic
-    def publish(self, revision: str, files: dict, limits: dict | None) -> dict:
+    def publish(self, revision: str, files: dict, limits: dict | None,
+                project_id: str | None = None) -> dict:
         try:
             spec = Spec(files, limits)
         except ValueError as error:
@@ -163,7 +223,9 @@ class Board:
         if not spec.ok:
             raise Refusal(422, "SPEC_INVALID", f"The spec has {len(spec.findings)} finding(s).",
                           findings=[f.to_dict() for f in spec.findings])
-        store, lifecycle = self.store, self.lifecycle
+        pid = self._pid(project_id)
+        store = self._pstore(pid)
+        lifecycle = self._lifecycle(pid)
         definitions = spec.targets()["targets"]
         existing = {t["id"]: t for t in store.targets()}
         wanted = {d["id"] for d in definitions}
@@ -190,7 +252,7 @@ class Board:
         store.set_meta("files", json.dumps(files))
         store.set_meta("revision", revision)
         store.log(self.now, "synced", None, f"The spec was published as {revision}.")
-        self.spec = spec
+        self._specs[pid] = spec
         return {"revision": revision, "items": len(spec.items), "created": created,
                 "changed": changed, "removed": removed,
                 "unchanged": len(definitions) - len(created) - len(changed)}
@@ -198,13 +260,16 @@ class Board:
     # ---- workers ---------------------------------------------------------
 
     @atomic
-    def claim(self, worker: str, vendor: str, target_id: str | None) -> dict:
-        lifecycle, store = self.lifecycle, self.store
+    def claim(self, worker: str, vendor: str, target_id: str | None,
+              project_id: str | None = None) -> dict:
+        pid = self._pid(project_id)
+        store = self._pstore(pid)
+        lifecycle = self._lifecycle(pid)
         held = lifecycle.holding(worker)
         if held is not None:
             if target_id not in (None, held["id"]):
                 raise Refusal(409, "ALREADY_HOLDING", f"{worker} already holds {held['id']}.")
-            return self._claim_answer(lifecycle.renew(held, self.now))
+            return self._claim_answer(pid, lifecycle.renew(held, self.now))
         if target_id is not None:
             target = store.target(target_id)
             if target is None:
@@ -214,47 +279,52 @@ class Board:
             code = claim_rule(target, vendor, store, self.settings, worker)
             if code:
                 raise Refusal(409, code, f"{worker} may not claim {target_id}: {code}.")
-            return self._claim_answer(lifecycle.claim(target, worker, vendor, self.now))
+            return self._claim_answer(pid, lifecycle.claim(target, worker, vendor, self.now))
         targets = store.targets()
         ready = [t for t in targets if t["state"] == "ready"]
         for target in sorted(ready, key=lambda t: t["kind"] != "build"):
             if claim_rule(target, vendor, store, self.settings, worker) is None:
-                return self._claim_answer(lifecycle.claim(target, worker, vendor, self.now))
+                return self._claim_answer(pid, lifecycle.claim(target, worker, vendor, self.now))
         in_progress = sum(1 for t in targets if t["state"] in ("claimed", "submitted"))
         return {"target": None, "in_progress": in_progress}
 
-    def _claim_answer(self, target: dict) -> dict:
+    def _claim_answer(self, project_id: str, target: dict) -> dict:
         return {"target": views.target_json(target, self.settings),
-                "packet": self.spec.packet(target["item"]),
+                "packet": self._specs[project_id].packet(target["item"]),
                 "reminder": REMINDERS[target["kind"]].format(id=target["id"]),
                 "feedback": target["feedback"]}
 
     @atomic
     def submit(self, worker: str, target_id: str, commit: str | None, note: str | None,
-               dispute: str | None) -> dict:
-        target = self._target(target_id)
+               dispute: str | None, project_id: str | None = None) -> dict:
+        pid = self._pid(project_id)
+        target = self._target(pid, target_id)
+        lifecycle = self._lifecycle(pid)
         if dispute is not None:
-            updated, card = self.lifecycle.dispute(target, worker, dispute, self.now)
+            updated, card = lifecycle.dispute(target, worker, dispute, self.now)
             return {"target": views.target_json(updated, self.settings), "card": card}
         if commit is None or not COMMIT_FORM.match(commit):
             raise Refusal(400, "BAD_COMMIT", "commit must be 40 lower-case hex characters.")
-        updated, submission = self.lifecycle.submit(target, worker, commit, note, self.now)
+        updated, submission = lifecycle.submit(target, worker, commit, note, self.now)
         return {"target": views.target_json(updated, self.settings),
                 "submission": views.submission_json(submission)}
 
     @atomic
     def ask(self, worker: str, target_id: str | None, question: str, options: list,
-            recommended: str, flip: str | None, blocking: bool) -> dict:
+            recommended: str, flip: str | None, blocking: bool,
+            project_id: str | None = None) -> dict:
         keys = [option["key"] for option in options]
         problem = _question_problem(question, options, keys, recommended, blocking, target_id)
         if problem:
             raise Refusal(400, "BAD_QUESTION", problem)
+        pid = self._pid(project_id)
+        store = self._pstore(pid)
+        lifecycle = self._lifecycle(pid)
         target = None
         if target_id is not None:
-            target = self._target(target_id)
+            target = self._target(pid, target_id)
             if target["state"] != "claimed" or target["worker"] != worker:
                 raise Refusal(409, "NOT_YOUR_CLAIM", f"{worker} does not hold {target_id}.")
-        store = self.store
         asking = question_rule(store.count_cards("question"), self.settings)
         card = store.add_card(kind="question" if asking else "assumption", target=target_id,
                               worker=worker, question=question, options=options,
@@ -262,7 +332,7 @@ class Board:
                               created_at=self.now)
         if asking:
             if blocking:
-                self.lifecycle.block_on_question(target, worker)
+                lifecycle.block_on_question(target, worker)
             store.log(self.now, "asked", target_id, f"{worker} asked the owner a question.")
         else:
             card = store.answer_card(card["id"], recommended, None, "budget", self.now)
@@ -279,13 +349,13 @@ class Board:
 
     @atomic
     def judge(self) -> dict:
-        pending = self.store.pending_submissions()
+        pending = self.store.all_pending_submissions()
         return {"now": self.now, "seen_at": self.store.get_meta("judge_seen_at"),
                 "waiting_since": pending[0]["created_at"] if pending else None}
 
     @atomic
     def queue(self) -> dict:
-        return {"queue": views.queue_json(self.store, self.spec) if self.spec else []}
+        return {"queue": views.queue_json(self.store, self._specs)}
 
     @atomic
     def verdict(self, submission_id: int, result: str, report: str, locks) -> dict:
@@ -294,14 +364,17 @@ class Board:
             raise Refusal(404, "UNKNOWN_SUBMISSION", f"There is no submission {submission_id}.")
         if submission["status"] != "pending":
             raise Refusal(409, "INVALID_STATE", f"Submission {submission_id} is {submission['status']}.")
-        target = self.store.target(submission["target"])
+        pid = submission["project_id"]
+        store = self._pstore(pid)
+        lifecycle = self._lifecycle(pid)
+        target = store.target(submission["target"])
         passed = result == "pass"
         if passed and target["kind"] == "test" and not _valid_locks(locks):
             raise Refusal(400, "LOCKS_REQUIRED", "A pass on a test target needs its locks.")
-        updated, card = self.lifecycle.verdict(target, submission, passed, report[-REPORT_KEPT:],
-                                               locks, self.now)
-        unblocked = self.lifecycle.promote(self.now) if passed else []
-        return {"target": views.target_json(self.store.target(updated["id"]), self.settings),
+        updated, card = lifecycle.verdict(target, submission, passed, report[-REPORT_KEPT:],
+                                          locks, self.now)
+        unblocked = lifecycle.promote(self.now) if passed else []
+        return {"target": views.target_json(store.target(updated["id"]), self.settings),
                 "unblocked": unblocked, "card": card}
 
     # ---- the owner and overseer ------------------------------------------
@@ -310,7 +383,8 @@ class Board:
     def draft_card(self, card_id: int, project_id: str, option: str, reasoning: str) -> dict:
         if not (1 <= len(reasoning) <= 2000):
             raise Refusal(400, "BAD_REQUEST", "reasoning must be 1 to 2000 characters.")
-        card = self.store.card(card_id, project_id=project_id)
+        store = self._pstore(project_id)
+        card = store.card(card_id)
         if card is None:
             raise Refusal(404, "UNKNOWN_CARD", f"There is no card {card_id}.")
         if card["status"] == "answered":
@@ -318,27 +392,31 @@ class Board:
         if option not in [o["key"] for o in card["options"]]:
             raise Refusal(400, "BAD_OPTION", f"{option!r} is not an option of card {card_id}.")
         draft = {"option": option, "reasoning": reasoning, "at": self.now}
-        updated = self.store.draft_card(card_id, draft)
-        self.store.log(self.now, "drafted", updated["target"], f"The overseer drafted an answer for card {card_id}.")
+        updated = store.draft_card(card_id, draft)
+        store.log(self.now, "drafted", updated["target"], f"The overseer drafted an answer for card {card_id}.")
         return {"card": updated}
 
     @atomic
-    def answer(self, card_id: int, option: str, note: str | None) -> dict:
-        card = self._card(card_id)
+    def answer(self, card_id: int, option: str, note: str | None,
+               project_id: str | None = None) -> dict:
+        pid = self._pid(project_id)
+        store = self._pstore(pid)
+        card = self._card(pid, card_id)
         if card["status"] == "answered":
             raise Refusal(409, "ALREADY_ANSWERED", f"Card {card_id} is already answered.")
         if option not in [o["key"] for o in card["options"]]:
             raise Refusal(400, "BAD_OPTION", f"{option!r} is not an option of card {card_id}.")
-        card = self.store.answer_card(card_id, option, note, "owner", self.now)
-        self.store.log(self.now, "answered", card["target"], f"The owner answered card {card_id}.")
-        target = self.store.target(card["target"]) if card["target"] else None
+        card = store.answer_card(card_id, option, note, "owner", self.now)
+        store.log(self.now, "answered", card["target"], f"The owner answered card {card_id}.")
+        target = store.target(card["target"]) if card["target"] else None
         if target is not None:
-            target = self._after_answer(card, target, option, note)
+            target = self._after_answer(pid, card, target, option, note)
         return {"card": card,
                 "target": views.target_json(target, self.settings) if target else None}
 
-    def _after_answer(self, card: dict, target: dict, option: str, note: str | None) -> dict:
-        lifecycle = self.lifecycle
+    def _after_answer(self, project_id: str, card: dict, target: dict, option: str, note: str | None) -> dict:
+        store = self._pstore(project_id)
+        lifecycle = self._lifecycle(project_id)
         if card["kind"] == "question" and card["blocking"] and target["state"] == "waiting":
             lifecycle.question_answered(target, self.now)
         elif card["kind"] == "escalation" and target["state"] == "escalated":
@@ -346,45 +424,48 @@ class Board:
                 lifecycle.resume(target, note, self.now)
             elif option == "reopen_tests":
                 lifecycle.reopen_tests(target, note, self.now)
-        return self.store.target(target["id"])
+        return store.target(target["id"])
 
     # ---- reading ---------------------------------------------------------
 
     @atomic
-    def cards(self, status: str | None) -> dict:
-        return {"cards": self.store.cards(status)}
+    def cards(self, status: str | None, project_id: str | None = None) -> dict:
+        return {"cards": self._pstore(project_id).cards(status)}
 
     @atomic
-    def card(self, card_id: int) -> dict:
-        return {"card": self._card(card_id)}
+    def card(self, card_id: int, project_id: str | None = None) -> dict:
+        return {"card": self._card(self._pid(project_id), card_id)}
 
     @atomic
-    def status(self) -> dict:
-        return views.status_json(self.store, self.spec, self.settings)
+    def status(self, project_id: str | None = None) -> dict:
+        pid = self._pid(project_id)
+        return views.status_json(self._pstore(pid), self._specs.get(pid), self.settings)
 
     @atomic
-    def targets(self, **filters: str | None) -> dict:
-        found = [t for t in self.store.targets()
+    def targets(self, project_id: str | None = None, **filters: str | None) -> dict:
+        found = [t for t in self._pstore(project_id).targets()
                  if all(value is None or t[key] == value for key, value in filters.items())]
         return {"targets": [views.target_json(t, self.settings) for t in found]}
 
     @atomic
-    def item(self, item_id: str) -> dict:
-        found = views.item_json(self.store, self.spec, item_id) if self.spec else None
+    def item(self, item_id: str, project_id: str | None = None) -> dict:
+        pid = self._pid(project_id)
+        spec = self._specs.get(pid)
+        found = views.item_json(self._pstore(pid), spec, item_id) if spec else None
         if found is None:
             raise Refusal(404, "UNKNOWN_ITEM", f"The spec has no item {item_id}.")
         return found
 
     # ---- lookups ---------------------------------------------------------
 
-    def _target(self, target_id: str) -> dict:
-        target = self.store.target(target_id)
+    def _target(self, project_id: str, target_id: str) -> dict:
+        target = self._pstore(project_id).target(target_id)
         if target is None:
             raise Refusal(404, "UNKNOWN_TARGET", f"There is no target {target_id}.")
         return target
 
-    def _card(self, card_id: int) -> dict:
-        card = self.store.card(card_id)
+    def _card(self, project_id: str, card_id: int) -> dict:
+        card = self._pstore(project_id).card(card_id)
         if card is None:
             raise Refusal(404, "UNKNOWN_CARD", f"There is no card {card_id}.")
         return card

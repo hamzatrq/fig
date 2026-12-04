@@ -31,6 +31,8 @@ SETTING_TYPES = {"attempt_budget": int, "lease_minutes": int, "question_budget":
 class Auth:
     role: str
     project: str | None
+    session_worker: str | None = None
+    session_vendor: str | None = None
 
 
 def bad_request(message: str) -> Refusal:
@@ -117,13 +119,29 @@ def create_app(db_path: str, tokens: dict, config: dict | None = None,
                 else:
                     looked = board.lookup_token(token)
                     if looked is not None:
-                        auth = Auth(looked[0], looked[1])
+                        auth = Auth(looked[0], looked[1], looked[2], looked[3])
             if auth is None:
                 raise Refusal(401, "UNAUTHORIZED", "A valid bearer token is required.")
             if auth.role not in allowed and not (auth.role == "overseer" and "author" in allowed):
                 raise Refusal(403, "FORBIDDEN", f"The {auth.role} role may not do this.")
             return auth
         return Depends(check)
+
+    def resolve_project(auth: Auth, project: str | None) -> str:
+        if project is not None:
+            if not board.has_project(project):
+                raise Refusal(404, "UNKNOWN_PROJECT", f"There is no project {project!r}.")
+            if auth.project is not None and auth.project != project:
+                raise Refusal(403, "FORBIDDEN", f"This token does not belong to project {project!r}.")
+            return project
+        return auth.project if auth.project is not None else board.first_project_id
+
+    def check_session_worker(auth: Auth, worker: str, vendor: str | None = None) -> None:
+        if auth.session_worker is not None:
+            if worker != auth.session_worker:
+                raise Refusal(403, "FORBIDDEN", f"This session token may act only as {auth.session_worker}.")
+            if vendor is not None and vendor != auth.session_vendor:
+                raise Refusal(403, "FORBIDDEN", f"This session token may act only for {auth.session_vendor}.")
 
     @app.get("/healthz")
     def healthz():
@@ -133,8 +151,10 @@ def create_app(db_path: str, tokens: dict, config: dict | None = None,
     def console():
         return FileResponse(INDEX, media_type="text/html")
 
-    @app.post("/api/spec", dependencies=[role("author", "owner")])
-    async def publish(request: Request):
+    @app.post("/api/spec")
+    async def publish(request: Request, project: str | None = None,
+                      auth: Auth = role("author", "owner")):
+        project_id = resolve_project(auth, project)
         body = await Body.read(request)
         files, limits = body.data.get("files"), body.data.get("limits")
         revision = body.text("revision", empty=False)
@@ -143,18 +163,24 @@ def create_app(db_path: str, tokens: dict, config: dict | None = None,
             raise bad_request("files must be a non-empty object of file texts.")
         if limits is not None and not isinstance(limits, dict):
             raise bad_request("limits must be an object.")
-        return board.publish(revision, files, limits)
+        return board.publish(revision, files, limits, project_id=project_id)
 
-    @app.post("/api/claims", dependencies=[role("worker")])
-    async def claim(request: Request):
+    @app.post("/api/claims")
+    async def claim(request: Request, project: str | None = None, auth: Auth = role("worker")):
+        project_id = resolve_project(auth, project)
         body = await Body.read(request)
-        return board.claim(body.name("worker"), body.name("vendor"), body.text("target", required=False))
+        worker, vendor = body.name("worker"), body.name("vendor")
+        check_session_worker(auth, worker, vendor)
+        return board.claim(worker, vendor, body.text("target", required=False), project_id=project_id)
 
-    @app.post("/api/submissions", dependencies=[role("worker")])
-    async def submit(request: Request):
+    @app.post("/api/submissions")
+    async def submit(request: Request, project: str | None = None, auth: Auth = role("worker")):
+        project_id = resolve_project(auth, project)
         body = await Body.read(request)
-        return board.submit(body.name("worker"), body.text("target"), body.text("commit", required=False),
-                            body.text("note", required=False), _dispute(body))
+        worker = body.name("worker")
+        check_session_worker(auth, worker)
+        return board.submit(worker, body.text("target"), body.text("commit", required=False),
+                            body.text("note", required=False), _dispute(body), project_id=project_id)
 
     @app.get("/api/judge/queue", dependencies=[role("runner")])
     def queue():
@@ -175,31 +201,28 @@ def create_app(db_path: str, tokens: dict, config: dict | None = None,
         return board.verdict(body.integer("submission"), result, body.text("report"),
                              body.data.get("locks"))
 
-    @app.post("/api/questions", dependencies=[role("worker")], status_code=201)
-    async def ask(request: Request):
+    @app.post("/api/questions", status_code=201)
+    async def ask(request: Request, project: str | None = None, auth: Auth = role("worker")):
+        project_id = resolve_project(auth, project)
         body = await Body.read(request)
-        return board.ask(body.name("worker"), body.text("target", required=False),
+        worker = body.name("worker")
+        check_session_worker(auth, worker)
+        return board.ask(worker, body.text("target", required=False),
                          body.text("question"), body.options(), body.text("recommended"),
-                         body.text("flip", required=False), body.boolean("blocking", False))
+                         body.text("flip", required=False), body.boolean("blocking", False),
+                         project_id=project_id)
 
-    @app.get("/api/cards", dependencies=[role(*ALL_ROLES)])
-    def cards(status: str | None = None):
+    @app.get("/api/cards")
+    def cards(status: str | None = None, project: str | None = None, auth: Auth = role(*ALL_ROLES)):
+        project_id = resolve_project(auth, project)
         if status not in (None, "open", "answered"):
             raise bad_request("status must be open or answered.")
-        return board.cards(status)
+        return board.cards(status, project_id=project_id)
 
-    @app.get("/api/cards/{card_id}", dependencies=[role(*ALL_ROLES)])
-    def card(card_id: str):
-        return board.card(_card_number(card_id))
-
-    def resolve_project(auth: Auth, project: str | None) -> str:
-        if project is not None:
-            if not board.has_project(project):
-                raise Refusal(404, "UNKNOWN_PROJECT", f"There is no project {project!r}.")
-            if auth.project is not None and auth.project != project:
-                raise Refusal(403, "FORBIDDEN", f"This token does not belong to project {project!r}.")
-            return project
-        return auth.project if auth.project is not None else board.first_project_id
+    @app.get("/api/cards/{card_id}")
+    def card(card_id: str, project: str | None = None, auth: Auth = role(*ALL_ROLES)):
+        project_id = resolve_project(auth, project)
+        return board.card(_card_number(card_id), project_id=project_id)
 
     @app.post("/api/cards/{card_id}/draft")
     async def draft(card_id: str, request: Request, project: str | None = None,
@@ -212,19 +235,25 @@ def create_app(db_path: str, tokens: dict, config: dict | None = None,
             raise bad_request("reasoning must be 1 to 2000 characters.")
         return board.draft_card(_card_number(card_id), project_id, option, reasoning)
 
-    @app.post("/api/cards/{card_id}/answer", dependencies=[role("owner")])
-    async def answer(card_id: str, request: Request):
+    @app.post("/api/cards/{card_id}/answer")
+    async def answer(card_id: str, request: Request, project: str | None = None,
+                     auth: Auth = role("owner")):
+        project_id = resolve_project(auth, project)
         body = await Body.read(request)
         number = _card_number(card_id)
-        return board.answer(number, body.text("option"), body.text("note", required=False))
+        return board.answer(number, body.text("option"), body.text("note", required=False),
+                            project_id=project_id)
 
-    @app.get("/api/status", dependencies=[role(*ALL_ROLES)])
-    def status():
-        return board.status()
+    @app.get("/api/status")
+    def status(project: str | None = None, auth: Auth = role(*ALL_ROLES)):
+        project_id = resolve_project(auth, project)
+        return board.status(project_id=project_id)
 
-    @app.get("/api/targets", dependencies=[role(*ALL_ROLES)])
-    def targets(state: str | None = None, module: str | None = None, worker: str | None = None):
-        return board.targets(state=state, module=module, worker=worker)
+    @app.get("/api/targets")
+    def targets(state: str | None = None, module: str | None = None, worker: str | None = None,
+                project: str | None = None, auth: Auth = role(*ALL_ROLES)):
+        project_id = resolve_project(auth, project)
+        return board.targets(project_id=project_id, state=state, module=module, worker=worker)
 
     @app.post("/api/projects", dependencies=[role("owner")], status_code=201)
     async def create_project(request: Request):
@@ -262,9 +291,40 @@ def create_app(db_path: str, tokens: dict, config: dict | None = None,
     def delete_connection(name: str):
         return board.delete_connection(name)
 
-    @app.get("/api/items/{item_id}", dependencies=[role(*ALL_ROLES)])
-    def item(item_id: str):
-        return board.item(item_id)
+    @app.post("/api/sessions", dependencies=[role("launcher")], status_code=201)
+    async def start_session(request: Request):
+        body = await Body.read(request)
+        project_id = body.text("project", empty=False)
+        vendor = body.text("vendor", empty=False)
+        hours = body.integer("hours") if "hours" in body.data else 3
+        return board.start_session(project_id, vendor, hours)
+
+    @app.patch("/api/sessions/{session_id}", dependencies=[role("launcher")])
+    async def update_session(session_id: str, request: Request):
+        number = _session_number(session_id)
+        body = await Body.read(request)
+        return board.set_session_sandbox(number, body.text("sandbox"))
+
+    @app.post("/api/sessions/{session_id}/end", dependencies=[role("launcher")])
+    async def end_session(session_id: str, request: Request):
+        number = _session_number(session_id)
+        body = await Body.read(request)
+        raw_exit = body.data.get("exit_code")
+        if raw_exit is not None and (not isinstance(raw_exit, int) or isinstance(raw_exit, bool)):
+            raise bad_request("exit_code must be a whole number or null.")
+        tail = body.text("tail", required=False)
+        return board.end_session(number, raw_exit, tail)
+
+    @app.get("/api/sessions", dependencies=[role("owner", "launcher")])
+    def sessions(running: str | None = None):
+        if running not in (None, "true", "false"):
+            raise bad_request("running must be true or false.")
+        return board.sessions(running=(running == "true"))
+
+    @app.get("/api/items/{item_id}")
+    def item(item_id: str, project: str | None = None, auth: Auth = role(*ALL_ROLES)):
+        project_id = resolve_project(auth, project)
+        return board.item(item_id, project_id=project_id)
 
     return app
 
@@ -280,6 +340,12 @@ def _card_number(card_id: str) -> int:
     if not card_id.isdigit():
         raise Refusal(404, "UNKNOWN_CARD", f"There is no card {card_id}.")
     return int(card_id)
+
+
+def _session_number(session_id: str) -> int:
+    if not session_id.isdigit():
+        raise Refusal(404, "UNKNOWN_SESSION", f"There is no session {session_id}.")
+    return int(session_id)
 
 
 def _settings(config: dict) -> Settings:
