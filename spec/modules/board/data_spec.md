@@ -11,7 +11,7 @@ limits; as JSON a draft is:
 |---|---|
 | `note` | what the draft is for, or `null` |
 | `saved_at` | time it was saved |
-| `by` | the role of the request that saved it: `author` or `overseer` |
+| `by` | the role of the request that saved it: `owner`, `author` or `overseer` |
 | `added` | IDs of the draft's items that the published spec does not have |
 | `changed` | IDs of items both have, with different item hashes |
 | `removed` | IDs of the published spec's items that the draft does not have |

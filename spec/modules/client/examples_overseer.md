@@ -56,3 +56,64 @@ Uses: G-56
 Given an empty directory
 When `fig skill install --dir <it>` runs
 Then the skill text names `wait --for card`, `draft`, `answer`, `spec lint` and `sync`
+
+## E-939  The overseer lists the owner's unread notes
+Checks: C-320
+Uses: G-59
+
+Given a board with the shop spec published where the owner sent note 1 `Focus on the order page` and then note 2 with the two lines `Look at the fee table` and `before anything else`
+When an overseer session runs `fig notes`
+Then it prints `note 2 unread: Look at the fee table` and then `note 1 unread: Focus on the order page`, and exits 0
+
+## E-940  Marking a note read
+Checks: C-320
+Uses: G-59
+
+Given notes 1 and 2 as in the example before, both unread
+When an overseer session runs `fig note read 1`, then `fig notes`, then `fig notes --all`, then `fig note read 1` again
+Then the first prints `note 1 read`
+And the second prints only `note 2 unread: Look at the fee table`
+And the third prints `note 2 unread: Look at the fee table` and then `note 1 read: Focus on the order page`
+And the last prints `note 1 read` and exits 0
+
+## E-941  No notes, and a note that does not exist
+Checks: C-320
+Uses: G-59
+
+Given a board with the shop spec published and no notes
+When an overseer session runs `fig notes`, then `fig note read 9`
+Then the first prints `nothing` and exits 0
+And the second exits 1 with standard error starting `error: UNKNOWN_NOTE:`
+
+## E-942  Who may read the notes
+Checks: C-320
+Uses: G-59
+
+Given the owner sent note 1 `Focus on the order page`
+When an owner session runs `fig notes`, and a session for `ann` runs `fig notes`
+Then the owner's prints `note 1 unread: Focus on the order page` and exits 0
+And `ann`'s exits 1 with standard error starting `error: FORBIDDEN:`
+
+## E-943  Waiting for a new note
+Checks: C-313
+Uses: G-59
+
+Given a board with the shop spec published where note 1 `Focus on the order page` is unread
+When an overseer session runs `fig wait --for note --interval 1 --timeout 30` and the owner sends the note `Pause the cafe work` two seconds later
+Then it prints `note 2 unread: Pause the cafe work` and exits 0
+
+## E-944  A note already there does not end the wait
+Checks: C-313
+Uses: G-59
+
+Given a board with the shop spec published where note 1 `Focus on the order page` is unread
+When an overseer session runs `fig wait --for note --interval 1 --timeout 2`
+Then after about two seconds it prints `timed out` and exits 3
+
+## E-945  The skill tells the overseer to follow the owner's notes
+Checks: C-309
+Uses: G-59
+
+Given an empty directory
+When `fig skill install --dir <it>` runs
+Then the skill text names `notes`, `wait --for note` and `note read`

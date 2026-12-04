@@ -97,3 +97,28 @@ Otherwise the event "move to shape", "move to detail" or "move to building" of
 the project stage lifecycle happens to the project; its refusal is answered
 with 409 `BAD_STAGE`. A move records an activity entry of kind `staged`. Answer
 200 `{"project": <project>}`.
+
+## C-245  Move a journey in or out of scope
+Serves: J-23, J-35
+Uses: C-236, EN-222, EN-205, EN-207, R-203
+
+`POST /api/journeys/<ID>/status` — role: `owner`. It acts on one project.
+Request `{"status": "<in or later>"}`; another value is refused with 400
+`BAD_REQUEST`.
+
+The board takes the files and limits of the project's draft, or, when it has
+none, those of its published spec. In the file that holds the journey it sets
+the journey's `Status:` line to the new status and changes nothing else.
+
+| Situation | Answer |
+|---|---|
+| No draft and no published spec | 409 `NO_SPEC` |
+| The spec taken has no journey with that ID | 404 `UNKNOWN_JOURNEY` |
+| The journey already has that status | 200 with the draft or `null`; nothing changes |
+| The changed files have findings | 422 `SPEC_INVALID` with `findings`, as for a draft; nothing changes |
+
+Otherwise the changed files and limits are saved as the project's draft, with
+`by` `owner`. Its note is `Move <ID> to <status>`; when the draft already had a
+note, that line is added after it on a new line. An activity entry of kind
+`journey_moved` is recorded. Answer 200 `{"draft": <draft>}`, the draft as
+reading the draft gives it. The draft is published like any other.

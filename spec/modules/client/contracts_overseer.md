@@ -32,3 +32,20 @@ Answers the card. On success it prints
 
 Refusals, such as `NOT_DELEGATED` when the overseer may not answer for the
 owner, are reported as EN-301 says.
+
+## C-320  Commands: the owner's notes to the overseer
+Serves: J-28
+Uses: C-244, EN-301
+
+`fig notes [--all] [--json]`
+
+Lists the project's unread notes, or every note with `--all`, in the board's
+order (newest first), one line each: `note <ID> <state>: <first line>`, where
+the first line is the note's text up to its first line break. With none it
+prints `nothing`. It exits 0 either way. The board allows it to the owner and
+the overseer.
+
+`fig note read ID [--json]`
+
+Marks the note read and prints `note <ID> read`, also when it was read already,
+and exits 0.

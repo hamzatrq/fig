@@ -57,18 +57,17 @@ region has no switch. A project with neither shows the stages and "Nothing to
 draw yet. The overseer's first draft will appear here." in place of the
 sections.
 
-## S-515  Product: map and screens
+## S-515  Product: map and journeys
 Serves: J-35
-Uses: S-514, EN-501, EN-502, I-501, I-502, C-201, C-202, C-203, C-205, C-209, C-235
+Uses: S-514, EN-501, EN-502, I-501, I-502, C-201, C-202, C-203, C-205, C-209, C-235, C-245
 
 **Map** (`map`). Under the heading "How the journeys reach the code", a diagram
-has three columns, taken from the items the section draws (the published spec
-or the draft): every journey whose `Status` is `in`, every contract and screen
-whose `Serves` holds one of them, and the modules of those items. A line joins
-each journey to each item that serves it, and each item to its module. Target
-states come from C-209; an item it does not list has no targets. A journey's
-box reads its ID, title and "<v>/<t>": the targets of its items that are
-verified, of all of them. An item's box reads its ID and one of these words, which a legend
+has three columns, from the items drawn (published or draft): journeys whose
+`Status` is `in`, contracts and screens serving one of them, and their modules.
+Lines join each journey to each item serving it, and each item to its module.
+Target states come from C-209; an item it does not list has no targets. A
+journey's box reads its ID, title and "<v>/<t>", its items' targets verified
+of all. An item's box reads its ID and one of these words, which a legend
 explains:
 
 | The item's two targets | Box reads |
@@ -80,27 +79,36 @@ explains:
 
 The text version is a table "Journey", "Item", "Module", "Tests", "Build", one
 row per journey and item serving it, journeys then items in natural order,
-states in words, or `-` for an item that has no targets yet.
+states in words or `-` without targets.
 
 Pressing a journey or item, as a box or in the text version, selects it and
-puts `select=<ID>` in the address. A panel above the diagram shows the
-selection; with none it says "Choose a journey or an item to see what it
+puts `select=<ID>` in the address. A panel above the diagram shows it; with
+none it says "Choose a journey or an item to see what it
 connects to." For a journey: its ID and title, "<v> of <t> targets verified" or
-"No item serves it yet.", the serving items' IDs grouped under their module
-names (each selects that item), and a link "See its flow" to
+"No item serves it yet.", its items' IDs under their module names (each
+selects that item), and a link "See its flow" to
 `flows?journey=<ID>` when it has a flow. For an item: its ID, module and title,
 "Tests: <state>" and "Build: <state>", "Serves" with the journeys' IDs (each
 selects that journey), and a link "Open the item" to `/p/<id>/item/<ID>`.
+
+**Journeys.** Under the diagram, a list "Journeys" holds every journey drawn,
+in natural order: its ID, its title, the words "In scope", "Later"
+or "Not building" for its `Status` `in`, `later` or `never`, and a button "Move
+to later" for a journey in scope or "Move to in" for any other. A button's
+accessible name is its label, a colon, and the journey's ID and title, as
+"Move to later: <ID> <title>". Pressing it moves the journey into the project's
+draft (C-245); the page announces "Added to the draft. Publish it under
+Draft." and shows the draft as S-514 does, "Show the draft" on.
+
+## S-516  Product: screens, flows and lifecycles
+Serves: J-35
+Uses: S-514, EN-102, EN-109, R-103, EN-501, EN-502, I-501, I-502, C-201, C-235
 
 **Screens** (`screens`). One entry per screen of the spec, in natural order,
 headed by its title, with its ID, the line "Serves: <journey IDs>" and the line
 "Uses: <IDs>" naming the contracts in its `Uses`. Each journey ID links to
 `map?select=<ID>` and each contract ID to `/p/<id>/item/<ID>`. With no screen
 the section says "This spec has no screens."
-
-## S-516  Product: flows and lifecycles
-Serves: J-35
-Uses: S-514, EN-102, EN-109, R-103, EN-501, EN-502, I-501, I-502, C-201, C-235
 
 **Flows** (`flows`). One button per journey that has a flow, in natural order,
 labelled "<ID> <title>"; the chosen one has `aria-pressed="true"` and is in the

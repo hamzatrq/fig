@@ -6,8 +6,10 @@ Uses: EN-601, C-221, C-222, C-220, C-229, C-602
 
 `fig launch --workdir DIR [--once] [--interval SECONDS]`
 
-The launcher works in rounds. In each round it first looks after the sessions
-it already started, then reads what to start: for each listed project
+The launcher works in rounds. Each round it reads `GET /api/launch` and first
+stops every session in its `stop` list, then looks after the sessions it
+already started, then reads `GET /api/launch` again for what to start: for each
+listed project
 and vendor, in the order listed, when `running` is below both `claimable` and
 `limit`, it starts one session and prints `started <worker> for <project>`.
 Worker sessions of a vendor it started earlier in the same round, for other projects,
@@ -29,7 +31,7 @@ round.
 
 ## C-602  One session from start to end
 Serves: J-21
-Uses: EN-601, C-222, C-220, EN-402, EN-403, EN-602, EN-401
+Uses: EN-601, C-221, C-222, C-220, C-243, EN-402, EN-403, EN-602, EN-401
 
 To start a session the launcher:
 
@@ -51,6 +53,15 @@ when it is a JSON object that differs from the connection, saves it as the new
 `codex` connection;
 then it ends the session on the board, destroys the sandbox and prints
 `ended <worker>: exit <code>`.
+
+To stop a session the owner asked to stop, the launcher stops its command,
+reads the last 4000 characters of its output and, for `openai`,
+`~/.codex/auth.json`, as for a command that exited. Then it destroys the sandbox,
+ends the session on the board with `exit_code` `null` and that tail, and prints
+`stopped <worker>`. What cannot be read, because the sandbox is already gone or
+the session never had one, is left out, and the tail is `null` when nothing
+could be read; the session is ended all the same. A stopped session is not
+looked after again.
 
 When anything fails before the command has started, the session is ended at
 once with `exit_code` `null` and a tail saying what failed, for example

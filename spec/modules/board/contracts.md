@@ -26,7 +26,7 @@ nothing and answers 422:
 ```
 
 Without findings the published spec takes the place of the previous one as a
-whole. The board then compares the target definitions C-103 would list with the
+whole; the board keeps its files and limits exactly as they were sent. The board then compares the target definitions C-103 would list with the
 targets it has:
 
 | Target | What happens |

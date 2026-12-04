@@ -121,3 +121,15 @@ that setting is `null`, every request that would make a report of kind `fig` is
 refused with 409 `NO_FIG_PROJECT` and changes nothing. Whenever a report is made the board records an activity
 entry of kind `reported` in the project that holds it; whenever one becomes
 `specced` or `declined`, one of kind `report_closed`.
+
+## EN-226  Note
+Uses: G-18
+
+Something the owner tells a project's overseer, kept in that project:
+
+| Field | Meaning |
+|---|---|
+| `id` | a number, increasing in order of creation, counted across the whole board |
+| `text` | 1 to 4000 characters |
+| `state` | `unread` until the overseer marks it read, then `read` |
+| `created_at`, `read_at` | times; `read_at` is `null` while `unread` |

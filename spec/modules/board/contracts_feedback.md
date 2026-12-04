@@ -178,3 +178,44 @@ The events of the report lifecycle:
 
 Refusals of the lifecycle are answered with 409 and their code. Answer 200
 `{"report": <report>}`.
+
+## C-244  Notes to the overseer
+Serves: J-28
+Uses: EN-226, EN-205, EN-207, R-203
+
+These endpoints act on one project.
+
+`POST /api/notes` — role: `owner`. Request `{"text": "<text>"}`. The note is
+made `unread` and an activity entry of kind `note` is recorded. Answer 201
+`{"note": <note>}`.
+
+`GET /api/notes` — roles: `owner`, `overseer`. The optional `state` is
+`unread`, `read` or `all`, and `all` when absent; another value is refused with
+400 `BAD_REQUEST`. Answer 200 `{"notes": [<note>, ...]}`: every note of the
+project in that state, newest first, not paged.
+
+`POST /api/notes/<id>/read` — role: `overseer`. A note ID the project does not
+have is refused with 404 `UNKNOWN_NOTE`. An `unread` note becomes `read` with
+`read_at` now, and an activity entry of kind `note_read` is recorded; a note
+that is already `read` stays as it is. Answer 200 `{"note": <note>}`.
+
+## C-246  Step back in every project
+Serves: J-33
+Uses: C-232, EN-218, EN-205, EN-207
+
+`POST /api/reviews/all` — role: `owner`. It acts for the whole board. Request
+`{"reason": "<text>"}`, `reason` optional, 1 to 2000 characters.
+
+For every project, in order of creation: when it has no review `open` or
+`working`, a review opens in it as an owner's request to open one would open it,
+with `trigger` `owner` and the reason given, and an activity entry of kind
+`reviews_opened_all` is recorded there besides `review_opened`; otherwise the
+project is skipped and nothing changes in it.
+
+Answer 201:
+
+```
+{"opened": [{"project": "<project ID>", "review": <review ID>}, ...], "skipped": ["<project ID>", ...]}
+```
+
+Both lists are in order of creation of the projects.

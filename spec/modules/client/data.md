@@ -84,9 +84,11 @@ The last two sections of the skill's `SKILL.md`:
 - For a session the person makes the project's overseer. It skips `whoami`
   and `init` and keeps the board address and overseer token in its own
   `FIG_BOARD_URL` and `FIG_TOKEN`, not in the settings file worker sessions
-  use. Its loop: handle what `inbox` and `reports --state open` list, then run
-  `wait --for card` and `wait --for report` in the background and start again
-  when either ends. For a card it looks into the code, the spec and the board,
+  use. Its loop: handle what `inbox`, `reports --state open` and `notes` list,
+  then run `wait --for card`, `wait --for report` and `wait --for note` in the
+  background and start again when one ends. A note is an instruction from the
+  owner: it does what the note asks within the overseer's rights, then marks
+  it with `note read`. For a card it looks into the code, the spec and the board,
   then runs `draft` with its reasons, or `answer` when the person has let it.
   When the spec is wrong it edits it, runs `spec lint` and publishes with
   `sync`. It takes a report with `report take`, makes the change the triage

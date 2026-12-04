@@ -6,7 +6,7 @@ is a usage error.
 
 ## C-313  Command: wait for something to happen
 Serves: J-40
-Uses: C-202, C-207, C-310, C-232, C-234, EN-301
+Uses: C-202, C-207, C-310, C-232, C-234, C-244, EN-301
 
 `fig wait --for WHAT [--timeout SECONDS] [--interval SECONDS] [--json]`
 
@@ -25,6 +25,7 @@ output when it exits.
 | `answer:<card ID>` | `GET /api/cards/<card ID>` | the card is answered | `answer: <key> (<label>)` |
 | `review` | `GET /api/reviews` | a review is in state `open` | `review <ID> open`, for the lowest such ID |
 | `report` | `GET /api/reports?state=open&size=100` | an open report is listed that the first answer did not list | `report <ID> open: <title>`, for the lowest such ID |
+| `note` | `GET /api/notes?state=unread` | an unread note is listed that the first answer did not list | `note <ID> unread: <first line>`, the note's text up to its first line break, for the lowest such ID |
 
 Waiting for work claims the target, so a later `fig claim` hands back the same
 target with its packet; it needs `FIG_WORKER` and `FIG_VENDOR`. Any other

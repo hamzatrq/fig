@@ -44,14 +44,17 @@ to start one."
 
 ## S-510  Activity
 Serves: J-30
-Uses: EN-501, EN-503, I-501, I-502, EN-207, C-227
+Uses: EN-501, EN-503, I-501, I-502, EN-207, EN-226, C-227, C-244, C-245, C-246
 
 At `/p/<id>/activity`: the project's activity, the last recorded first. A
 select "Kind" ("Every kind", then the kinds below in that order), a field
 "Target" applied when Enter is pressed in it, and the line "<total> entries".
 
 A table with the columns "When", "Kind", "Target" (a link to the target's item,
-or "–") and "What happened" (the entry's text). 20 rows a page, or 50 or 100 as
+or "–") and "What happened" (the entry's text). A `note` entry's text, `The
+owner sent note <id>.`, names a note of C-244; under it the row shows that
+note's text in full, line breaks kept, then "Read <read_at>" or "Not read yet".
+20 rows a page, or 50 or 100 as
 chosen in "Rows per page". The address keeps `kind`, `target`, `page` and
 `size`; changing a filter goes back to page 1. Empty: "No activity matches."
 
@@ -64,7 +67,10 @@ started; `ended` Session ended; `paused` Paused; `continued` Resumed; `staged`
 Stage changed; `adopted` Adopted; `feedback` Feedback; `retro` Retro;
 `reported` Reported; `report_closed` Report closed; `review_opened` Review
 opened; `proposed` Proposal; `review_done` Review done; `draft_saved` Draft
-saved; `notified` Notified you; `notify_failed` Notifying failed.
+saved; `notified` Notified you; `notify_failed` Notifying failed; `note` Note
+to the overseer; `note_read` Note read; `stop_requested` Session stop asked;
+`token_made` New token; `journey_moved` Journey moved; `reviews_opened_all`
+Reviews started everywhere.
 
 ## S-513  Adoption
 Serves: J-37
