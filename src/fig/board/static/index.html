@@ -155,6 +155,27 @@ pre.body {
 .example { margin-top: 14px; }
 .example .t { font-weight: 600; margin-bottom: 6px; overflow-wrap: anywhere; }
 .used { margin-top: 24px; color: var(--muted); }
+
+.proj-head { display: flex; flex-wrap: wrap; gap: 6px 10px; align-items: baseline; }
+.switches { display: flex; flex-direction: column; gap: 10px; margin-top: 16px; }
+.switch-row {
+  display: inline-flex; align-items: center; gap: 10px; margin: 0;
+  color: var(--text); font-size: 15px; cursor: pointer;
+}
+.switch-row input { width: 18px; height: 18px; margin: 0; accent-color: var(--accent); cursor: pointer; }
+.actions { display: flex; flex-wrap: wrap; gap: 8px; margin-top: 14px; }
+.tokens-box {
+  background: var(--amber-bg); border: 1px solid var(--amber); border-radius: 12px;
+  padding: 16px 18px; margin-bottom: 20px;
+}
+.tokens-box .warn { font-weight: 600; margin-bottom: 12px; }
+.tok-row { margin-top: 10px; }
+.tok-label { font-size: 14px; color: var(--muted); font-weight: 600; }
+.tok-value {
+  display: block; font: 13.5px/1.5 var(--mono); background: var(--surface);
+  border: 1px solid var(--line); border-radius: 6px; padding: 6px 10px;
+  margin-top: 4px; word-break: break-all;
+}
 </style>
 </head>
 <body>
@@ -188,6 +209,7 @@ var ui = {
   view: readView(),
   projects: [],
   project: readProject(),
+  runningSessions: [],
   status: null,
   judge: null,         // the answer of /api/judge
   cards: [],
@@ -197,7 +219,12 @@ var ui = {
   notes: {},            // typed notes by card id
   openDetails: {},      // expanded "Details" by card id
   sending: {},          // cards being answered
-  sendFailed: ""
+  sendFailed: "",
+  projEdits: {},        // { [projectId]: { repo, branch } }
+  projErrors: {},       // { [projectId]: message }
+  newProj: { id: "", name: "", repo: "", branch: "" },
+  createError: "",
+  shownTokens: null     // { project, items: [{ label, value }] }
 };
 var lastSignature = "";
 var refreshSeq = 0;
@@ -243,6 +270,7 @@ function h(tag, attrs, kids) {
     else if (k.slice(0, 2) === "on") node.addEventListener(k.slice(2), v);
     else if (k === "value") node.value = v;
     else if (k === "selected") node.selected = !!v;
+    else if (k === "checked") node.checked = !!v;
     else node.setAttribute(k, v === true ? "" : v);
   });
   (kids || []).forEach(function (kid) {
@@ -289,7 +317,12 @@ function refresh() {
     if (pr.status !== 200) throw new Error("board");
     pickProject(pr.data.projects || []);
     var q = projectQuery();
-    return Promise.all([api("GET", "/api/status" + q), api("GET", "/api/cards" + q), api("GET", "/api/judge")]).then(function (r) {
+    return Promise.all([
+      api("GET", "/api/status" + q),
+      api("GET", "/api/cards" + q),
+      api("GET", "/api/judge"),
+      api("GET", "/api/sessions?running=true")
+    ]).then(function (r) {
       if (seq !== refreshSeq) return;
       if (r[0].status === 401) {
         disconnect("That token was not accepted.");
@@ -299,6 +332,7 @@ function refresh() {
       ui.status = r[0].data;
       ui.cards = r[1].data.cards || [];
       ui.judge = r[2].data;
+      ui.runningSessions = r[3].status === 200 ? (r[3].data.sessions || []) : [];
       ui.unreachable = false;
       render();
     });
@@ -336,10 +370,16 @@ function disconnect(message) {
   ui.token = "";
   ui.projects = [];
   ui.project = "";
+  ui.runningSessions = [];
   ui.status = null;
   ui.judge = null;
   ui.cards = [];
   ui.panel = null;
+  ui.projEdits = {};
+  ui.projErrors = {};
+  ui.newProj = { id: "", name: "", repo: "", branch: "" };
+  ui.createError = "";
+  ui.shownTokens = null;
   ui.tokenMessage = message || "";
   render();
 }
@@ -388,6 +428,103 @@ function answer(card, option) {
   });
 }
 
+var ROLE_LABELS = { author: "Author token", worker: "Worker token", overseer: "Overseer token" };
+
+function projectEdit(p) {
+  if (!ui.projEdits[p.id]) {
+    ui.projEdits[p.id] = { repo: p.repo || "", branch: p.branch || "main" };
+  }
+  return ui.projEdits[p.id];
+}
+
+function saveProjectFields(p) {
+  var edit = projectEdit(p);
+  var repo = (edit.repo || "").trim();
+  var branch = (edit.branch || "").trim();
+  delete ui.projErrors[p.id];
+  api("PATCH", "/api/projects/" + encodeURIComponent(p.id), {
+    repo: repo ? repo : null,
+    branch: branch
+  }).then(function (res) {
+    if (res.status === 200) {
+      delete ui.projEdits[p.id];
+      return refresh();
+    }
+    ui.projErrors[p.id] = "Check the fields.";
+    render();
+  }).catch(function () {
+    ui.unreachable = true;
+    render();
+  });
+}
+
+function toggleProjectFlag(p, field, value) {
+  var body = {};
+  body[field] = !!value;
+  api("PATCH", "/api/projects/" + encodeURIComponent(p.id), body).then(function (res) {
+    if (res.status === 200) {
+      return refresh();
+    }
+    ui.projErrors[p.id] = "Check the fields.";
+    render();
+  }).catch(function () {
+    ui.unreachable = true;
+    render();
+  });
+}
+
+function rotateProjectToken(p, roleName) {
+  api("POST", "/api/projects/" + encodeURIComponent(p.id) + "/tokens", { role: roleName }).then(function (res) {
+    if (res.status === 201) {
+      ui.shownTokens = {
+        project: p.id,
+        items: [{ label: ROLE_LABELS[roleName] || roleName, value: res.data.token }]
+      };
+      render();
+      return;
+    }
+    ui.projErrors[p.id] = "Could not make a new token.";
+    render();
+  }).catch(function () {
+    ui.unreachable = true;
+    render();
+  });
+}
+
+function createProject() {
+  ui.createError = "";
+  var body = { id: (ui.newProj.id || "").trim() };
+  var name = (ui.newProj.name || "").trim();
+  var repo = (ui.newProj.repo || "").trim();
+  var branch = (ui.newProj.branch || "").trim();
+  if (name) body.name = name;
+  if (repo) body.repo = repo;
+  if (branch) body.branch = branch;
+  api("POST", "/api/projects", body).then(function (res) {
+    if (res.status === 201) {
+      ui.newProj = { id: "", name: "", repo: "", branch: "" };
+      ui.shownTokens = {
+        project: res.data.project.id,
+        items: [
+          { label: ROLE_LABELS.author, value: res.data.tokens.author },
+          { label: ROLE_LABELS.worker, value: res.data.tokens.worker },
+          { label: ROLE_LABELS.overseer, value: res.data.tokens.overseer }
+        ]
+      };
+      return refresh();
+    }
+    if (res.status === 409 || (res.data && res.data.error === "PROJECT_EXISTS")) {
+      ui.createError = "That project ID is taken.";
+    } else {
+      ui.createError = "Check the fields.";
+    }
+    render();
+  }).catch(function () {
+    ui.unreachable = true;
+    render();
+  });
+}
+
 /* ---------- screens ---------- */
 
 function renderTokenScreen() {
@@ -408,7 +545,7 @@ function renderTokenScreen() {
 }
 
 function renderProjectPicker() {
-  if (ui.projects.length <= 1) return null;
+  if (ui.projects.length <= 1 || (ui.view !== "coverage" && ui.view !== "inbox")) return null;
   var select = h("select", {
     id: "project-select",
     onchange: function (ev) {
@@ -609,16 +746,145 @@ function renderPanel() {
   ]);
 }
 
+function renderShownTokens() {
+  if (!ui.shownTokens) return null;
+  var kids = [
+    h("p", { "class": "warn", text: "Shown once. Copy it now." })
+  ];
+  ui.shownTokens.items.forEach(function (item) {
+    kids.push(h("div", { "class": "tok-row" }, [
+      h("div", { "class": "tok-label", text: item.label }),
+      h("code", { "class": "tok-value", text: item.value })
+    ]));
+  });
+  kids.push(h("div", { "class": "actions" }, [
+    h("button", { type: "button", "class": "btn primary", text: "Done", onclick: function () {
+      ui.shownTokens = null;
+      render();
+    } })
+  ]));
+  return h("div", { "class": "tokens-box", role: "region", "aria-label": "New tokens" }, kids);
+}
+
+function renderProjects() {
+  var box = h("div", {});
+  var tokBox = renderShownTokens();
+  if (tokBox) box.appendChild(tokBox);
+
+  ui.projects.forEach(function (p) {
+    var edit = ui.projEdits[p.id] || { repo: p.repo || "", branch: p.branch || "main" };
+    var workers = ui.runningSessions
+      .filter(function (s) { return s.project === p.id; })
+      .map(function (s) { return s.worker; });
+    var repoId = "proj-repo-" + p.id;
+    var branchId = "proj-branch-" + p.id;
+    var delId = "proj-delegate-" + p.id;
+    var launchId = "proj-launch-" + p.id;
+    var kids = [
+      h("div", { "class": "proj-head" }, [
+        h("h2", { text: p.name }),
+        h("span", { "class": "id", text: p.id })
+      ])
+    ];
+    if (workers.length) {
+      kids.push(h("p", { "class": "count", text: "Workers running: " + workers.join(", ") }));
+    }
+    kids.push(h("label", { "for": repoId, text: "Repository" }));
+    kids.push(h("input", {
+      type: "text", id: repoId, value: edit.repo, autocomplete: "off",
+      oninput: function (ev) { projectEdit(p).repo = ev.target.value; }
+    }));
+    kids.push(h("label", { "for": branchId, text: "Branch" }));
+    kids.push(h("input", {
+      type: "text", id: branchId, value: edit.branch, autocomplete: "off",
+      oninput: function (ev) { projectEdit(p).branch = ev.target.value; }
+    }));
+    kids.push(h("div", { "class": "actions" }, [
+      h("button", { type: "button", "class": "btn primary", text: "Save", onclick: function () {
+        saveProjectFields(p);
+      } })
+    ]));
+    if (ui.projErrors[p.id]) {
+      kids.push(h("p", { "class": "error", role: "alert", text: ui.projErrors[p.id] }));
+    }
+    kids.push(h("div", { "class": "switches" }, [
+      h("label", { "class": "switch-row", "for": delId }, [
+        h("input", {
+          type: "checkbox", role: "switch", id: delId, checked: !!p.delegate,
+          "aria-checked": p.delegate ? "true" : "false",
+          onchange: function (ev) { toggleProjectFlag(p, "delegate", ev.target.checked); }
+        }),
+        h("span", { text: "Overseer may answer for me" })
+      ]),
+      h("label", { "class": "switch-row", "for": launchId }, [
+        h("input", {
+          type: "checkbox", role: "switch", id: launchId, checked: !!p.launch,
+          "aria-checked": p.launch ? "true" : "false",
+          onchange: function (ev) { toggleProjectFlag(p, "launch", ev.target.checked); }
+        }),
+        h("span", { text: "Start workers automatically" })
+      ])
+    ]));
+    kids.push(h("div", { "class": "actions" }, [
+      h("button", { type: "button", "class": "btn", text: "New author token", onclick: function () {
+        rotateProjectToken(p, "author");
+      } }),
+      h("button", { type: "button", "class": "btn", text: "New worker token", onclick: function () {
+        rotateProjectToken(p, "worker");
+      } }),
+      h("button", { type: "button", "class": "btn", text: "New overseer token", onclick: function () {
+        rotateProjectToken(p, "overseer");
+      } })
+    ]));
+    box.appendChild(h("article", { "class": "card" }, kids));
+  });
+
+  var form = h("form", { "class": "card" }, [
+    h("h2", { text: "New project" }),
+    h("label", { "for": "new-project-id", text: "Project ID" }),
+    h("input", {
+      type: "text", id: "new-project-id", value: ui.newProj.id, autocomplete: "off",
+      oninput: function (ev) { ui.newProj.id = ev.target.value; }
+    }),
+    h("label", { "for": "new-project-name", text: "Name" }),
+    h("input", {
+      type: "text", id: "new-project-name", value: ui.newProj.name, autocomplete: "off",
+      oninput: function (ev) { ui.newProj.name = ev.target.value; }
+    }),
+    h("label", { "for": "new-project-repo", text: "Repository" }),
+    h("input", {
+      type: "text", id: "new-project-repo", value: ui.newProj.repo, autocomplete: "off",
+      oninput: function (ev) { ui.newProj.repo = ev.target.value; }
+    }),
+    h("label", { "for": "new-project-branch", text: "Branch" }),
+    h("input", {
+      type: "text", id: "new-project-branch", value: ui.newProj.branch, autocomplete: "off",
+      oninput: function (ev) { ui.newProj.branch = ev.target.value; }
+    }),
+    ui.createError ? h("p", { "class": "error", role: "alert", text: ui.createError }) : null,
+    h("div", { "class": "actions" }, [
+      h("button", { type: "submit", "class": "btn primary", text: "Create" })
+    ])
+  ]);
+  form.addEventListener("submit", function (ev) {
+    ev.preventDefault();
+    createProject();
+  });
+  box.appendChild(h("section", {}, [form]));
+  return box;
+}
+
 /* ---------- drawing ---------- */
 
 function signature() {
-  return JSON.stringify([ui.token, ui.view, ui.projects, ui.project, ui.status, ui.cards, judgeLines(), ui.unreachable,
-    ui.tokenMessage, ui.panel && ui.panel.data, ui.openDetails, ui.sending, ui.sendFailed]);
+  return JSON.stringify([ui.token, ui.view, ui.projects, ui.project, ui.runningSessions, ui.status, ui.cards,
+    judgeLines(), ui.unreachable, ui.tokenMessage, ui.panel && ui.panel.data, ui.openDetails, ui.sending,
+    ui.sendFailed, ui.projErrors, ui.createError, ui.shownTokens]);
 }
 
 function renderView() {
   if (ui.view === "inbox") return renderInbox();
-  if (ui.view === "projects") return h("div", {}, [h("p", { "class": "empty", text: "Projects" })]);
+  if (ui.view === "projects") return renderProjects();
   if (ui.view === "connections") return h("div", {}, [h("p", { "class": "empty", text: "Connections" })]);
   return renderCoverage();
 }
