@@ -83,6 +83,9 @@ def test_e234_disputing_a_build_target(board):
     assert len(card["options"]) == 2
     assert card["detail"] == text
     assert "C-1.build" in card["question"]
+    # EN-202: an open card has no answer yet, and no overseer has drafted one.
+    assert card["answered_by"] is None
+    assert card["draft"] is None
 
 
 def test_e235_disputing_a_test_target(board):
