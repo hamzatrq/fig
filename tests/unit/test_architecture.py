@@ -5,7 +5,7 @@ import sys
 from pathlib import Path
 
 SRC = Path(__file__).resolve().parents[2] / "src" / "fig"
-LIGHT = ("specs", "client", "judge", "cli")
+LIGHT = ("specs", "client", "judge", "cli", "launcher")
 
 
 def _imports(path: Path) -> set[str]:
@@ -37,4 +37,5 @@ def test_dispatcher_names_every_command():
     from fig.cli.main import COMMANDS
 
     assert set(COMMANDS) == {"spec", "board", "sync", "claim", "submit", "ask", "show", "status",
-                             "init", "whoami", "skill", "judge"}
+                             "init", "whoami", "skill", "judge",
+                             "inbox", "draft", "answer", "launch"}

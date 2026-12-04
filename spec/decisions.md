@@ -31,9 +31,12 @@ service with a volume runs as one instance and is down for a few seconds on each
 redeploy, which a board can afford: a command that finds the board down exits with
 `UNREACHABLE` and is simply run again, and leases are an hour long.
 
-Would change if: several board processes must share state, or one board serves
-several projects with many concurrent workers. Or brief downtime on deploys becomes a
-problem.
+One board serving several projects keeps the one file: a few projects with
+a few workers each is still a small load.
+
+Would change if: several board processes must share state, or the projects
+together keep more than about fifty workers busy. Or brief downtime on deploys
+becomes a problem.
 
 ## D-3  All workers commit to one integration branch
 Status: assumed
@@ -94,16 +97,65 @@ inside a temporary checkout of the submitted commit.
 
 Because: fig builds many products in different languages.
 
-## D-8  The judge runs in the project's own container
+## D-8  The judge runs the project's commands in a sandbox
 Status: assumed
 
-Chosen: fig provides no judge image. A project that runs its judge as a service
-builds a container with its own test tools and fig, and starts the judge with an
-empty directory and the address of the project's repository.
+Chosen: the judge can run the project's commands either on its own machine, as
+before, or each time in a fresh Railway sandbox made from setup commands the
+project lists in its `fig.toml`. Run as a service for several projects, the judge
+uses sandboxes, and its own container holds only fig and git.
 
-Options considered: one judge image for every project; the project's own image.
+Options considered: the project's own container for the judge; one judge image
+for every project; a sandbox per check.
 
-Because: the judge does not know the project's language, so only the project
-knows which tools its tests need.
+Because: one judge serves every project, and only each project knows
+which tools its tests need. A sandbox also keeps the judge's token away from the
+code being checked: a test that reads the environment finds nothing to forge a
+verdict with. A trial run of fig's own 196 tests in a sandbox took two minutes
+and cost well under a cent.
 
-Would change if: most projects turn out to share one toolchain.
+Would change if: sandboxes start too slowly for a project's checks, or the owner
+leaves Railway.
+
+## D-9  Projects have tokens of their own, made by the board
+Status: assumed
+Uses: D-4
+
+Chosen: the `owner` and `runner` tokens of D-4 stay board-wide. Each project has
+its own `author`, `worker` and `overseer` tokens, which the board makes, shows
+once and keeps only as fingerprints. The `author` and `worker` tokens set in the
+board's environment act for the first project.
+
+Because: one owner runs several projects; a token that leaks reaches one project
+only, and a project token can be replaced without touching the others.
+
+Would change if: projects belong to different people.
+
+## D-10  Workers run as headless sessions on the owner's own subscriptions
+Status: assumed
+
+Chosen: the launcher starts Claude Code with a token from `claude setup-token`
+and Codex with the owner's ChatGPT login, each in its own sandbox. Antigravity is
+not launched; the owner uses it interactively, as the overseer.
+
+Options considered: vendor API keys; Railway's own cloud-agent tasks; the
+vendors' command-line tools on the owner's subscriptions.
+
+Because: the owner pays for subscriptions, not API use. Claude Code and Codex
+support signing in without a browser on the machine; Antigravity does not, and
+its maker does not invite running it unattended.
+
+Would change if: a vendor stops allowing its subscription to be used this way,
+or Antigravity gets a supported headless sign-in.
+
+## D-11  The board keeps the connections' secrets and never shows them again
+Status: assumed
+
+Chosen: the owner pastes each connection's secret into the console once. The
+board stores it in its database and hands it only to the launcher's token.
+
+Because: the owner sets everything up from the console, without editing service
+variables. The database already holds the project fingerprints and sits on a
+private volume.
+
+Would change if: more than one person can reach the board's database.

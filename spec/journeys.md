@@ -80,8 +80,15 @@ Status: later
 Actor: worker
 
 ## J-21  The board starts vendor sessions by itself
-Status: later
+Status: in
 Actor: owner
+
+The owner connects their own Claude and Codex subscriptions and a GitHub token
+once, in the console, and switches a project to start workers by itself. From
+then on, whenever the project has work a vendor's session could claim, a
+launcher starts such a session in a fresh sandbox: it clones the project, works
+the claim loop with a worker token of its own that ends with the session, and
+is shut down when it finishes or runs out of time. Nobody has to wake an agent.
 
 ## J-22  The board routes work to the vendor that succeeds most often per kind of work
 Status: later
@@ -100,8 +107,14 @@ Status: later
 Actor: owner
 
 ## J-26  One board serves several projects
-Status: later
+Status: in
 Actor: owner
+
+The owner creates a project in the console by naming it and giving its
+repository. The board makes the project's own tokens and shows them once. A
+token made for a project sees and changes that project only; the owner sees
+every project and switches between them in the console. One judge serves every
+project. A board that held one project before keeps it as its first project.
 
 ## J-27  The judge runs on a separate machine with more compute
 Status: in
@@ -114,3 +127,22 @@ is private; the token is never stored with the repository or shown in any
 output. It keeps working when the board
 restarts. In the console the owner sees when the judge last checked in, and is
 warned when handed-in work is waiting and the judge has gone quiet.
+
+## J-28  An overseer session watches a project and drafts answers for the owner
+Status: in
+Actor: owner
+
+The owner keeps one long agent session as the project's overseer. It waits
+until a card opens, looks into it, and attaches the answer it recommends with
+its reasons, so the owner decides with one press. It may edit and publish the
+spec. When the owner allows it for the project, it answers cards itself. The
+owner sees a list of everything the overseer did for them.
+
+## J-29  Every check runs in a fresh sandbox made from the project's own setup
+Status: in
+Actor: owner
+
+The judge does not need the project's tools installed. Each handed-in commit is
+checked in a new sandbox prepared by the setup commands the project lists, and
+the sandbox is thrown away afterwards. The sandbox never holds the judge's
+token or any other secret, so the code being checked cannot record a verdict.

@@ -41,7 +41,7 @@ variables of EN-301; other lines are ignored. A variable set in the environment
 wins over the file. A missing file is the same as an empty one.
 
 ## EN-303  Skill bundle
-Uses: EN-301, EN-302, G-5
+Uses: EN-301, EN-302, G-5, G-18
 
 The skill bundle is a folder named `fig` holding two files:
 
@@ -59,7 +59,13 @@ The skill bundle is a folder named `fig` holding two files:
   stops; only a line that is exactly `nothing to claim` means to stop at once
   and tell the person; the rules for test targets and build
   targets of `AGENTS.md`; when and how to `ask` and to `submit --dispute`; and
-  `show` and `status` for reading. Every command is written as
+  `show` and `status` for reading. A last section is for a session the person
+  makes the project's overseer, with the overseer token: it runs
+  `inbox --wait 1800` again and again; for each card it looks into the code, the
+  spec and the board, then runs `draft` with its reasons, or `answer` when the
+  person has let it answer for them; when a card shows that the spec is wrong it
+  edits the spec, runs `spec lint` and publishes with `sync`; it never claims or
+  submits work. Every command is written as
   `python3 <this folder>/scripts/fig.pyz <command>`.
 - `scripts/fig.pyz`: a Python zip application holding every `fig` command
   except `fig board`. It runs on Python 3.11 or newer with nothing else

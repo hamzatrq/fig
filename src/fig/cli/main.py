@@ -23,7 +23,11 @@ COMMANDS = {
     "init": "fig.client.cli",
     "whoami": "fig.client.cli",
     "skill": "fig.client.cli",
+    "inbox": "fig.client.cli",
+    "draft": "fig.client.cli",
+    "answer": "fig.client.cli",
     "judge": "fig.judge.cli",
+    "launch": "fig.launcher.cli",
 }
 
 USAGE = """usage: fig <command> [options]
@@ -34,7 +38,9 @@ USAGE = """usage: fig <command> [options]
   show | status              read an item, read project status
   init | whoami              save the board settings, see what this session holds
   skill install              set a project up for agent sessions
+  inbox | draft | answer     the overseer's view of the cards
   judge                      check handed-in work and record verdicts
+  launch                     start worker sessions in sandboxes
   board serve                start the board
 """
 

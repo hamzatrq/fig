@@ -1,0 +1,42 @@
+# launcher: data
+
+## EN-601  Launcher configuration
+Uses: EN-402, EN-301
+
+`fig launch --workdir DIR [--once] [--interval SECONDS]` reads from the
+environment:
+
+| Variable | Meaning |
+|---|---|
+| `FIG_BOARD_URL`, `FIG_TOKEN` | the board's address and the launcher token |
+| `RAILWAY_TOKEN`, `RAILWAY_ENVIRONMENT_ID`, `FIG_RAILWAY_API` | as for making sandboxes |
+| `FIG_MAX_SESSIONS` | the most running sessions per project and vendor; default 1 |
+| `FIG_SESSION_HOURS` | how long a session may run, in whole hours; default 3 |
+| `FIG_SANDBOX_DIR` | the directory in a sandbox that work happens under; default `/work` |
+
+A missing variable without a default, or a value of the wrong form, makes the
+command exit 2 with `error: CONFIG: <VARIABLE> is not set` or
+`error: CONFIG: <VARIABLE> is not valid` before it contacts the board. Board
+refusals and an unreachable board are reported as the client commands report
+them. The launcher uses only the Python standard library.
+
+## EN-602  A vendor's session in a sandbox
+Uses: EN-212, EN-213, EN-303, D-10
+
+Every session's sandbox gets these variables: `FIG_BOARD_URL`, `FIG_TOKEN` (the
+session token), `FIG_WORKER` and `FIG_VENDOR` (the session's), `GIT_AUTHOR_NAME`
+and `GIT_COMMITTER_NAME` (the worker name), `GIT_AUTHOR_EMAIL` and
+`GIT_COMMITTER_EMAIL` (`<worker>@fig.invalid`), and `FIG_GIT_TOKEN` (the
+`github` connection). Then, by vendor:
+
+| Vendor | Connection | Also given | Command |
+|---|---|---|---|
+| `anthropic` | `claude` | the variable `CLAUDE_CODE_OAUTH_TOKEN` set to the connection | `claude -p "<prompt>" --dangerously-skip-permissions` |
+| `openai` | `codex` | the file `~/.codex/auth.json` holding the connection, readable by its owner only | `codex exec --dangerously-bypass-approvals-and-sandbox "<prompt>"` |
+
+The prompt is: `You are a fig worker for this repository. Use the fig skill: run whoami, then claim a target, do the work, commit, push and submit, and keep going until claim says there is nothing to claim.`
+
+The project's repository is cloned at its `branch` into the directory `repo`
+under `FIG_SANDBOX_DIR` (default `/work`) of the sandbox, and git there is set up so that fetching and pushing to that address
+authenticate with user name `x-access-token` and `FIG_GIT_TOKEN` as password.
+The command runs in that directory.

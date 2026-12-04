@@ -31,7 +31,7 @@ a verdict becomes void.
 All times in the board's JSON are UTC in the form `2026-12-03T10:15:00Z`.
 
 ## EN-202  Card
-Uses: G-10
+Uses: G-10, G-18
 
 | Field | Meaning |
 |---|---|
@@ -47,8 +47,9 @@ Uses: G-10
 | `blocking` | whether work on the target waits for the answer |
 | `detail` | longer text behind the question, or `null` |
 | `answer` | key of the chosen option, or `null` while open |
-| `note` | the owner's note given with the answer, or `null` |
-| `answered_by` | `owner`, `budget`, or `null` while open |
+| `note` | the note given with the answer, or `null` |
+| `answered_by` | `owner`, `overseer`, `budget`, or `null` while open |
+| `draft` | the overseer's recommended answer, `{"option": <key>, "reasoning": <text>, "at": <time>}`, or `null` when it has drafted none |
 | `created_at`, `answered_at` | times; `answered_at` is `null` while open |
 
 ## EN-203  Submission
@@ -93,13 +94,15 @@ Worker names and vendor names are 1 to 64 characters from letters, digits,
 `_`, `.` and `-`.
 
 ## EN-206  Judge queue entry
-Uses: EN-203, G-9
+Uses: EN-203, EN-209, G-9
 
 One submission waiting for a verdict, as the judge receives it:
 
 | Field | Meaning |
 |---|---|
 | `submission` | submission ID |
+| `project` | ID of the project the submission belongs to |
+| `repo` | that project's repository address, or `null` when it has none |
 | `target`, `item`, `kind`, `module` | which target, of which item |
 | `commit` | commit ID to check |
 | `examples` | IDs of the examples that check the item, in natural order |
@@ -111,8 +114,8 @@ One submission waiting for a verdict, as the judge receives it:
 One line of the board's history: `{"at": <time>, "kind": <word>, "target": <target ID or null>, "text": <one sentence>}`.
 
 `kind` is one of `synced`, `claimed`, `submitted`, `passed`, `failed`,
-`escalated`, `resumed`, `reopened`, `asked`, `answered`, `expired`, `reset`,
-`removed`.
+`escalated`, `resumed`, `reopened`, `asked`, `answered`, `drafted`, `expired`,
+`reset`, `removed`, `started`, `ended`.
 
 ## EN-208  Automatic target events
 Uses: EN-201

@@ -1,0 +1,80 @@
+# board: contracts for connections and launched sessions
+
+## C-220  Connections
+Serves: J-21
+Uses: EN-212, EN-210, EN-205
+
+These endpoints act for the whole board.
+
+`GET /api/connections` — roles: `owner`, `launcher`. Answer 200
+`{"connections": [<connection>, ...]}` with `claude`, `codex` and `github`, in
+that order, whether set or not.
+
+`PUT /api/connections/<name>` — roles: `owner`, `launcher`. Request
+`{"value": "<text>"}`. The value replaces the earlier one and `updated_at`
+becomes now. Answer 200 `{"connection": <connection>}`.
+
+`DELETE /api/connections/<name>` — role: `owner`. The value is forgotten:
+`set` becomes false and `updated_at` now. Answer 200 `{"connection": <connection>}`.
+
+| Situation | Answer |
+|---|---|
+| The name is not one of the three | 404 `UNKNOWN_CONNECTION` |
+| `value` is missing, empty or longer than 20000 characters | 400 `BAD_REQUEST` |
+
+No answer to the owner's token, and no activity entry, ever contains a value.
+
+## C-221  What the launcher should start
+Serves: J-21
+Uses: C-220, C-222, EN-209, EN-213, R-201, EN-201
+
+`GET /api/launch` — role: `launcher`.
+
+Answer 200:
+
+```
+{"projects": [{"project": "<ID>", "repo": "<address>", "branch": "<name>",
+               "vendors": [{"vendor": "anthropic", "claimable": 2, "running": 0}]}]}
+```
+
+It lists every project whose `launch` is true and whose `repo` is not `null`, in
+order of creation. Its `vendors` hold `anthropic` when the `claude` connection
+is set and `openai` when the `codex` connection is set, in that order; a project
+with neither has an empty list.
+
+`claimable` is the number of the project's `ready` targets that the claim rule
+allows for a new worker of that vendor, one that holds nothing. `running` is
+the number of the project's running sessions of that vendor.
+
+## C-222  Start and end a session
+Serves: J-21
+Uses: EN-213, EN-210, EN-209, EN-207, C-202
+
+`POST /api/sessions` — role: `launcher`. Request
+`{"project": "<ID>", "vendor": "<anthropic or openai>", "hours": 3}`. `hours` is
+a whole number from 1 to 12, 3 when absent. An unknown project is refused with
+404 `UNKNOWN_PROJECT`, another vendor or hours with 400 `BAD_REQUEST`.
+
+The board makes the session and its token, and records an activity entry of
+kind `started` in the project. Answer 201
+`{"session": <session>, "token": "fig_..."}`.
+
+A session token is a `worker` token of the session's project that acts only as
+the session's worker: a request with it that names another `worker` or
+`vendor` is refused with 403 `FORBIDDEN`.
+
+`PATCH /api/sessions/<id>` — role: `launcher`. Request `{"sandbox": "<text>"}`.
+Answer 200 `{"session": <session>}`.
+
+`POST /api/sessions/<id>/end` — role: `launcher`. Request
+`{"exit_code": <whole number or null>, "tail": "<text or null>"}`; only the last
+4000 characters of `tail` are kept. The session ends now and its token stops
+working; an activity entry of kind `ended` is recorded in the project. Ending a
+session that has ended is refused with 409 `INVALID_STATE`. Answer 200
+`{"session": <session>}`.
+
+`GET /api/sessions` — roles: `owner`, `launcher`. Answer 200
+`{"sessions": [<session>, ...]}` in order of `id`; with `?running=true` only
+running sessions.
+
+An ID no session has is refused with 404 `UNKNOWN_SESSION`.

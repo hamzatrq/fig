@@ -34,7 +34,7 @@ Otherwise: refuse INVALID_STATE
 are described with the automatic target events.
 
 ## L-202  Card lifecycle
-Uses: EN-202, R-202
+Uses: EN-202, EN-209, EN-211, R-202
 States: open, answered
 Initial: open
 Otherwise: refuse ALREADY_ANSWERED
@@ -42,7 +42,10 @@ Otherwise: refuse ALREADY_ANSWERED
 | From | Event | Condition | To | Effect |
 |---|---|---|---|---|
 | open | owner answers | - | answered | `answer`, `note`, `answered_at` are set; `answered_by` is `owner` |
+| open | overseer answers | the project's `delegate` is true | answered | `answer`, `note`, `answered_at` are set; `answered_by` is `overseer`; an action is recorded |
+| open | overseer answers | the project's `delegate` is false | refuse NOT_DELEGATED | - |
 | open | budget answers | - | answered | `answer` is the recommended option; `answered_by` is `budget` |
+| open | overseer drafts | - | open | `draft` is set, replacing an earlier one |
 
 A card made as an assumption by the question rule goes through "budget
 answers" the moment it is created, so it is never seen open.

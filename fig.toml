@@ -11,3 +11,10 @@ collect_cmd = "python -m pytest --collect-only -q {files}"
 test_cmd = "python -m pytest -q {files}"
 checks = ["python -m pytest -q tests/unit"]
 timeout_seconds = 1800
+# Prepares a fresh sandbox when the judge runs with --sandbox (C-407). The
+# tests import fig from src/, so only the dependencies are installed here.
+setup = [
+  "command -v python >/dev/null || ln -s \"$(command -v python3)\" /usr/local/bin/python",
+  "python3 -m pip install --quiet --break-system-packages fastapi uvicorn pytest httpx playwright",
+  "python3 -m playwright install --with-deps chromium",
+]

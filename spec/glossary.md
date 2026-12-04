@@ -58,3 +58,21 @@ A label for one published version of the spec, normally the git commit ID.
 ## G-16  In scope
 A journey is in scope when its status is `in`. A buildable item is in scope when
 it serves at least one journey that is in scope.
+
+## G-17  Project
+One product being built: its repository, its published spec and everything the
+board holds about that spec. One board can hold several projects.
+
+## G-18  Overseer
+A long-running agent session that watches one project for the owner: it looks
+into cards, drafts answers and maintains the spec.
+
+## G-19  Sandbox
+A fresh Linux machine made on demand, used for one job and then destroyed.
+
+## G-20  Session
+A worker the launcher started in a sandbox, from its start until it ends.
+
+## G-21  Connection
+A secret that lets fig use one of the owner's accounts: their Claude or Codex
+subscription, or GitHub.

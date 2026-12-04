@@ -13,6 +13,7 @@ commit it is checking:
 | `test_cmd` | `python -m pytest -q {files}` | runs test files |
 | `checks` | empty list | further commands every build must pass |
 | `timeout_seconds` | 900 | longest time one command may run |
+| `setup` | empty list | commands, in order, that prepare a new sandbox for the commands above; used only when the judge runs them in sandboxes |
 
 A missing file or setting means the default. A file that is not valid TOML, or a
 setting of the wrong type, cannot be read as settings. Commands run through the shell with

@@ -13,20 +13,24 @@ other value is refused with 400 `BAD_REQUEST`.
 `GET /api/cards/<id>` answers 200 `{"card": <card>}`, or 404 `UNKNOWN_CARD`.
 
 ## C-208  Answer a card
-Serves: J-5, J-6
-Uses: C-207, C-205, EN-201, EN-202, EN-205, L-201, L-202
+Serves: J-5, J-6, J-28
+Uses: C-207, C-205, EN-201, EN-202, EN-205, EN-210, L-201, L-202
 
-`POST /api/cards/<id>/answer` — role: `owner`.
+`POST /api/cards/<id>/answer` — roles: `owner`, `overseer`.
 
-Request: `{"option": "<key>", "note": "<text>"}`. `note` is optional.
+Request: `{"option": "<key>", "note": "<text>"}`. `note` is optional for the
+owner. The overseer must give it, 1 to 2000 characters saying why, otherwise 400
+`BAD_REQUEST`.
 
 | Situation | Answer |
 |---|---|
 | No card has that ID | 404 `UNKNOWN_CARD` |
 | The card is already answered | 409 `ALREADY_ANSWERED` |
 | `option` is not one of the card's keys | 400 `BAD_OPTION` |
+| The overseer answers and the project's `delegate` is false | 403 `NOT_DELEGATED` |
 
-Otherwise "owner answers" happens to the card. Then, only if the card has a
+Otherwise "owner answers", or for the overseer "overseer answers", happens to
+the card. Then, only if the card has a
 target and that target is now in the state named in this table (the state alone
 decides; other cards about the same target are not looked at):
 
@@ -111,8 +115,8 @@ Uses: EN-205
 Every other endpoint follows the table of roles, tokens and errors.
 
 ## C-213  Command: start the board
-Serves: J-2
-Uses: C-212, EN-204, D-2, D-4
+Serves: J-2, J-26
+Uses: C-212, EN-204, EN-209, EN-210, D-2, D-4
 
 `fig board serve [--host HOST] [--port PORT]` — defaults `127.0.0.1` and `8000`.
 
@@ -122,6 +126,8 @@ environment:
 | Variable | Meaning |
 |---|---|
 | `FIG_OWNER_TOKEN`, `FIG_AUTHOR_TOKEN`, `FIG_WORKER_TOKEN`, `FIG_RUNNER_TOKEN` | the four secrets; all required and all different |
+| `FIG_LAUNCHER_TOKEN` | the launcher's secret; optional, and different from the other four when set |
+| `FIG_PROJECT` | the ID of the first project when the board makes it; default `main` |
 | `FIG_DB` | path of the database file; default `fig.db` |
 | `FIG_ATTEMPT_BUDGET`, `FIG_LEASE_MINUTES`, `FIG_QUESTION_BUDGET` | whole numbers overriding the settings of the same name |
 | `FIG_REQUIRE_DIFFERENT_VENDOR` | `true` or `false` |
