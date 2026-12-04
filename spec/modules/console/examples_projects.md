@@ -120,7 +120,7 @@ Uses: G-62
 
 Given the launcher started session 1 of `cafe` for `anthropic`
 When the owner opens `/p/cafe/settings`
-Then the page shows "Running now: claude-1"
+Then under "Workers" the page shows "claude-1 (Claude), ends Dec 4, 2026, 13:00 UTC"
 And `/p/main/settings` shows "No sessions running."
 
 ## E-544  Moving through the stages

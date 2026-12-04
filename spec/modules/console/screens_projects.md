@@ -2,7 +2,7 @@
 
 ## S-503  Project overview
 Serves: J-7, J-23, J-30, J-31, J-33
-Uses: EN-501, EN-502, I-501, I-502, C-209, C-210, C-215, C-224, C-226, C-227, C-228, C-232, EN-207
+Uses: EN-501, EN-502, I-501, I-502, C-209, C-210, C-215, C-224, C-226, C-227, C-228, C-232, C-244
 
 Address `/p/<id>`, the tab "Overview": how the project is going.
 
@@ -46,19 +46,28 @@ Then these `h2` sections:
   word>: <start date> to <end date>", or "<stage word>: since <start date>"
   for the current one.
 
-The header's "Pause", "Resume" and "Step back" act as on every project page.
+The header's "Pause", "Resume", "Step back" and "Tell the overseer" act as on
+every project page.
 
 ## S-511  Project settings
-Serves: J-21, J-26, J-28, J-23
-Uses: EN-501, I-501, I-502, C-215, C-216, C-222, C-228, C-238, EN-213
+Serves: J-21, J-26, J-28, J-23, J-31
+Uses: EN-501, EN-505, I-501, I-502, C-215, C-216, C-222, C-228, C-238, C-243, EN-213
 
 Address `/p/<id>/settings`, the tab "Settings". Each change is saved when made
 and the page shows the status "Saved."
 
-"Workers": a switch "Start sessions when there is work" (`launch`); the line
-"Running now: <worker names>" for the project's running sessions, or "No
-sessions running."; the line "How many run at once is set for the whole board."
-with a link "Board settings" to `/settings`.
+"Workers": a switch "Start sessions when there is work" (`launch`); then each
+running session of the project as "<worker> (<vendor>), ends <time>" with a
+button "Stop <worker>", or the line "No sessions running."; then the line "How
+many run at once is set for the whole board." with a link "Board settings" to
+`/settings`.
+
+"Stop <worker>" opens a dialog "Stop <worker>?" saying "Its work goes back to
+ready." with the buttons "Stop session" and "Cancel". "Stop session" asks the
+board to stop the session and shows the status "Stopping <worker>."; a session
+whose stop was asked for shows "Stopping" in place of the button. When the
+session has ended already, the page shows the alert "<worker> has already
+ended."
 
 "Overseer": a switch "Overseer may answer for me" (`delegate`) with the line
 "What it answers is listed under Done for you in the inbox."
@@ -75,11 +84,7 @@ values and a button "Save". An empty "Repository" saves no repository. When the
 board refuses, the page shows the alert "Check the fields."
 
 "Tokens": buttons "New author token", "New worker token" and "New overseer
-token". Each opens a dialog named "Make a new <role> token?" saying "The old
-one stops working at once." with buttons "Make a new token" and "Cancel". A
-token made is shown under "<Role> token" with "Shown once. Copy it now.", a
-button shown as "Copy" and named "Copy <role> token", and a button "Done";
-after "Done" it is never shown again.
+token", each making a token of the project shown once.
 
 ## S-512  New project
 Serves: J-26, J-36

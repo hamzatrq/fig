@@ -49,6 +49,10 @@ project:
 - a session token: a `worker` token made for one session, which stops working
   when the session ends or its time is up.
 
+The owner may have the board make the `runner` or the `launcher` token. The
+board then keeps only its SHA-256, and the token set for that role in the
+board's environment, and any the board made for it before, stop working.
+
 An `overseer` token may do everything an `author` token may in its project. A
 project token used on an endpoint that acts for the whole board is refused with
 403 `FORBIDDEN`, except an `overseer` token on the endpoints for themes of
@@ -114,5 +118,6 @@ Uses: EN-209, EN-210, G-20
 | `exit_code` | the session's exit code, or `null` |
 | `tail` | the last 4000 characters of its output, or `null` |
 | `review` | the ID of the step-back review the session was started for, or `null` |
+| `stop_requested_at` | time the owner asked for the session to be stopped, or `null` |
 
 A session is running while `ended_at` is `null` and `ends_at` is later than now.

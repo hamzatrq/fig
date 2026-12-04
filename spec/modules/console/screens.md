@@ -118,8 +118,8 @@ and while connected "Remove". Help lines:
 | GitHub | Paste a token that can read and push your projects' repositories. |
 
 "Sessions at once": number fields "Claude sessions at once" and "Codex sessions
-at once" (limits `anthropic` and `openai`), 0 to 10, with buttons "Fewer Claude
-sessions" and "More Claude sessions" (likewise Codex), disabled at the ends.
+at once" (`limits`), 0 to 10, with buttons "Fewer Claude sessions" and "More
+Claude sessions" (likewise Codex), disabled at the ends.
 
 "Notifications": a group each for "Phone (ntfy)" and "Slack", saying "Set,
 updated <date>" or "Not set", with a hidden-text field "ntfy topic address" or
@@ -130,9 +130,9 @@ verified" (`journey`), "A whole project is verified" (`project`), "The judge
 has gone quiet with work waiting" (`judge_quiet`), "A step-back review has
 proposals" (`proposals`).
 
-"Step-back reviews": a number field "Start a review when targets take longer
-by (%)" (`review_slowdown`) and "Save"; outside 10 to 500 nothing is sent and
-the field is marked with "Choose a number from 10 to 500."
+"Step-back reviews": a field "Start a review when targets take longer by (%)"
+(`review_slowdown`) and "Save"; outside 10 to 500 nothing is sent and the field
+is marked with "Choose a number from 10 to 500."
 
 "fig's own project": a select "Reports about fig go to" with "Nowhere yet"
 (`null`) and each project's name.

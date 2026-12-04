@@ -181,7 +181,7 @@ them. `total` is the number of matching entries and `pages` is ceil(`total` ÷
 
 ## C-241  Overview of every project
 Serves: J-7, J-30
-Uses: C-224, C-214, EN-202, EN-209, EN-205, C-201, C-202, C-203, C-205, C-206, C-215
+Uses: C-224, C-214, EN-202, EN-209, EN-213, EN-219, EN-222, EN-205, C-201, C-202, C-203, C-205, C-206, C-215, C-222, C-232, C-236
 
 `GET /api/overview` — role: `owner`. It acts for the whole board.
 
@@ -190,7 +190,7 @@ Answer 200:
 ```
 {"projects": [{"project": <project>, "targets_total": 6, "targets_verified": 2,
                "verified_today": 1, "cards_open": 1, "cumulative": [0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 1, 2],
-               "likely": "2026-12-09"}],
+               "likely": "2026-12-09", "sessions_running": 1, "proposals_open": 2, "draft": false}],
  "cards_open": 1, "judge": {"seen_at": <time or null>, "waiting_since": <time or null>}}
 ```
 
@@ -198,7 +198,10 @@ Answer 200:
 project's progress over 14 days: `targets_total`, `targets_verified` and
 `likely` are those of the progress; `verified_today` is the `verified` of today;
 `cumulative` is the 14 values of `total_verified`, oldest first. `cards_open`
-counts the project's open cards.
+counts the project's open cards. `sessions_running` counts its running
+sessions, those started for a review included. `proposals_open` counts the
+proposals of its step-back reviews in state `new`. `draft` is true when the
+project has a draft.
 
 The top-level `cards_open` counts the open cards of every project. `judge` holds
 `seen_at` and `waiting_since` as the judge's check-in gives them.

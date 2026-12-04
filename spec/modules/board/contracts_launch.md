@@ -27,7 +27,7 @@ The launcher removes them from a session's `tail` before sending it.
 
 ## C-221  What the launcher should start
 Serves: J-21, J-31, J-33
-Uses: C-216, C-220, C-222, C-228, C-229, C-232, EN-201, EN-209, EN-213, EN-218, EN-224, R-201
+Uses: C-216, C-220, C-222, C-228, C-229, C-232, C-243, EN-201, EN-209, EN-213, EN-218, EN-224, R-201
 
 `GET /api/launch` — role: `launcher`.
 
@@ -36,7 +36,8 @@ Answer 200:
 ```
 {"projects": [{"project": "<ID>", "repo": "<address>", "branch": "<name>",
                "vendors": [{"vendor": "anthropic", "claimable": 2, "running": 0, "limit": 1}],
-               "reviews": [4]}]}
+               "reviews": [4]}],
+ "stop": [7]}
 ```
 
 It lists every project whose `launch` is true, whose `paused` is false and whose
@@ -56,9 +57,13 @@ counted and are started whatever the limit.
 `reviews` lists, in order of ID, the IDs of the project's step-back reviews in
 state `open`; it is empty when there are none.
 
+`stop` lists, in order of ID, the IDs of every session of any project whose
+`stop_requested_at` is set and whose `ended_at` is `null`, whether or not its
+project is listed; it is empty when there are none.
+
 ## C-222  Start and end a session
-Serves: J-21, J-33
-Uses: EN-213, EN-210, EN-209, EN-207, EN-218, C-202, C-232
+Serves: J-21, J-31, J-33
+Uses: EN-213, EN-210, EN-209, EN-207, EN-218, C-202, C-203, C-205, C-206, C-209, C-232, C-243
 
 `POST /api/sessions` — role: `launcher`. Request
 `{"project": "<ID>", "vendor": "<anthropic or openai>", "hours": 3}`. `hours` is
@@ -86,6 +91,11 @@ Answer 200 `{"session": <session>}`.
 working; an activity entry of kind `ended` is recorded in the project. Ending a
 session that has ended is refused with 409 `INVALID_STATE`. Answer 200
 `{"session": <session>}`.
+
+When the session ended has a `stop_requested_at`, "lease expired" happens at
+once to the target its worker holds in `claimed`: the target is `ready` again,
+with its `attempts` unchanged. A target the worker holds in `waiting` stays
+there until the owner answers.
 
 `GET /api/sessions` — roles: `owner`, `launcher`. Answer 200
 `{"sessions": [<session>, ...]}` in order of `id`; with `?running=true` only
