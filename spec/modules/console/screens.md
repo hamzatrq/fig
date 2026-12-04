@@ -44,46 +44,52 @@ one was typed, and shows the status "Step-back reviews started in <n>
 projects.", or "Every project already has one open." when none was opened.
 
 ## S-502  Inbox
-Serves: J-5, J-6, J-7, J-28
-Uses: EN-501, I-501, I-502, C-207, C-208, C-219, C-215, C-216, C-218, EN-202, EN-211
+Serves: J-5, J-6, J-7, J-28, J-23, J-33
+Uses: EN-501, I-501, I-502, C-207, C-208, C-219, C-215, C-216, C-218, C-232, C-236, EN-202, EN-211, EN-219, EN-222
 
-Address `/inbox`. Shows the cards of every project and lets the owner answer
-them.
+Address `/inbox`.
 
 Under the `h1` "Inbox": a group "Project" of toggle buttons, "All projects (N)"
-and one per project "<name> (N)", with N its open cards, of which exactly one is
-pressed (`aria-pressed`); and a select "Kind" with "Every kind", "Questions",
+and one per project "<name> (N)", with N its open cards, exactly one pressed;
+and a select "Kind" with "Every kind", "Questions",
 "Stuck" and "Disagreements". The pressed project is kept in the address as
-`?project=<id>`; at first it is "All projects".
+`?project=<id>`; at first it is "All projects". The kind applies to open cards
+only; every section follows the project.
 
-Open cards of the chosen project (or all) and kind come first, lowest card ID
-first. Each is an `article` named by its `h2`, the question, with:
+Open cards come first, lowest card ID first, each an `article` named by its
+`h2`, the question, with:
 
 1. its kind word, its project's name, "card <id>" and, when it has a target,
    a link named by the target ID to that item's page;
 2. "Would change if: <flip>" when it has a flip;
-3. "Overseer suggests: <label of the drafted option>" and the draft's reasoning
-   when it has a draft;
-4. a button "Details" when it has a detail; the detail, preformatted, is hidden
-   until it is pressed and hidden again by a second press (`aria-expanded`
-   follows);
+3. "Overseer suggests: <label of the drafted option>" and the reasoning, when
+   drafted;
+4. with a detail, a button "Details" that shows and hides it, preformatted and
+   hidden at first;
 5. a field "Note (optional)";
 6. one button per option, named by its label alone; the recommended option's
    button is followed by the text "Recommended", which describes it
    (`aria-describedby`).
 
-An option button answers the card with that option, and the note when one was
-typed. The card leaves the open cards without a reload and the page shows the
-status "Answered card <id>: <label>." When the card was answered already, the
-page shows the alert "Someone answered this card already." and the card leaves.
+An option button answers the card with it and the note, if typed. The card
+leaves without a reload and the page shows the status
+"Answered card <id>: <label>.", or the alert "Someone answered this card
+already." when it was answered already. With no open card to show, the page
+says "Nothing needs you right now."
 
-With no open card to show, the page says "Nothing needs you right now."
+Then these `h2` sections, each shown only when it has something:
 
-Below, for the chosen project (or all) whatever the kind, each shown only when
-it has something:
-
-- "Answered": cards the owner answered, last answered first, at most 20, each
-  with its question and "You chose: <label>";
+- "Proposals": proposals in state `new`, oldest first, each an `article` named
+  by its `h3`, the title, with its project's name, "Effort: <Small, Medium or
+  Large>", "Problem: <problem>", "Change: <change>", "Gain: <gain>", a field
+  "Note (optional)" and buttons "Accept" and "Decline", named "Accept <title>"
+  and "Decline <title>". They decide it with the note and show the status
+  "Accepted: <title>." or "Declined: <title>."; it then leaves.
+- "Drafts to publish": per project with a draft, a link "Draft of <name>" to
+  `/p/<id>/product?draft=1` and "Saved <time>: <a> added, <c> changed, <r>
+  removed".
+- "Answered": the 20 cards the owner answered last, last first, each with its
+  question and "You chose: <label>";
 - "Assumptions made for you": cards of kind `assumption`, highest ID first,
   each with its question and "Assumed: <label>";
 - "Done for you": the actions, last recorded first, each with its project's

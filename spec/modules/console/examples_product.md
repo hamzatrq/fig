@@ -255,7 +255,16 @@ Checks: S-515
 Uses: G-65
 
 Given `cafe` is in `detail` with no published spec, and its overseer saved the shop spec with pictures as a draft
-When the owner opens `/p/cafe/product` and presses `Move to later: J-1 Shopper places an order`
+When the owner opens `/p/cafe/product` and presses `Move to later: J-2 Shopper cancels an order`
 Then the page announces "Added to the draft. Publish it under Draft."
 And the region "Draft" says "19 added, 0 changed, 0 removed." as part of its first line and has no switch "Show the draft"
-And in the list "Journeys" `J-1` reads "Later" and "New in the draft"
+And in the list "Journeys" `J-2` reads "Later" and "New in the draft"
+
+## E-1044  A move the spec cannot take is refused
+Checks: S-515
+Uses: G-65
+
+Given `main` has the shop spec with pictures published and no draft, so `C-3`, which serves only `J-3`, is checked by no example
+When the owner opens `/p/main/product` and presses `Move to in: J-3 Shopper earns loyalty points`
+Then the page shows the alert "The board refused that. Nothing was changed."
+And there is no region "Draft", and `J-3` still reads "Later"
