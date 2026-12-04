@@ -7,6 +7,16 @@ import sqlite3
 from contextlib import contextmanager
 
 _SCHEMA = """
+CREATE TABLE IF NOT EXISTS projects (
+    seq INTEGER PRIMARY KEY AUTOINCREMENT,
+    id TEXT UNIQUE NOT NULL,
+    name TEXT NOT NULL,
+    repo TEXT,
+    branch TEXT NOT NULL DEFAULT 'main',
+    delegate INTEGER NOT NULL DEFAULT 0,
+    launch INTEGER NOT NULL DEFAULT 0,
+    created_at TEXT NOT NULL
+);
 CREATE TABLE IF NOT EXISTS meta (key TEXT PRIMARY KEY, value TEXT NOT NULL);
 CREATE TABLE IF NOT EXISTS targets (
     id TEXT PRIMARY KEY, position INTEGER NOT NULL, item TEXT NOT NULL, kind TEXT NOT NULL,
@@ -30,6 +40,18 @@ CREATE TABLE IF NOT EXISTS activity (
 _TARGET_JSON = ("deps", "feedback", "locks")
 _CARD_COLUMNS = ("kind", "status", "target", "worker", "question", "options", "recommended",
                  "flip", "blocking", "detail", "created_at")
+
+
+def _project(row: sqlite3.Row) -> dict:
+    return {
+        "id": row["id"],
+        "name": row["name"],
+        "repo": row["repo"],
+        "branch": row["branch"],
+        "delegate": bool(row["delegate"]),
+        "launch": bool(row["launch"]),
+        "created_at": row["created_at"],
+    }
 
 
 def _target(row: sqlite3.Row) -> dict:
@@ -68,6 +90,23 @@ class Store:
             self._db.execute("ROLLBACK")
             raise
         self._db.execute("COMMIT")
+
+    # ---- projects --------------------------------------------------------
+
+    def projects(self) -> list[dict]:
+        rows = self._db.execute("SELECT * FROM projects ORDER BY seq").fetchall()
+        return [_project(row) for row in rows]
+
+    def ensure_first_project(self, project_id: str, now: str) -> dict:
+        existing = self.projects()
+        if existing:
+            return existing[0]
+        self._db.execute(
+            "INSERT INTO projects (id, name, repo, branch, delegate, launch, created_at)"
+            " VALUES (?, ?, NULL, 'main', 0, 0, ?)",
+            (project_id, project_id, now),
+        )
+        return self.projects()[0]
 
     # ---- meta ------------------------------------------------------------
 

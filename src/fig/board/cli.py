@@ -3,12 +3,14 @@
 from __future__ import annotations
 
 import os
+import re
 import sys
 
 ROLE_VARIABLES = {"owner": "FIG_OWNER_TOKEN", "author": "FIG_AUTHOR_TOKEN",
                   "worker": "FIG_WORKER_TOKEN", "runner": "FIG_RUNNER_TOKEN"}
 NUMBER_SETTINGS = {"FIG_ATTEMPT_BUDGET": "attempt_budget", "FIG_LEASE_MINUTES": "lease_minutes",
                    "FIG_QUESTION_BUDGET": "question_budget"}
+PROJECT_ID_FORM = re.compile(r"^[a-z][a-z0-9-]{1,39}$")
 USAGE = "usage: fig board serve [--host HOST] [--port PORT]\n"
 
 
@@ -18,12 +20,16 @@ class ConfigError(Exception):
 
 def read_tokens(env: dict) -> dict:
     tokens = {}
+    variables = dict(ROLE_VARIABLES)
     for role, variable in ROLE_VARIABLES.items():
         if not env.get(variable):
             raise ConfigError(f"{variable} is required.")
         tokens[role] = env[variable]
-    for role, variable in ROLE_VARIABLES.items():
-        clash = next((v for r, v in ROLE_VARIABLES.items() if r != role and tokens[r] == tokens[role]), None)
+    if env.get("FIG_LAUNCHER_TOKEN"):
+        tokens["launcher"] = env["FIG_LAUNCHER_TOKEN"]
+        variables["launcher"] = "FIG_LAUNCHER_TOKEN"
+    for role, variable in variables.items():
+        clash = next((v for r, v in variables.items() if r != role and tokens[r] == tokens[role]), None)
         if clash:
             raise ConfigError(f"{variable} and {clash} must differ.")
     return tokens
@@ -41,6 +47,11 @@ def read_config(env: dict) -> dict:
         if flag not in ("true", "false"):
             raise ConfigError("FIG_REQUIRE_DIFFERENT_VENDOR must be true or false.")
         config["require_different_vendor"] = flag == "true"
+    if "FIG_PROJECT" in env:
+        project = env["FIG_PROJECT"]
+        if not PROJECT_ID_FORM.match(project):
+            raise ConfigError("FIG_PROJECT must be 2 to 40 lower-case letters, digits and -, starting with a letter.")
+        config["project"] = project
     return config
 
 

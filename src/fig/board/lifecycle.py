@@ -24,12 +24,13 @@ def format_time(moment: datetime) -> str:
 
 @dataclass(frozen=True)
 class Settings:
-    """The board settings of EN-204."""
+    """The board settings of EN-204 and EN-209."""
 
     attempt_budget: int = 3
     lease_minutes: int = 60
     question_budget: int = 20
     require_different_vendor: bool = True
+    project: str = "main"
 
 
 def claim_rule(target: dict, vendor: str, store: Store, settings: Settings, worker: str) -> str | None:

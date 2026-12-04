@@ -20,8 +20,9 @@ from fig.board.lifecycle import Settings
 INDEX = Path(__file__).parent / "static" / "index.html"
 NAME_FORM = re.compile(r"^[A-Za-z0-9_.-]{1,64}$")
 ALL_ROLES = ("owner", "author", "worker", "runner")
+ALL_ROLES_WITH_LAUNCHER = ("owner", "author", "worker", "runner", "launcher")
 SETTING_TYPES = {"attempt_budget": int, "lease_minutes": int, "question_budget": int,
-                 "require_different_vendor": bool}
+                 "require_different_vendor": bool, "project": str}
 
 
 def bad_request(message: str) -> Refusal:
@@ -186,6 +187,10 @@ def create_app(db_path: str, tokens: dict, config: dict | None = None,
     @app.get("/api/targets", dependencies=[role(*ALL_ROLES)])
     def targets(state: str | None = None, module: str | None = None, worker: str | None = None):
         return board.targets(state=state, module=module, worker=worker)
+
+    @app.get("/api/projects", dependencies=[role(*ALL_ROLES_WITH_LAUNCHER)])
+    def projects():
+        return board.projects()
 
     @app.get("/api/items/{item_id}", dependencies=[role(*ALL_ROLES)])
     def item(item_id: str):

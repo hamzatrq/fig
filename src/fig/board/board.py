@@ -52,6 +52,12 @@ class Board:
         self.now = ""
         files = self.store.get_meta("files")
         self.spec = Spec(json.loads(files)) if files else None
+        with self._lock, self.store.transaction():
+            self.store.ensure_first_project(self.settings.project, format_time(self._clock()))
+
+    @atomic
+    def projects(self) -> dict:
+        return {"projects": self.store.projects()}
 
     # ---- publishing ------------------------------------------------------
 
