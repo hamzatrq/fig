@@ -24,9 +24,9 @@ And after pressing "Show as table" a table with the columns "Day", "Verified" an
 ## E-532  Who works now and the latest results
 Checks: S-503
 
-Given the morning's work, then `amy` claimed `C-2.build` at 09:45
+Given the morning's work, then `oz` claimed `C-2.build` at 09:45
 When the owner opens `/p/main`
-Then under "Working now" the page shows a link "C-2.build" to `/p/main/item/C-2`, "In progress" and "amy (Claude)"
+Then under "Working now" the page shows a link `C-2.build` to `/p/main/item/C-2`, "In progress" and "oz (Codex)"
 And under "Latest results" it shows four rows "Pass", the first with `S-1.test`
 And under "Blocking the most" it shows "Nothing holds other work back."
 
@@ -44,7 +44,7 @@ Checks: S-503
 
 Given a fresh board
 When the owner opens `/p/main`
-Then the summary heading is "No spec has been published yet." and the header shows "No repository · main · revision nothing published"
+Then the summary heading is "No spec has been published yet." and the header shows "No repository · main · nothing published"
 And under "Stages" it shows "Building: since Dec 4, 2026"
 
 ## E-535  Pausing and resuming
@@ -92,7 +92,7 @@ Checks: S-511
 
 Given a board with the project `cafe`
 When the owner opens `/p/cafe/settings`, types `https://github.com/acme/cafe2` into "Repository" and `dev` into "Branch" and presses "Save"
-Then the board has `cafe` with that `repo` and `branch` `dev`, and the header reads "https://github.com/acme/cafe2 · dev · revision nothing published"
+Then the board has `cafe` with that `repo` and `branch` `dev`, and the header reads "https://github.com/acme/cafe2 · dev · nothing published"
 And after typing `git@github.com:acme/cafe.git` into "Repository" and pressing "Save" the page says "Check the fields." and the board's `repo` is unchanged
 And after emptying "Repository" and pressing "Save" the board has `repo` null
 

@@ -48,7 +48,7 @@ And the link "Projects" has `aria-current="page"` and there is no navigation "Ta
 ## E-504  The top bar and bottom tabs on a phone
 Checks: S-501
 
-Given the board of E-503
+Given the board of "The side navigation on a wide screen"
 When the owner opens `/` in a browser 390 CSS pixels wide
 Then there is no navigation "Board"; the select "Go to a project" has the options "All projects", "main", "cafe" and "New project"; and the navigation "Tabs" holds "Projects", "Inbox (1)", "Improve" and "Settings", each at least 44 by 44 pixels
 And choosing "cafe" in "Go to a project" loads `/p/cafe` with the `h1` "cafe"
@@ -99,7 +99,7 @@ And when the clock is at 10:11 and the page is reloaded it shows "Judge last che
 ## E-510  The projects page fits and is accessible
 Checks: S-501
 
-Given the board of E-503
+Given the board of "The side navigation on a wide screen"
 When the owner opens `/`
 Then it is checked as every page
 And with the keyboard alone, pressing Tab until the link "cafe" has a visible focus and pressing Enter loads `/p/cafe`
@@ -116,7 +116,7 @@ Checks: S-502
 
 Given `ann` holds `C-1.test` of `main` and asked a blocking question `Which fee applies to gift orders?` with options `a` "Standard fee" and `b` "No fee", recommending `a`, with flip `gift orders become common`; it is card 1
 When the owner opens `/inbox`
-Then an article with the heading "Which fee applies to gift orders?" shows "Question", "main", "card 1", a link "C-1.test" to `/p/main/item/C-1` and "Would change if: gift orders become common"
+Then an article with the heading "Which fee applies to gift orders?" shows "Question", "main", "card 1", a link `C-1.test` to `/p/main/item/C-1` and "Would change if: gift orders become common"
 And its button "Standard fee" carries "Recommended" and its button "No fee" does not
 And after typing `gifts ship free` into "Note (optional)" and pressing "No fee", a status region says "Answered card 1: No fee.", the page shows "Nothing needs you right now." and, under "Answered", "You chose: No fee"
 And the board has card 1 answered with `b` and note `gifts ship free`, and `C-1.test` is `claimed`
@@ -142,7 +142,7 @@ And there is no heading "Answered"
 ## E-515  Cards from every project, filtered by project
 Checks: S-502
 
-Given the shop spec is published in `main` and in `cafe`; in `main`, `ann` asked a simple question (card 1); in `cafe`, its worker `amy` asked a simple question (card 2)
+Given the shop spec is published in `main` and in `cafe`; in `main`, `ann` asked a simple question (card 1); in `cafe`, its worker `amy` claimed `C-1.test` and asked a simple question (card 2)
 When the owner opens `/inbox`
 Then the group "Project" holds "All projects (2)", "main (1)" and "cafe (1)", "All projects (2)" is pressed, and card 1 comes before card 2
 And after pressing "cafe (1)" the address is `/inbox?project=cafe` and only card 2 is shown, also after a reload
@@ -150,7 +150,7 @@ And after pressing "cafe (1)" the address is `/inbox?project=cafe` and only card
 ## E-516  Filtering by kind
 Checks: S-502
 
-Given in `main` `ann` asked a simple question (card 1) and `oz` disputed `C-1.build` after `ann` verified `C-1.test` (card 2)
+Given in `main` `ann` verified `C-1.test`, claimed `C-2.test` and asked a simple question (card 1), and `oz` claimed `C-1.build` and disputed it (card 2)
 When the owner opens `/inbox` and chooses "Stuck" in "Kind"
 Then only card 2 is shown
 And after choosing "Questions" only card 1 is shown
@@ -190,7 +190,7 @@ And the page shows none of `{`, `Traceback`, `undefined`, `null` or `NetworkErro
 ## E-521  The inbox fits and is accessible
 Checks: S-502
 
-Given an open simple question about `C-1.test` with a flip and a detail-free card
+Given `ann` holds `C-1.test` and asked a simple question about it
 When the owner opens `/inbox`
 Then it is checked as every page, and every option button is at least 44 by 44 pixels
 And with the keyboard alone, Tab reaches "Note (optional)" and then the option buttons, and Enter on "Standard fee" answers the card

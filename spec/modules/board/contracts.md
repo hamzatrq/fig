@@ -1,8 +1,8 @@
 # board: contracts
 
 ## C-201  Publish a spec
-Serves: J-2
-Uses: C-101, C-103, EN-201, EN-205, EN-207, L-201, G-15
+Serves: J-2, J-23, J-39
+Uses: C-101, C-103, EN-201, EN-205, EN-207, EN-223, L-201, L-205, G-15
 
 `POST /api/spec` — roles: `author`, `owner`.
 
@@ -15,16 +15,19 @@ Request:
 `revision` and `files` are required and not empty. `limits` is optional and
 overrides the size limits for this spec; absent settings keep their defaults.
 
-The board checks the files exactly as C-101 checks a directory holding them.
-With findings it changes nothing and answers 422:
+First the project's stage decides, as "publish" in the project stage lifecycle
+says: a project in `discover` or `shape` is refused with 409
+`NOT_READY_TO_BUILD` and nothing changes. Then the board checks the files
+exactly as C-101 checks a directory holding them. With findings it changes
+nothing and answers 422:
 
 ```
 {"error": "SPEC_INVALID", "message": "...", "findings": [<finding>, ...]}
 ```
 
-Without findings the published spec replaces the previous one as a whole, and
-the board compares the target definitions C-103 would list with the targets it
-has:
+Without findings the published spec takes the place of the previous one as a
+whole. The board then compares the target definitions C-103 would list with the
+targets it has:
 
 | Target | What happens |
 |---|---|
@@ -41,6 +44,10 @@ Answer 200:
 
 `created`, `changed` and `removed` list target IDs in natural order; `unchanged`
 is a count.
+
+Every accepted publish adds a revision record to the project. A project in
+`detail` moves to `building`, and an activity entry of kind `staged` is
+recorded.
 
 ## C-202  Claim a target
 Serves: J-3, J-31
@@ -163,8 +170,8 @@ Answer 200:
 {"target": <target>, "submission": <submission>, "unblocked": ["<target ID>", ...], "card": <card or null>}
 ```
 
-`submission` is the submission after the verdict. `unblocked` lists, in natural order, the targets that became `ready` because of
-this verdict.
+`submission` is the submission after the verdict. `unblocked` lists, in
+natural order, the targets that became `ready` because of this verdict.
 
 ## C-206  Ask the owner a question
 Serves: J-6

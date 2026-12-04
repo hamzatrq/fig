@@ -10,8 +10,7 @@ every route below loads directly.
 Until the browser holds a token the board accepts as the owner's, every route
 shows only a field "Board token" and a button "Connect". Any other token gives
 "That token was not accepted." An accepted token is kept in the browser; a
-reload does not ask again. Requests about one project name it with the query
-parameter `project`.
+reload does not ask again.
 
 | Route | Page and its `h1` |
 |---|---|
@@ -38,7 +37,8 @@ page's link has `aria-current="page"`.
 
 Every project page starts with its header: a breadcrumb "Projects / <name>";
 the `h1`; the line "<repository> · <branch> · revision <revision>", with "No
-repository" and "nothing published" for what is absent; the stage word, and
+repository" for no repository and "nothing published" for the last part before
+any publish; the stage word, and
 "Paused" while paused; a button "Pause" (or "Resume" while paused) and a button
 "Step back". Then a navigation landmark "Project" links the tabs "Overview",
 "Product", "Work", "Blockers", "Analytics", "Agent feedback", "Reports",

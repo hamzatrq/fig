@@ -51,7 +51,8 @@ Uses: EN-501, I-501, I-502, C-227
 
 At `/p/<id>/activity`: the project's activity, the last recorded first. A
 select "Kind" ("Every kind", then the kinds below in that order), a field
-"Target" applied when Enter is pressed in it, and the line "<total> entries".
+"Target" applied when Enter is pressed in it, and the line "<total> entries"
+("1 entry" for one).
 
 A table with the columns "When", "Kind", "Target" (a link to the target's item,
 or "–") and "What happened" (the entry's text). 20 rows a page, or 50 or 100 as
@@ -109,8 +110,8 @@ Uses: EN-501, I-501, I-502, C-233
 
 At `/improve`, for the whole board, from the themes and the feedback about fig
 of every project (C-233). Under the `h1` the line "What agents say about fig
-itself, gathered from every project", then the figures "<n> feedback about
-fig", "<n> open themes" and "<n> sent to fig".
+itself, gathered from every project", then the figures "Feedback about fig:
+<n>", "Open themes: <n>" and "Sent to fig: <n>" (themes sent).
 
 Sections, each with an `h2`:
 

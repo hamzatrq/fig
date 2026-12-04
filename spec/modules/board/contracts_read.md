@@ -13,8 +13,8 @@ other value is refused with 400 `BAD_REQUEST`.
 `GET /api/cards/<id>` answers 200 `{"card": <card>}`, or 404 `UNKNOWN_CARD`.
 
 ## C-208  Answer a card
-Serves: J-5, J-6, J-28
-Uses: C-207, C-205, EN-201, EN-202, EN-205, EN-210, R-203, L-201, L-202
+Serves: J-5, J-6, J-28, J-37
+Uses: C-207, C-205, EN-201, EN-202, EN-205, EN-210, EN-221, R-203, L-201, L-202
 
 `POST /api/cards/<id>/answer` — roles: `owner`, `overseer`.
 
@@ -40,8 +40,14 @@ decides; other cards about the same target are not looked at):
 | escalation | `escalated` | `resume` | "owner resumes" |
 | escalation | `escalated` | `reopen_tests` | "owner reopens tests" |
 
-Answer 200: `{"card": <card>, "target": <target or null>}`, where `target` is
-the card's target after the answer.
+A card of kind `disagreement` moves no target. Answered with `change_spec`, it
+makes a report of kind `correction` in the project, with title
+`The code disagrees with <item ID>`, where the item is the card's target's
+item, the card's `detail` as text, and the card as source.
+
+Answer 200: `{"card": <card>, "target": <target or null>, "report": <report or null>}`,
+where `target` is the card's target after the answer and `report` the report
+the answer made.
 
 ## C-209  Coverage and status
 Serves: J-7
