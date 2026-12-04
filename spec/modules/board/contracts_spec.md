@@ -2,7 +2,7 @@
 
 ## C-235  Read the spec as items
 Serves: J-35, J-23
-Uses: EN-101, EN-102, EN-106, EN-109, EN-222, EN-205, R-203
+Uses: EN-101, EN-102, EN-106, EN-109, EN-222, EN-205, R-103, R-203
 
 `GET /api/spec` — all project roles. It acts on one project.
 
@@ -16,7 +16,12 @@ A spec item is:
 | `links` | the item's links, in the order its metadata gives them |
 | `table` | the rows of the item's first table, each an object from column name to cell, with `null` for a cell that has no value; `null` when the item has no table |
 | `flow` | for a journey with a flow table, its rows, each `{"step": <label>, "actor": <text>, "does": <text>, "item": <ID or null>, "next": [<label>, ...]}`, where `next` is empty for `-`; otherwise `null` |
+| `initial` | for a lifecycle, its initial state: the value of its `Initial`, or the first name in its `States` when it has none; otherwise `null` |
 | `change` | only with `draft=true`: `added`, `changed`, `removed` or `same` |
+
+In the `table` of a lifecycle, a row whose `To` begins with `refuse ` is a
+refusal: the event is refused with the code that follows, and the state does
+not change. Every other row moves from its `From` to its `To`.
 
 Without `draft`, or with `draft=false`, the items are those of the published
 spec; when there is none the answer is 404 `NO_SPEC`.

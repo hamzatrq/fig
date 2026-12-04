@@ -16,15 +16,15 @@ On success it prints
 `synced <revision>: <items> items, <c> created, <ch> changed, <r> removed, <u> unchanged`
 and exits 0. After it, for each removed target that is a test target, in the
 board's order, it prints
-`Delete the tests of removed item <item ID>: <test_dir>/test_<slug>*.py`, where
-`test_dir` is the judge setting of that name read from the same project
-settings file (default `tests/spec`) and the slug is the judge's slug of the
-item.
+`Delete the tests of removed item <item ID>: <test_dir>/test_<slug>.py and <test_dir>/test_<slug>_*.py`,
+the item's test files by the judge's naming, where `test_dir` is the judge
+setting of that name read from the same project settings file (default
+`tests/spec`) and the slug is the judge's slug of the item.
 
 When the board answers `SPEC_INVALID` it prints one line per finding in the form
 C-201's findings have under `fig spec lint`, namely
-`<file>:<line> <CODE> <item ID or -> <message>`, then `findings: <N>`, and
-exits 1.
+`<file>:<line> <CODE> <item ID or -> <message>`, then `findings: <N>`, prints
+nothing on standard error, and exits 1.
 
 A missing `DIR` is a usage error.
 

@@ -186,15 +186,17 @@ Actor: worker
 At any moment an agent can tell the board what slowed it down or what it would
 change, in the spec, in the project's setup, in its tools or in fig itself.
 Every session ends with a short retrospective on the work it did. The owner
-reads them per project, marks each as noted, sent on or dismissed, and sees
-which complaints come up again and again.
+reads them per project, sees how many there are on each topic, and marks each
+as noted, sent on or dismissed; complaints about fig itself from every project
+are grouped into themes.
 
 ## J-33  A step-back review looks for faster ways to get the work done
 Status: in
 Actor: owner
 
 When the owner asks, or when work starts taking clearly longer than it did, a
-fresh session with no target of its own looks at how the project is going: the
+fresh session with no target of its own (started by the launcher in a project it
+runs, or else taken by the overseer) looks at how the project is going: the
 numbers, the blockers, the agents' complaints, the setup and the spec. It may
 propose anything that would get the work done faster, however far out of the
 current way of working: a change to the spec, the checks, the setup, the
@@ -258,16 +260,17 @@ The spec is changed where it says something, not by adding items that override
 older ones, so an agent never reads two versions of one fact. The checker
 refuses wording that points at what another item used to say. The board keeps
 what each revision added, changed and removed, so the history is there without
-being in the spec. When an item is removed, the author is told which test files
-to delete with it.
+being in the spec. When an item is removed, whoever publishes from the command
+line is told which test files to delete with it, and the console names the
+removed items when the owner publishes a draft.
 
 ## J-40  Agents use the board through typed tools and wait without polling
 Status: in
 Actor: worker
 
 An agent session can use the board through tools its vendor's agent knows how
-to call, with typed inputs and outputs, instead of reading command output. For
-waiting, until work is free, a card opens or the owner answers, it runs one
+to call, with inputs checked against a schema and answers as data, instead of
+reading command output. For waiting, until work is free, a card opens or the owner answers, it runs one
 command in the background that returns when the thing happened.
 
 ## J-41  Owner hears about what needs them without watching the console

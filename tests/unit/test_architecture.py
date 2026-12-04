@@ -38,4 +38,6 @@ def test_dispatcher_names_every_command():
 
     assert set(COMMANDS) == {"spec", "board", "sync", "claim", "submit", "ask", "show", "status",
                              "init", "whoami", "skill", "judge",
-                             "inbox", "draft", "answer", "launch"}
+                             "inbox", "draft", "answer", "launch",
+                             "wait", "mcp", "feedback", "retro", "report", "reports",
+                             "review", "themes", "theme", "stage", "adopt"}

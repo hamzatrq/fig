@@ -2,7 +2,7 @@
 
 ## C-201  Publish a spec
 Serves: J-2, J-23, J-39
-Uses: C-101, C-103, EN-201, EN-205, EN-207, EN-223, L-201, L-205, G-15
+Uses: C-101, C-103, C-215, C-237, C-238, EN-201, EN-205, EN-207, EN-223, L-201, L-205, G-15
 
 `POST /api/spec` — roles: `author`, `owner`.
 
@@ -51,7 +51,7 @@ recorded.
 
 ## C-202  Claim a target
 Serves: J-3, J-31
-Uses: C-201, EN-104, EN-201, EN-204, EN-205, EN-209, EN-215, L-201, R-201, I-201, G-5
+Uses: C-201, C-228, EN-104, EN-201, EN-204, EN-205, EN-209, EN-215, L-201, R-201, I-201, G-5
 
 `POST /api/claims` — role: `worker`.
 

@@ -2,7 +2,7 @@
 
 ## C-601  Command: run the launcher
 Serves: J-21
-Uses: EN-601, C-221, C-222, C-220, C-229
+Uses: EN-601, C-221, C-222, C-220, C-229, C-602
 
 `fig launch --workdir DIR [--once] [--interval SECONDS]`
 
@@ -10,7 +10,7 @@ The launcher works in rounds. In each round it first looks after the sessions
 it already started, then reads what to start: for each listed project
 and vendor, in the order listed, when `running` is below both `claimable` and
 `limit`, it starts one session and prints `started <worker> for <project>`.
-Sessions of a vendor it started earlier in the same round, for other projects,
+Worker sessions of a vendor it started earlier in the same round, for other projects,
 are taken off that vendor's `limit`. The owner sets each vendor's limit in the
 owner settings; the launcher has no limit of its own.
 
@@ -29,7 +29,7 @@ round.
 
 ## C-602  One session from start to end
 Serves: J-21
-Uses: C-601, C-222, C-220, EN-402, EN-403, EN-602, EN-401
+Uses: EN-601, C-222, C-220, EN-402, EN-403, EN-602, EN-401
 
 To start a session the launcher:
 

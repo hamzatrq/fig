@@ -2,7 +2,7 @@
 
 ## C-223  Read a target's history
 Serves: J-7, J-30
-Uses: EN-214, EN-205, R-203
+Uses: EN-214, EN-205, R-203, C-201, C-202, C-203, C-205
 
 `GET /api/history` — roles: `owner`, `author`, `worker`, `overseer`.
 
@@ -15,7 +15,7 @@ Without `target` the answer holds the project's last 500 entries, oldest first.
 
 ## C-224  Progress and pace
 Serves: J-30
-Uses: EN-214, EN-201, EN-205, R-203
+Uses: EN-214, EN-201, EN-205, R-203, C-201, C-202, C-203, C-205
 
 `GET /api/progress` — roles: `owner`, `author`, `worker`, `overseer`.
 
@@ -44,12 +44,13 @@ entry by the end of that day has `to` `verified`.
 `targets_total` counts the project's targets and `targets_verified` those in
 `verified`.
 
-`pace`: `per_day` is the number verified on the last 7 days, today included,
-divided by 7, given to one decimal. With remaining = `targets_total` −
-`targets_verified`, and computed with the exact fraction, not the rounded one:
-`days_left` is ceil(remaining ÷ per_day) and `likely` is today plus `days_left`
-days; `earliest` and `latest` are worked out the same way with per_day × 1.3 and
-per_day × 0.7. Dates are `YYYY-MM-DD`. When per_day is 0, all five are null.
+`pace`: with n the number verified on the last 7 days, today included, and
+rem = `targets_total` − `targets_verified`: `per_day` is n ÷ 7 to one decimal;
+`days_left` is ceil(7 × rem ÷ n) and `likely` is today plus `days_left` days;
+`earliest` is today plus ceil(70 × rem ÷ (13 × n)) days and `latest` today plus
+ceil(10 × rem ÷ n) days, so per_day × 1.3 and per_day × 0.7. Each ceil is of
+the exact quotient of whole numbers. Dates are `YYYY-MM-DD`. When n is 0, all
+five are null.
 
 `cycle` has one entry for each day of `days`, in the same order. Each entry into
 `verified` on that day has a cycle time: the hours from the target's last entry
@@ -61,7 +62,7 @@ ceil(0.9 × count) when sorted from shortest, to one decimal; both are null when
 
 ## C-225  Quality of the work
 Serves: J-30
-Uses: C-224, EN-201, EN-202, EN-203, EN-214, EN-205, R-203
+Uses: C-224, EN-201, EN-202, EN-203, EN-214, EN-205, R-203, C-201, C-202, C-203, C-205, C-206, C-208, C-218
 
 `GET /api/quality` — roles: `owner`, `author`, `worker`, `overseer`. Everything
 counts the whole life of the project. Figures are rounded half up.
@@ -78,8 +79,8 @@ Answer 200:
 ```
 
 A first attempt is a submission that made its target's `attempts` 1. `first_try`
-has a key for every vendor whose workers handed in a first attempt that got a
-verdict: `handed_in` counts those first attempts and `first_try` those that
+has a key, in alphabetical order, for every vendor whose workers handed in a
+first attempt that got a verdict: `handed_in` counts those first attempts and `first_try` those that
 passed.
 
 `attempts` counts the targets in `verified` by their `attempts`, with a key for
@@ -105,7 +106,7 @@ entry and a stay still going counted to now, in hours to one decimal.
 
 ## C-226  Where the time goes and what holds work back
 Serves: J-30
-Uses: EN-201, EN-203, EN-214, EN-205, R-203
+Uses: EN-201, EN-203, EN-214, EN-205, R-203, C-201, C-202, C-203, C-205
 
 `GET /api/blockers` — roles: `owner`, `author`, `worker`, `overseer`.
 
@@ -120,7 +121,7 @@ Answer 200:
 {"days": 7,
  "stages": [{"stage": "worker", "hours": 12.5, "hours_before": 8.0}, ...],
  "setup": {"verdicts": 4, "setup_seconds": 300, "checks_seconds": 120, "tests_seconds": 600},
- "blockers": [{"target": "C-1.build", "state": "claimed", "holds": 2, "worker": "oz", "since": "2026-12-03T10:00:00Z"}],
+ "blockers": [{"target": "C-1.build", "state": "claimed", "holds": 2, "worker": "oz", "vendor": "openai", "since": "2026-12-03T10:00:00Z"}],
  "chain": ["C-1.test", "C-1.build", "C-2.build"],
  "builds_waiting": {"anthropic": 1},
  "failures": {"TESTS_FAILED": 2, "none": 1}}
@@ -147,7 +148,7 @@ A target holds another when the other has it in its `deps`, directly or through
 targets in between. `blockers` lists at most 10 targets not in `verified` that
 hold at least one target not in `verified`: `holds` is how many such targets it
 holds, most first, then in the order of targets (natural order of their items,
-test target first). `since` is the `at` of the target's latest history entry, or
+test target first). `worker` and `vendor` are the target's; `since` is the `at` of the target's latest history entry, or
 null when it has none.
 
 `chain` is the longest list of targets not in `verified` in which each target
@@ -163,7 +164,7 @@ under the key `none` for those without one.
 
 ## C-227  Read the activity page by page
 Serves: J-30
-Uses: EN-207, EN-205, R-203
+Uses: EN-207, EN-205, R-203, C-201, C-202, C-228
 
 `GET /api/activity` — roles: `owner`, `author`, `worker`, `overseer`.
 
@@ -180,7 +181,7 @@ them. `total` is the number of matching entries and `pages` is ceil(`total` ÷
 
 ## C-241  Overview of every project
 Serves: J-7, J-30
-Uses: C-224, C-214, EN-202, EN-209, EN-205
+Uses: C-224, C-214, EN-202, EN-209, EN-205, C-201, C-202, C-203, C-205, C-206, C-215
 
 `GET /api/overview` — role: `owner`. It acts for the whole board.
 

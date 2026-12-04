@@ -14,7 +14,7 @@ other value is refused with 400 `BAD_REQUEST`.
 
 ## C-208  Answer a card
 Serves: J-5, J-6, J-28, J-37
-Uses: C-207, C-205, EN-201, EN-202, EN-205, EN-210, EN-221, R-203, L-201, L-202
+Uses: C-207, C-205, C-215, C-234, C-240, EN-201, EN-202, EN-205, EN-210, EN-221, R-203, L-201, L-202
 
 `POST /api/cards/<id>/answer` — roles: `owner`, `overseer`.
 

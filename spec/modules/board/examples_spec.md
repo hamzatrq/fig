@@ -1,6 +1,9 @@
 # board: examples for reading the spec, drafts, changes and stages
 
-The cast of `examples_publish.md` and `examples_projects.md` is used. The
+## G-53  The changed shop spec
+Uses: G-40, G-41
+
+The cast of G-40 and G-41 is used. The
 board's clock is a fake clock; a time without a date is on 2026-12-03, in UTC.
 "The idea project `cafe`" is the project `cafe` made by the owner with `origin`
 `idea`. "The changed shop spec" is the shop spec with one word changed in the
@@ -9,6 +12,7 @@ body of `C-2`, without `S-1` and `E-4`, and with a contract `C-4` that serves
 
 ## E-770  A project still being discovered refuses a publish
 Checks: C-201
+Uses: G-53
 
 Given the idea project `cafe`
 When `cafe`'s author publishes the shop spec as `r1`
@@ -17,6 +21,7 @@ And `cafe`'s status has `revision` null and `/api/changes?project=cafe` has `tot
 
 ## E-771  The first publish in Detail starts the building
 Checks: C-201
+Uses: G-53
 
 Given the idea project `cafe`, moved to `shape` at 10:00 and to `detail` at 11:00
 When `cafe`'s author publishes the shop spec as `r1` at 12:00
@@ -26,6 +31,7 @@ And `cafe`'s status's `recent` holds an entry of kind `staged`
 
 ## E-772  Every accepted publish is recorded
 Checks: C-237
+Uses: G-53
 
 Given a fresh board where the author published the shop spec as `r1` at 10:00
 When the author publishes the changed shop spec as `r2` at 11:00, then a spec with a dangling link as `r3`, and a worker token reads `/api/changes`
@@ -35,6 +41,7 @@ And the second has `revision` `r1`, `changed` and `removed` empty, and all 16 it
 
 ## E-773  Reading the records page by page
 Checks: C-237
+Uses: G-53
 
 Given the shop spec was published as `r1`, `r2` and `r3`, in that order
 When the owner reads `/api/changes?size=2&page=2`, then `/api/changes?page=0`
@@ -43,15 +50,18 @@ And the second answer is 400 `BAD_REQUEST`
 
 ## E-775  The published spec as items
 Checks: C-235
+Uses: G-53
 
 Given a board with the shop spec published as `r1`
 When a worker token reads `/api/spec`
 Then the answer has `revision` `r1` and 16 items in natural order, the first `J-1`
 And the item `C-2` has `kind` `contract`, `module` `orders`, `links` holding `J-2`, `C-1` and `L-1`, and no `change`
-And the `table` of `L-1` is a list of objects with the keys `From`, `Event`, `Condition`, `To` and `Effect`, and the `table` and `flow` of `G-1` are null
+And the `table` of `L-1` is a list of objects with the keys `From`, `Event`, `Condition`, `To` and `Effect`, whose last row has `To` `refuse TOO_LATE`
+And `L-1` has `initial` `draft`, and the `table`, `flow` and `initial` of `G-1` are null
 
 ## E-776  A journey's flow
 Checks: C-235
+Uses: G-53
 
 Given the shop spec where `J-1` holds a flow table with the rows `a | owner | places an order | C-1 | b` and `b | owner | sees the order | S-1 | -`, published as `r1`
 When the owner reads `/api/spec`
@@ -60,6 +70,7 @@ And the `flow` of `J-2` is null
 
 ## E-777  Nothing to read
 Checks: C-235
+Uses: G-53
 
 Given the project `cafe` with no spec and no draft
 When the owner reads `/api/spec?project=cafe`, `/api/spec?project=cafe&draft=true` and `/api/spec?draft=yes`
@@ -67,6 +78,7 @@ Then the answers are 404 `NO_SPEC`, 404 `NO_DRAFT` and 400 `BAD_REQUEST`
 
 ## E-778  A draft read against the published spec
 Checks: C-235
+Uses: G-53
 
 Given a board with the shop spec published as `r1`, and the changed shop spec saved as the draft
 When the owner reads `/api/spec?draft=true`
@@ -75,6 +87,7 @@ And `C-2` has `change` `changed`; `C-4` and `E-5` have `added`; `S-1` and `E-4` 
 
 ## E-780  Saving a draft publishes nothing
 Checks: C-236
+Uses: G-53
 
 Given a board with the shop spec published as `r1`
 When the author saves the shop spec with one word changed in the body of `C-2` as a draft with `note` `Gift fee`
@@ -84,6 +97,7 @@ And the status's `recent` starts with an entry of kind `draft_saved`
 
 ## E-781  A draft with findings is refused
 Checks: C-236
+Uses: G-53
 
 Given a board with the shop spec published as `r1`
 When the author saves as a draft the shop spec with `EN-9` added to the `Uses` of `C-1`, and a worker token saves the shop spec as a draft
@@ -92,6 +106,7 @@ And `/api/draft` answers `{"draft": null}`
 
 ## E-782  The owner publishes the draft
 Checks: C-236
+Uses: G-53
 
 Given a board with the shop spec published as `r1` and the changed shop spec saved as the draft by the overseer
 When the owner publishes the draft as `r2`, and then again as `r3`
@@ -101,6 +116,7 @@ And the second answer is 404 `NO_DRAFT`
 
 ## E-783  A draft can be saved before building, but not published
 Checks: C-236
+Uses: G-53
 
 Given the idea project `cafe`
 When `cafe`'s overseer saves the shop spec as a draft, and the owner publishes `cafe`'s draft as `r1`
@@ -109,6 +125,7 @@ And the second is 409 `NOT_READY_TO_BUILD`, and `cafe` still has the draft
 
 ## E-784  Throwing a draft away
 Checks: C-236
+Uses: G-53
 
 Given a board with the shop spec published as `r1` and a draft saved
 When a worker token deletes the draft, the overseer deletes it, and the overseer deletes it again
@@ -117,6 +134,7 @@ And `/api/draft` answers `{"draft": null}`
 
 ## E-785  A publish request leaves the draft alone
 Checks: C-236
+Uses: G-53
 
 Given a board with the shop spec published as `r1` and the changed shop spec saved as the draft
 When the author publishes the shop spec as `r2`
@@ -124,6 +142,7 @@ Then `/api/draft` still answers the draft, with `changed` `["C-2"]`
 
 ## E-787  Moving a project through its stages
 Checks: C-238
+Uses: G-53
 
 Given the idea project `cafe`, made at 09:00
 When `cafe`'s overseer moves it to `shape` at 10:00, and the owner moves it to `detail` at 11:00 and to `building` at 12:00
@@ -133,6 +152,7 @@ And `cafe`'s status's `recent` starts with an entry of kind `staged`
 
 ## E-788  Moves that are refused
 Checks: C-238
+Uses: G-53
 
 Given the idea project `cafe`, in `discover`, and `main` in `building`
 When the owner moves `cafe` to `detail`; to `discover`; moves `main` to `shape`; moves `tea` to `shape`; `main`'s overseer moves `cafe` to `shape`; and `cafe`'s worker token moves `cafe` to `shape`

@@ -1,6 +1,9 @@
 # console: examples for the Product tab
 
-The cast of the board examples is used, with the first project `main` and the
+## G-65  The shop spec with pictures
+Uses: G-40, G-41, G-48
+
+The cast of G-40 and G-41 is used, with the first project `main` and the
 project `cafe`. "The owner opens P" means: a browser connected with the owner
 token loads the address P of a running board. Times are the board clock's.
 
@@ -21,8 +24,8 @@ token loads the address P of a running board. Times are the board clock's.
   `name`, `member` for `EN-2`.
 - Decision `D-1  Fees come from one table` has `Status: assumed` and the
   paragraphs "Chosen: one delivery fee table for every order." and "Because:
-  the owner changes fees often."; decision `D-2  Orders can be cancelled for
-  one hour` has `Status: confirmed`.
+  the owner changes fees often."; decision
+  `D-2  Orders can be cancelled for one hour` has `Status: confirmed`.
 
 It has 19 items. "The refund draft" is the shop spec with pictures where the
 body of `C-2` gains a sentence and a contract `C-4  Refund an order`, serving
@@ -30,6 +33,7 @@ body of `C-2` gains a sentence and a contract `C-4  Refund an order`, serving
 
 ## E-980  The sections of the Product tab
 Checks: S-514
+Uses: G-65
 
 Given a board where `main` has the shop spec with pictures published
 When the owner opens `/p/main/product`
@@ -39,6 +43,7 @@ And the list "Stages" holds only "Building · now"
 
 ## E-981  The stages of a project that started from an idea
 Checks: S-514
+Uses: G-65
 
 Given the owner made `cafe` with `origin` `idea` on 2026-12-01 at 10:00, and its overseer moved it to `shape` on 2026-12-02 at 10:00 and to `detail` on 2026-12-03 at 10:00
 When the owner opens `/p/cafe/product`
@@ -47,6 +52,7 @@ And only "Detail · now" has `aria-current="step"`
 
 ## E-982  Nothing to draw yet
 Checks: S-514
+Uses: G-65
 
 Given `cafe` was made with `origin` `idea` and has no published spec and no draft
 When the owner opens `/p/cafe/product`
@@ -55,6 +61,7 @@ And there is no region "Draft"
 
 ## E-983  A first draft is drawn before anything is published
 Checks: S-514
+Uses: G-65
 
 Given `cafe` is in `detail` with no published spec, and at 2026-12-04 10:00 its overseer saved the shop spec with pictures as a draft with the note `First journeys`
 When the owner opens `/p/cafe/product`
@@ -64,6 +71,7 @@ And after pressing "Show as text" under the map, the row for `J-1` and `C-1` sho
 
 ## E-984  Showing and hiding a draft
 Checks: S-514
+Uses: G-65
 
 Given `main` has the shop spec with pictures published as `r1` and its overseer saved the refund draft
 When the owner opens `/p/main/product`, presses "Show as text" and turns on "Show the draft"
@@ -73,6 +81,7 @@ And after turning "Show the draft" off the table has no row for `C-4`
 
 ## E-985  Publishing the draft from the page
 Checks: S-514
+Uses: G-65
 
 Given `cafe` is in `detail` with no published spec, and at 2026-12-04 10:00 its overseer saved the shop spec with pictures as a draft
 When the owner opens `/p/cafe/product` at 10:30 and presses "Publish the draft" without changing the field "Revision"
@@ -82,6 +91,7 @@ And `GET /api/draft?project=cafe` answers `{"draft": null}` and the newest recor
 
 ## E-986  Publishing too early is refused
 Checks: S-514
+Uses: G-65
 
 Given `cafe` is in `shape` and its overseer saved the shop spec with pictures as a draft
 When the owner opens `/p/cafe/product` and presses "Publish the draft"
@@ -90,6 +100,7 @@ And `GET /api/draft?project=cafe` still answers the draft, and `GET /api/changes
 
 ## E-987  A new draft appears without a reload
 Checks: S-514
+Uses: G-65
 
 Given the owner has `/p/main/product` open, `main` has the shop spec with pictures published and no draft
 When the overseer of `main` saves the refund draft
@@ -97,6 +108,7 @@ Then within 15 seconds the region "Draft" says "2 added, 1 changed, 0 removed." 
 
 ## E-988  How the journeys reach the code
 Checks: S-515
+Uses: G-65
 
 Given `main` has the shop spec with pictures published, `ann` verified `C-1.test` and `C-1.build`, and `oz` holds `C-2.test`
 When the owner opens `/p/main/product` and presses "Show as text"
@@ -106,6 +118,7 @@ And after pressing "Show as picture" the box of `J-1` reads "2/4", the box of `C
 
 ## E-989  Selecting a journey and then an item
 Checks: S-515
+Uses: G-65
 
 Given `main` has the shop spec with pictures published and `ann` verified `C-1.test` and `C-1.build`
 When the owner opens `/p/main/product?select=J-1`
@@ -114,14 +127,28 @@ And after pressing `C-1` in the panel the address holds `select=C-1` and the pan
 
 ## E-990  The screens of the spec
 Checks: S-515
+Uses: G-65
 
 Given `main` has the shop spec with pictures published
 When the owner opens `/p/main/product/screens`
 Then there is one entry, headed "Order page", with `S-1`, `Serves: J-1, J-2` and `Uses: C-1`
 And pressing `J-2` there opens `/p/main/product/map?select=J-2`
 
+## E-996  Moving and zooming the map
+Checks: S-515
+Uses: G-65
+
+Given `main` has the shop spec with pictures published and a browser window 1280 by 800 CSS pixels
+When the owner opens `/p/main/product`
+Then the bounding box of the map's diagram lies inside the bounding box of its canvas
+And after pressing "Zoom in" the diagram's bounding box is wider than before, and after pressing "Zoom out" it is narrower than after "Zoom in"
+And after pressing "Fit" the diagram's bounding box lies inside the canvas's again
+And after focusing the canvas and pressing the right arrow key the diagram's bounding box has moved sideways
+And after pressing "Full screen" the canvas is 1280 by 800 and the button reads "Close"; after pressing "Close" the canvas is smaller again and the button reads "Full screen"
+
 ## E-991  A journey's flow
 Checks: S-516
+Uses: G-65
 
 Given `main` has the shop spec with pictures published
 When the owner opens `/p/main/product/flows`
@@ -131,6 +158,7 @@ And after pressing "Show as text" the table rows are `1`, "shopper", "Opens the 
 
 ## E-992  From a flow to its items and its spec text
 Checks: S-516
+Uses: G-65
 
 Given `main` has the shop spec with pictures published
 When the owner opens `/p/main/product/flows?journey=J-1` and opens the disclosure "The spec text this is drawn from"
@@ -139,6 +167,7 @@ And after pressing "Show as text", pressing `C-1` in the table opens `/p/main/it
 
 ## E-993  A spec without flows
 Checks: S-516
+Uses: G-65
 
 Given `main` has the shop spec published
 When the owner opens `/p/main/product/flows`
@@ -146,6 +175,7 @@ Then the section says "No journey has a flow yet. The overseer writes one into e
 
 ## E-994  A lifecycle drawn without its refusals
 Checks: S-516
+Uses: G-65
 
 Given `main` has the shop spec published
 When the owner opens `/p/main/product/lifecycles` and presses "Show as text"
@@ -154,21 +184,17 @@ And the page shows neither `TOO_LATE` nor "From any state"
 
 ## E-995  The data and how it connects
 Checks: S-517
+Uses: G-65
 
 Given `main` has the shop spec with pictures published
 When the owner opens `/p/main/product/data` and presses "Show as text"
 Then under the heading "What the product keeps" the table rows are "Order", "number, lines, speed, state", "Shopper"; then "Shopper", "name, member", "Order"
-
-## E-996  Selecting an entity
-Checks: S-517
-
-Given `main` has the shop spec with pictures published
-When the owner opens `/p/main/product/data?entity=EN-2`
-Then the panel shows `EN-2`, "Shopper", "name" and "member", and "Connected to:" with a button "Order"
-And after pressing "Order" the address holds `entity=EN-1` and the panel shows "number"
+And after pressing "Shopper" in the table the address holds `entity=EN-2` and the panel shows `EN-2`, "Shopper", "name", "member" and "Connected to:" with a button "Order"
+And after pressing "Order" there the address holds `entity=EN-1` and the panel shows "number"
 
 ## E-997  What each revision changed
 Checks: S-517
+Uses: G-65
 
 Given `main` had the shop spec published as `r1` at 2026-12-04 10:00, then at 11:00 as `r2` with the body of `C-2` changed and `C-3` removed
 When the owner opens `/p/main/product/changes`
@@ -178,6 +204,7 @@ And the second entry shows "Revision r1" and "16 added, 0 changed, 0 removed"
 
 ## E-998  Decisions filtered by status
 Checks: S-517
+Uses: G-65
 
 Given `main` has the shop spec with pictures published
 When the owner opens `/p/main/product/decisions`
@@ -186,6 +213,7 @@ And after pressing "Assumed (1)" the address holds `status=assumed` and the only
 
 ## E-999  Searching the glossary
 Checks: S-517
+Uses: G-65
 
 Given `main` has the shop spec published
 When the owner opens `/p/main/product/glossary` and types `BASKET` into "Search the glossary"

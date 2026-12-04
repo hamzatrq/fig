@@ -26,6 +26,17 @@ COMMANDS = {
     "inbox": "fig.client.cli",
     "draft": "fig.client.cli",
     "answer": "fig.client.cli",
+    "wait": "fig.client.cli",
+    "mcp": "fig.client.cli",
+    "feedback": "fig.client.cli",
+    "retro": "fig.client.cli",
+    "report": "fig.client.cli",
+    "reports": "fig.client.cli",
+    "review": "fig.client.cli",
+    "themes": "fig.client.cli",
+    "theme": "fig.client.cli",
+    "stage": "fig.client.cli",
+    "adopt": "fig.client.cli",
     "judge": "fig.judge.cli",
     "launch": "fig.launcher.cli",
 }
@@ -39,6 +50,11 @@ USAGE = """usage: fig <command> [options]
   init | whoami              save the board settings, see what this session holds
   skill install              set a project up for agent sessions
   inbox | draft | answer     the overseer's view of the cards
+  wait | mcp                 wait for work or an answer; serve the board as tools
+  feedback | retro           say what got in the way; end a session's work
+  report | reports           report something; the overseer's list of reports
+  review | themes | theme    step-back reviews; feedback about fig
+  stage | adopt              move a project's stage; adopt existing code
   judge                      check handed-in work and record verdicts
   launch                     start worker sessions in sandboxes
   board serve                start the board

@@ -53,7 +53,7 @@ survive a restart. As JSON:
 
 | Field | Meaning | Default |
 |---|---|---|
-| `limits` | for each of `anthropic` and `openai`, how many launched sessions of that vendor may run at once over all projects: a whole number from 0 to 10 | 1 each |
+| `limits` | for each of `anthropic` and `openai`, how many launched worker sessions of that vendor may run at once over all projects: a whole number from 0 to 10; sessions started for a step-back review are not counted and are not limited | 1 each |
 | `channels` | for `ntfy` and `slack`, whether an address is set and when it was last set or removed | not set |
 | `events` | the notification events the owner wants, a list without repeats of `card`, `journey`, `project`, `judge_quiet` and `proposals`, always in that order | all five |
 | `fig_project` | the ID of fig's own project on this board, or `null` | `null` |

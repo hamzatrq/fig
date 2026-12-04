@@ -2,7 +2,7 @@
 
 ## C-239  Ways in and the end of adoption
 Serves: J-37
-Uses: EN-225, R-205, L-205, L-201, EN-209, EN-202, EN-205, EN-207, R-203
+Uses: EN-225, R-205, L-205, L-201, EN-202, EN-209, EN-205, EN-207, R-203, C-240, C-208, C-215
 
 These endpoints act on one project, in any stage.
 
@@ -21,8 +21,9 @@ refused with 404 `UNKNOWN_WAY`. Answer 200 with the remaining ways in, as above.
 
 ```
 {"stage": "adopting", "ways": [<way in>, ...],
- "areas": [{"area": "orders", "build_targets": 4, "verified": 2, "settled": 3, "share": 0.75}],
- "disagreements_open": 1, "ready": false, "missing": ["Disagreements open: 1."]}
+ "areas": [{"area": "orders", "build_targets": 4, "verified": 2, "settled": 3, "share": 0.75, "adopted": false}],
+ "disagreements_open": 1, "ready": false,
+ "missing": ["Area orders has 3 of 4 build targets settled.", "Disagreements open: 1."]}
 ```
 
 `ways` are in order of key and `areas` in order of name. `ready`, `missing`,
@@ -33,15 +34,17 @@ the areas and their figures are as the adoption gate gives them;
 project is not ready, the answer is 409 `NOT_READY` with `missing` in the body
 beside `error` and `message`, and nothing changes. Otherwise "adoption
 finished" happens to the project, an activity entry of kind `adopted` is
-recorded, and then "owner resumes" happens to every target that is `escalated`
-with its last `disagreement` card answered `after_adoption`, with that card's
-note as the owner's note. Answer 200
+recorded. Then every target that is `escalated` with its last `disagreement`
+card answered `after_adoption` goes through "owner resumes" of the target
+lifecycle: it becomes `ready` with `attempts` 0 and `worker` and `vendor`
+`null`, and that card's note, when it has one, joins its feedback as an owner's
+note. Answer 200
 `{"project": <project>, "resumed": ["<target ID>", ...]}`, the targets in
 natural order.
 
 ## C-240  Baseline checks and disagreements
 Serves: J-37
-Uses: R-201, L-201, EN-201, EN-202, EN-203, EN-206, EN-209, EN-205, EN-207, C-205, G-32
+Uses: R-201, L-201, L-205, EN-201, EN-202, EN-203, EN-206, EN-209, EN-205, EN-207, R-203, C-202, C-205, C-215, G-32
 
 While a project is in `adopting`, the claim rule refuses its build targets to
 every worker with `ADOPTING`. The judge checks them against the existing code
@@ -80,6 +83,14 @@ baseline check, then "dispute", which opens a card of kind `disagreement` with
 `change_spec` "The code is right: change the spec", `recommended`
 `change_spec`, `flip` null and the report as `detail`. The report becomes the
 target's `last_report` and an activity entry of kind `disagreed` is recorded.
+No submission is made, the target's `commit` stays `null`, and the result's
+`code` and `timing` are kept nowhere.
+
+A target verified by a baseline pass counts as verified wherever the board
+counts verified targets, in progress and in the notifications that a journey or
+the project is verified, except in these figures, which measure agents' work: the
+first-try and attempt figures of quality, the per-vendor counts of
+progress, and the slowdown check that opens reviews.
 
 Answer 200 `{"target": <target>, "unblocked": ["<target ID>", ...], "card": <card or null>}`,
 `unblocked` as a verdict gives it and `card` the disagreement card.

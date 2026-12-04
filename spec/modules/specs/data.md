@@ -71,8 +71,10 @@ other keys are strings. Keys are stored in lower case. A key that is absent from
 the item is absent from `meta`.
 
 The links of an item are the IDs in its `Serves`, `Uses` and `Checks`, and, for
-a journey, the IDs in the `Item` column of its flow tables (EN-109). Those flow
-links are never followed when a packet is built.
+a journey, the IDs of known kinds in the column whose header is `Item` of each
+of its flow tables (EN-109), whatever the form of the table. The column is
+found by its header, not by its position. Those flow links are checked like any
+other link, and are never followed when a packet is built.
 
 A mention is an ID of a known kind appearing as a whole word in the body,
 outside fenced code blocks and outside inline code written between backticks.
@@ -191,11 +193,12 @@ columns, in this order:
 | `Step` | a label for the step, unique in the table, such as `1` or `3a` |
 | `Actor` | who acts, in words |
 | `Does` | what they do, in words |
-| `Item` | the ID of the item that does it, or `-` when no item does |
-| `Next` | the labels of the steps that may follow, separated by commas, or `-` when the journey ends there |
+| `Item` | the ID, of a known kind, of the item that does it; `-` or empty when no item does |
+| `Next` | the labels of the steps that may follow, separated by commas; `-` or empty when the flow ends there |
 
-`Step`, `Actor` and `Does` always have a value. The journey starts at the first
-row. For example:
+`Step`, `Actor` and `Does` always have a value. Each label in `Next` is taken
+without the spaces around it and is never empty. The journey starts at the
+first row. For example:
 
 ```
 | Step | Actor | Does | Item | Next |

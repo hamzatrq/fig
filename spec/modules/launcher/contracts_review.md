@@ -2,7 +2,7 @@
 
 ## C-603  A session for each step-back review
 Serves: J-33
-Uses: C-601, C-602, C-221, C-222, C-232, EN-602
+Uses: C-601, C-602, C-221, C-222, C-229, C-232, EN-602
 
 In each round, after it has started worker sessions, the launcher starts review
 sessions: for each listed project, in the order listed, and for each review ID
@@ -12,7 +12,8 @@ running session the board lists already has that `review`.
 A review session is of the first vendor in the project's `vendors`, so
 `anthropic` when the `claude` connection is set and otherwise `openai`. A
 project whose `vendors` is empty gets no review session. Review sessions are
-started whatever the project's `claimable`, `running` and `limit` are.
+started whatever the project's `claimable`, `running` and `limit` are, and
+they are not counted in `running` or `limit`, which count worker sessions only.
 
 The launcher starts a review session as it starts a worker's session, with two
 differences:

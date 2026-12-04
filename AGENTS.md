@@ -36,6 +36,15 @@ Every contract (`C-…`) and screen (`S-…`) in the spec has two targets.
 Nothing is done because someone says so. A target is done when the judge ran
 the checks for it and recorded a pass.
 
+## Changing the spec
+
+Only the author and the overseer change `spec/`. A packet holds items only, never
+the loose lines at the top of a file, so the shared setup that examples rely on
+(the shop spec, the cast, a clock, a fake service) is a term (`G-…`) at the top
+of the examples file, and every example that relies on it lists it in `Uses`.
+Run `fig spec lint` before publishing; packets stay under the `packet_words`
+limit in `fig.toml`.
+
 ## Where code lives
 
 | Path | Holds | May import |
@@ -44,7 +53,7 @@ the checks for it and recorded a pass.
 | `src/fig/client/` | `fig sync`, `claim`, `submit`, `ask`, `show`, `status`, `init`, `whoami`, `skill` in `cli.py`; the skill text in `skill/SKILL.md` | standard library, `fig.specs` |
 | `src/fig/judge/` | `fig judge` in `cli.py` | standard library, `fig.specs`, `fig.client` |
 | `src/fig/board/` | the web application (`app.py` with `create_app`), `cli.py` for `fig board serve`, `static/` for the console | anything, including `fig.specs` |
-| `src/fig/cli/main.py` | the command dispatcher; do not change | standard library |
+| `src/fig/cli/main.py` | the command dispatcher; every command is already listed, do not change | standard library |
 | `console/` | the console, a React application in TypeScript (D-12); read `console/README.md` before working in it | its pinned npm packages only |
 
 Each module's `cli.py` exposes `main(argv: list[str]) -> int`. `argv` is the
@@ -73,5 +82,5 @@ npm --prefix console ci && npm --prefix console run verify
 Browser tests open the console's build in `src/fig/board/console/`; the
 `console_build` fixture makes it when it is missing or out of date. Use
 `axe_violations(page)` and `scrolls_sideways(page)` from `tests/conftest.py` for
-the accessibility and responsive checks, and `page_at(width, dark=..., touch=...)`
+the accessibility and responsive checks, and `page_at(width, dark=..., touch=..., reduced_motion=...)`
 for other sizes and the dark colour scheme.

@@ -2,7 +2,7 @@
 
 ## C-228  Pause, resume and move a target to the front
 Serves: J-31
-Uses: C-202, C-221, EN-207, EN-209, EN-215, EN-205, R-203
+Uses: EN-207, EN-209, EN-215, EN-205, R-203
 
 `POST /api/projects/<ID>/pause` and `POST /api/projects/<ID>/resume` — role:
 `owner`.
@@ -37,7 +37,7 @@ A claim that names no target looks at the targets at the front first.
 
 ## C-229  Owner settings
 Serves: J-31, J-33, J-34, J-41
-Uses: EN-224, EN-209, EN-205
+Uses: EN-224, EN-209, EN-205, C-215
 
 These endpoints act for the whole board. Role: `owner`.
 
@@ -70,7 +70,7 @@ No answer contains a channel's address.
 
 ## C-230  Notify the owner
 Serves: J-41
-Uses: C-229, EN-224, EN-202, EN-207, EN-209, C-203, C-205, C-206, C-209, C-214, C-232
+Uses: C-229, EN-224, EN-202, EN-207, EN-209, C-203, C-205, C-206, C-209, C-214, C-232, C-201, C-202
 
 When one of these events happens and its name is in the `events` of owner
 settings, the board sends its text to every channel that is set:
@@ -85,9 +85,9 @@ settings, the board sends its text to every channel that is set:
 
 The judge is quiet while `waiting_since` is more than 10 minutes before now and
 `seen_at` is null or more than 10 minutes before now, as the judge's check-in
-gives them. The board looks whenever a request reaches it. A quiet spell starts
-when it finds the judge quiet and ends when it finds it not quiet. Its project is that of the submission `waiting_since` belongs
-to.
+gives them. The board looks after it has handled each request. A quiet spell
+starts when it finds the judge quiet and ends when it finds it not quiet. Its
+project is that of the submission `waiting_since` belongs to.
 
 When one verdict causes several events, they are sent in the order of the table,
 journeys in natural order.
