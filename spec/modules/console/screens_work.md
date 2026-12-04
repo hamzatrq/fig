@@ -7,8 +7,7 @@ vendors, times and pages are shown with the console's words and messages.
 Serves: J-7, J-31
 Uses: EN-501, I-501, I-502, C-209, C-210, C-228
 
-At `/p/<id>/work`: one row per buildable item that has targets. Titles come from
-C-209, targets from C-210, the front of the queue from C-228.
+At `/p/<id>/work`: one row per buildable item that has targets.
 
 Above the table:
 
@@ -61,7 +60,7 @@ Uses: EN-501, I-501, I-502, C-210, C-211, C-223, C-231
 At `/p/<id>/item/<item ID>`. The `h1` is "<item ID> · <title>"; the breadcrumb
 ends "Work / <item ID>", "Work" linking to `/p/<id>/work`. Then the line
 "Tests: <state words> · Build: <state words> · Module: <module>", or "Not built:
-it serves no journey in scope." when C-211 gives no targets. An ID C-211 refuses
+it serves no journey in scope." when C-211 gives no targets. An unknown ID
 shows "There is no item <item ID> in the published spec." and a link "Work".
 
 Sections, each with an `h2`:
@@ -70,7 +69,7 @@ Sections, each with an `h2`:
    when it has them; under "Examples" each checking example's ID, title and
    body; "Used by: <IDs>" when other items link to it. Every ID is a link to its
    item's page.
-2. "Attempts and results": for the test, then the build target (C-210), its ID,
+2. "Attempts and results": for the test, then the build target, its ID,
    state words, "Attempt <attempts> of <attempt_budget>", "Held by <worker>
    (<vendor>)" while it has a worker, and "Commit <first 7 characters>" when it
    has one. With a `last_report`, a button "Show the latest report" shows it as
@@ -79,10 +78,10 @@ Sections, each with an `h2`:
    on it" the other items' targets that have one of its targets in their
    `deps`. Each shows the target ID, linking to its item, and its state words;
    an empty list says "Nothing."
-4. "History": the history (C-223) of both targets, newest first, in a table
+4. "History": the history of both targets, newest first, in a table
    "When", "Target", "What happened", "From", "To", "Who" ("<worker>
    (<vendor>)" or "–"); "Nothing has happened to this item yet." when empty.
-5. "Agents said": the feedback (C-231) about one of its targets, newest first,
+5. "Agents said": the feedback about one of its targets, newest first,
    each "<worker> (<vendor>), about <about>:" and its text, `about` with a
    capital except `fig`; "No feedback on this item." when empty.
 
@@ -107,8 +106,7 @@ Sections, each with an `h2`:
 Serves: J-30, J-31
 Uses: EN-501, EN-502, I-501, I-502, C-226, C-228
 
-At `/p/<id>/blockers`, from C-226 over 7 days and the front of the queue of
-C-228. Percentages are whole, rounded half up. A change from the window before
+At `/p/<id>/blockers`, from the last 7 days. Percentages are whole, rounded half up. A change from the window before
 is "+<p>%", "−<p>%" (minus sign U+2212), "new" when that window had 0, or "–"
 when both had 0.
 
@@ -144,18 +142,11 @@ Sections, each with an `h2`:
 Moving to the front announces "<target ID> is next in line." or, refused,
 "<target ID> is no longer waiting to be taken."
 
-| Code | Words |
-|---|---|
-| `TESTS_FAILED` | Tests failed |
-| `REGRESSION_FAILED` | Earlier tests broke |
-| `CHECK_FAILED` | A project check failed |
-| `LOCK_BROKEN` | A locked test was changed |
-| `SETUP_FAILED` | Setup failed |
-| `NO_TESTS` | No tests |
-| `UNTRACED_EXAMPLE` | An example has no test |
-| `COLLECT_FAILED` | Tests could not be collected |
-| `BAD_SETTINGS` | fig.toml could not be read |
-| any other, and `none` | Other reason |
+Failure words: `TESTS_FAILED` Tests failed; `REGRESSION_FAILED` Earlier tests
+broke; `CHECK_FAILED` A project check failed; `LOCK_BROKEN` A locked test was
+changed; `SETUP_FAILED` Setup failed; `NO_TESTS` No tests; `UNTRACED_EXAMPLE`
+An example has no test; `COLLECT_FAILED` Tests could not be collected;
+`BAD_SETTINGS` fig.toml could not be read; any other, and `none`, Other reason.
 
 ## S-508  Analytics
 Serves: J-30

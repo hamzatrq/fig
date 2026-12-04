@@ -108,3 +108,63 @@ holding the rows as written. In both, an `Item` links to `/p/<id>/item/<Item>`.
 A disclosure "The spec text this is drawn from" shows the journey's heading
 line and body as written, then "The overseer writes this table in the journey.
 The checker makes sure every contract and screen in it serves the journey."
+
+## S-516  Product: screens, data and lifecycles
+Serves: J-35
+Uses: S-514, EN-501, EN-502, I-501, I-502, C-235
+
+**Screens** (`screens`). One entry per screen of the spec, in natural order,
+headed by its title, with its ID, the line "Serves: <journey IDs>" and the line
+"Uses: <IDs>" naming the contracts in its `Uses`. Each journey ID links to
+`map?select=<ID>` and each contract ID to `/p/<id>/item/<ID>`. With no screen
+the section says "This spec has no screens."
+
+**Data** (`data`). Under the heading "What the product keeps", a diagram has
+one box per entity of the spec, reading its title and its fields: the values of
+the column `Field` of its table, when its table has that column. A line joins
+two entities when either one links to the other. The text version is a table
+"Entity", "Fields", "Connected to", one row per entity in natural order, fields
+and connected entities' titles separated by commas.
+
+Pressing an entity, as a box or in the text version, selects it and puts
+`entity=<ID>` in the address. A panel then shows its ID, title and fields, the
+line "Connected to:" with one button per connected entity, which selects that
+entity, and a link "Open the item" to `/p/<id>/item/<ID>`. With no entity the
+section says "This spec has no data yet."
+
+**Lifecycles** (`lifecycles`). One part per lifecycle of the spec, in natural
+order, headed "<ID> · <title>", each with its own diagram: one box per state in
+its `States`; a start mark pointing at its initial state; and, for each row of
+its table whose `From` and `To` are states, an arrow from `From` to `To`
+labelled with the `Event`, drawn once when rows share all three. Rows whose
+`From` is `any` are listed under the diagram as "From any state, <event> leads
+to <To>." Rows whose `To` is a refusal are neither drawn nor listed. The text
+version is a table "From", "Event", "Condition", "To" holding the drawn and
+listed rows as written, with `any` shown as "any state". With no lifecycle the
+section says "This spec has no lifecycles."
+
+## S-517  Product: changes, decisions and glossary
+Serves: J-35, J-39
+Uses: S-514, EN-501, I-501, I-502, C-235, C-237
+
+**Changes** (`changes`). The project's revisions as the board recorded them
+(C-237), newest first, 20 per page. Each shows "Revision <revision>", its time,
+and "<a> added, <c> changed, <r> removed", then the lines "Added: <IDs>",
+"Changed: <IDs>" and "Removed: <IDs>", each only when it has IDs. An ID the
+published spec still holds links to `/p/<id>/item/<ID>`; any other is plain
+text. With no revision the section says "Nothing has been published yet."
+
+**Decisions** (`decisions`). Three buttons "All (<n>)", "Assumed (<n>)" and
+"Confirmed (<n>)", counting the decisions each shows; the pressed one has
+`aria-pressed="true"` and, unless it is "All", puts `status=assumed` or
+`status=confirmed` in the address. Then one entry per decision shown, in
+natural order: its ID, the word "Assumed" or "Confirmed" when it has a
+`Status`, its title, the paragraphs of its body that start with "Chosen:",
+"Because:" and "Would change if:", as written, and a link "Open the decision" to
+`/p/<id>/item/<ID>`. With no decision the section says "This spec has no
+decisions."
+
+**Glossary** (`glossary`). A search field "Search the glossary", then one entry
+per term in natural order with its ID, its title and its body. Typing keeps the
+terms whose title or body contains the typed text, ignoring upper and lower
+case; when none is kept the section says "No term matches."
