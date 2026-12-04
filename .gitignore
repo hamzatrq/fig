@@ -7,3 +7,5 @@ __pycache__/
 *.db-shm
 .venv/
 /tmp/
+/src/fig/board/console/
+node_modules/

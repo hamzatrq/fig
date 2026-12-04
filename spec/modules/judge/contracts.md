@@ -8,12 +8,8 @@ Uses: C-204, C-205, EN-206, EN-301, EN-401, D-3
 
 Uses `FIG_BOARD_URL` and `FIG_TOKEN` (the runner token) as the client commands
 do, with the same exit code for missing configuration. `PATH` must be a git
-repository, otherwise the command exits 2; the option `--source`, which lets the
-judge clone the repository first, is described in its own contract.
-When the board refuses a request the judge stops with exit code 1 and the
-refusal on standard error, as the client commands do. When the board cannot be
-reached the judge exits 2 as they do. A judge running as a long-lived service
-handles both differently, as its own contract says.
+repository, otherwise the command exits 2; `--source` lets the judge clone it
+first.
 
 The judge reads the queue and handles its entries in order. For each entry it:
 
@@ -24,7 +20,8 @@ The judge reads the queue and handles its entries in order. For each entry it:
 3. runs the checks for the kind of target;
 4. records the verdict on the board;
 5. removes the temporary directory;
-6. prints `<target ID> PASS` or `<target ID> FAIL <CODE>`.
+6. once the board has recorded the verdict, prints `<target ID> PASS` or
+   `<target ID> FAIL <CODE>`.
 
 When the commit cannot be found the verdict is a fail with code
 `COMMIT_NOT_FOUND`. When anything else goes wrong while one entry is being
@@ -39,6 +36,18 @@ output. For `UNTRACED_EXAMPLE` it continues with the missing example IDs; for
 With `--once` the judge handles the queue it read and exits 0, whatever the
 verdicts were. Without it the judge waits `SECONDS` (default 10) and reads the
 queue again, for ever.
+
+The board counts as not reached when it does not answer or answers with an HTTP
+status of 500 or higher, as while it restarts. A judge started with
+`--once` then exits 2 as the client commands do. One started without it writes
+`board unreachable, retrying` on standard error, waits `SECONDS` and reads the
+queue again. A verdict not recorded is not printed; its
+submission stays in the queue and is judged again later.
+
+When recording a verdict is answered 404 or 409, for example because a spec
+change voided the submission meanwhile, the judge prints nothing for that entry
+and goes on with the next one. Any other refusal stops the judge
+with exit code 1 and the refusal on standard error, as the client commands do.
 
 ## C-402  Judging a test target
 Serves: J-4
@@ -57,30 +66,6 @@ Uses: C-401, R-402, EN-401, G-9
 For a queue entry of kind `build` the judge applies the checks for a build
 target to the checked-out commit. The files it runs are exactly the paths in
 `locked` and `regression`; other test files in the commit play no part.
-
-## C-405  The judge outlasts the board
-Serves: J-27
-Uses: C-401, C-205
-
-This contract replaces what C-401 says about a refused verdict and an
-unreachable board.
-
-The board counts as not reached when it does not answer or answers with an HTTP
-status of 500 or higher, as it does while it restarts.
-
-A judge started without `--once` does not stop when the board cannot be reached:
-it writes `board unreachable, retrying` on standard error, waits `SECONDS` and
-reads the queue again. A judge started with `--once` exits 2 as the client
-commands do.
-
-A verdict is printed only after the board has recorded it. A verdict that could
-not be recorded because the board cannot be reached is not printed; its
-submission stays in the queue and is judged again later.
-
-When recording a verdict is answered 404 or 409, for example because a spec
-change voided the submission while it was being judged, the judge prints nothing
-for that entry and goes on with the next one. Any other refusal stops the judge
-as C-401 says.
 
 ## C-404  The judge fetches its own repository
 Serves: J-27

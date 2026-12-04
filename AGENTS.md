@@ -45,6 +45,7 @@ the checks for it and recorded a pass.
 | `src/fig/judge/` | `fig judge` in `cli.py` | standard library, `fig.specs`, `fig.client` |
 | `src/fig/board/` | the web application (`app.py` with `create_app`), `cli.py` for `fig board serve`, `static/` for the console | anything, including `fig.specs` |
 | `src/fig/cli/main.py` | the command dispatcher; do not change | standard library |
+| `console/` | the console, a React application in TypeScript (D-12); read `console/README.md` before working in it | its pinned npm packages only |
 
 Each module's `cli.py` exposes `main(argv: list[str]) -> int`. `argv` is the
 whole argument list including the command word; the return value is the exit code.
@@ -62,3 +63,15 @@ python -m pytest -q tests/spec/test_c_101.py
 ```bash
 tools/gate
 ```
+
+The console's own checks, which the judge also runs on every build:
+
+```bash
+npm --prefix console ci && npm --prefix console run verify
+```
+
+Browser tests open the console's build in `src/fig/board/console/`; the
+`console_build` fixture makes it when it is missing or out of date. Use
+`axe_violations(page)` and `scrolls_sideways(page)` from `tests/conftest.py` for
+the accessibility and responsive checks, and `page_at(width, dark=..., touch=...)`
+for other sizes and the dark colour scheme.

@@ -501,6 +501,56 @@ def git_repo(tmp_path):
 # A browser
 # --------------------------------------------------------------------------
 
+CONSOLE_SRC = Path(__file__).resolve().parent.parent / "console"
+CONSOLE_BUILD = Path(__file__).resolve().parent.parent / "src" / "fig" / "board" / "console"
+
+
+@pytest.fixture(scope="session")
+def console_build():
+    """Make sure the console's build exists (D-12) and return its directory.
+
+    Builds it with npm when the build is missing or older than a file under
+    `console/src`. Pages opened through `page` and `page_at` use it.
+    """
+    if not (CONSOLE_SRC / "package.json").exists():
+        return CONSOLE_BUILD
+    index = CONSOLE_BUILD / "index.html"
+    sources = [p for p in (CONSOLE_SRC / "src").rglob("*") if p.is_file()]
+    newest = max((p.stat().st_mtime for p in sources), default=0)
+    if not index.exists() or index.stat().st_mtime < newest:
+        if not (CONSOLE_SRC / "node_modules").exists():
+            subprocess.run(["npm", "ci", "--no-audit", "--no-fund"], cwd=CONSOLE_SRC, check=True)
+        subprocess.run(["npm", "run", "build"], cwd=CONSOLE_SRC, check=True)
+    return CONSOLE_BUILD
+
+
+AXE_TAGS = ["wcag2a", "wcag2aa", "wcag21a", "wcag21aa"]
+
+
+def axe_violations(page) -> list[dict]:
+    """Run axe-core in `page` with the WCAG 2.1 A and AA rules (I-501).
+
+    Returns the violations as `{"id", "help", "targets"}`; an accessible page
+    returns []. Call it after the page shows what is being checked.
+    """
+    axe = CONSOLE_SRC / "node_modules" / "axe-core" / "axe.min.js"
+    page.add_script_tag(path=str(axe))
+    result = page.evaluate(
+        "tags => axe.run(document, {runOnly: {type: 'tag', values: tags}})", AXE_TAGS
+    )
+    return [
+        {"id": v["id"], "help": v["help"], "targets": [n["target"] for n in v["nodes"]]}
+        for v in result["violations"]
+    ]
+
+
+def scrolls_sideways(page) -> bool:
+    """True when the page itself scrolls sideways at its current width (I-502)."""
+    return page.evaluate(
+        "() => document.documentElement.scrollWidth > document.documentElement.clientWidth"
+    )
+
+
 @pytest.fixture(scope="session")
 def _browser():
     from playwright.sync_api import sync_playwright
@@ -512,10 +562,36 @@ def _browser():
 
 
 @pytest.fixture
-def page(_browser):
-    """A fresh browser page (Playwright sync API) with empty storage."""
-    context = _browser.new_context()
+def page(_browser, console_build):
+    """A fresh browser page (Playwright sync API) with empty storage, 1280 x 900."""
+    context = _browser.new_context(viewport={"width": 1280, "height": 900})
     page = context.new_page()
     page.set_default_timeout(10_000)
     yield page
     context.close()
+
+
+@pytest.fixture
+def page_at(_browser, console_build):
+    """page_at(width, height=900, dark=False, touch=False) -> a fresh page of that size.
+
+    Use it for the narrow layout (below 820 pixels), the dark colour scheme and
+    touch input. Every page it made is closed after the test.
+    """
+    contexts = []
+
+    def make(width: int, height: int = 900, dark: bool = False, touch: bool = False):
+        context = _browser.new_context(
+            viewport={"width": width, "height": height},
+            color_scheme="dark" if dark else "light",
+            has_touch=touch,
+            is_mobile=touch,
+        )
+        contexts.append(context)
+        page = context.new_page()
+        page.set_default_timeout(10_000)
+        return page
+
+    yield make
+    for context in contexts:
+        context.close()

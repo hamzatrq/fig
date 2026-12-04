@@ -106,11 +106,14 @@ An ID that is not in the published spec is refused with 404 `UNKNOWN_ITEM`.
 
 ## C-212  Public endpoints and access control
 Serves: J-7
-Uses: EN-205
+Uses: EN-205, D-12
 
 `GET /healthz` needs no token and answers 200 `{"ok": true}`.
 
-`GET /` needs no token and answers 200 with the console page as `text/html`.
+`GET /` and every other GET path that does not start with `/api/` and is not
+`/healthz` or a file of the console's build need no token and answer 200 with
+the console page, the build's `index.html`, as `text/html`; a file of the
+build, such as `/assets/index.js`, needs no token and is served by its path.
 
 Every other endpoint follows the table of roles, tokens and errors.
 

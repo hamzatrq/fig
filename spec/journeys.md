@@ -60,9 +60,13 @@ recommended option and records an assumption the owner can see.
 Status: in
 Actor: owner
 
-The owner opens the board in a browser. They see each journey, how much of it is
-verified, and the cards waiting for them. They can open any item to read what it
-says and which examples check it, and answer cards with one click.
+The owner opens the board in a browser, on a laptop or a phone, with a mouse, a
+keyboard or a screen reader. They first see every project with its progress and
+what waits for them, then go into one project. They see each journey, how much
+of it is verified, every target with filters and pages, and the cards waiting
+for them across all projects. They can open any item to read what it says,
+which examples check it and what happened to its targets, and answer cards with
+one press.
 
 ## J-8  Owner sets a project up so any vendor's session can work with the board
 Status: in
@@ -95,8 +99,16 @@ Status: later
 Actor: owner
 
 ## J-23  fig helps the owner discover what to build and drafts the spec with them
-Status: later
+Status: in
 Actor: owner
+
+A project that starts from an idea goes through three stages with the overseer
+before anything is built. In Discover they agree what the product is for and
+its journeys; in Shape its words, decisions and modules; in Detail the
+contracts, screens and examples. The board shows which stage the project is in
+and when each stage ended. The overseer saves its work as a draft, which the
+owner sees drawn in the console, marked as not yet published, and publishes with
+one press when it is right.
 
 ## J-24  Tabular spec items are turned into code by generators instead of agents
 Status: later
@@ -146,3 +158,124 @@ The judge does not need the project's tools installed. Each handed-in commit is
 checked in a new sandbox prepared by the setup commands the project lists, and
 the sandbox is thrown away afterwards. The sandbox never holds the judge's
 token or any other secret, so the code being checked cannot record a verdict.
+
+## J-30  Owner sees how the work is going and what slows it down
+Status: in
+Actor: owner
+
+For each project the owner sees how many targets were verified each day and by
+which vendor, when the rest is likely to be done, how long a target takes from
+ready to verified and how often work passes on the first try. They see where
+the time goes, waiting for a worker, an agent working, the judge checking or
+waiting for the owner, and the blockers ranked by how much work each one holds
+back, with the longest chain of work that must run one after another. The
+board's history can be filtered and read page by page.
+
+## J-31  Owner steers the work
+Status: in
+Actor: owner
+
+The owner can pause a project and resume it, move one target to the front so it
+is taken next, and set how many sessions of each vendor the launcher may run at
+once. Nothing else has to change for the board to follow.
+
+## J-32  Agents say what got in their way and what would make the work better
+Status: in
+Actor: worker
+
+At any moment an agent can tell the board what slowed it down or what it would
+change, in the spec, in the project's setup, in its tools or in fig itself.
+Every session ends with a short retrospective on the work it did. The owner
+reads them per project, marks each as noted, sent on or dismissed, and sees
+which complaints come up again and again.
+
+## J-33  A step-back review looks for faster ways to get the work done
+Status: in
+Actor: owner
+
+When the owner asks, or when work starts taking clearly longer than it did, a
+fresh session with no target of its own looks at how the project is going: the
+numbers, the blockers, the agents' complaints, the setup and the spec. It may
+propose anything that would get the work done faster, however far out of the
+current way of working: a change to the spec, the checks, the setup, the
+process, a tool, or fig itself. The owner accepts or declines each proposal; an
+accepted one becomes a report the overseer turns into a change.
+
+## J-34  What agents learn in every project improves fig itself
+Status: in
+Actor: owner
+
+Complaints about fig from all projects are gathered in one place on the board
+and grouped into themes by the overseer. The owner sends a theme to the project
+that builds fig, where it arrives as a report like any other.
+
+## J-35  Owner sees the product the spec describes as pictures
+Status: in
+Actor: owner
+
+The owner sees the product drawn from its spec: how the journeys reach the
+contracts and screens, each journey's flow step by step, the screens, the data
+and how it connects, the lifecycles, the decisions and the glossary, and what
+changed in each revision. Every picture can be moved and zoomed, also on a
+phone, and has a text version.
+
+## J-36  Owner starts a project from an idea or from code that already exists
+Status: in
+Actor: owner
+
+Making a project starts by asking whether it is new or already has code. A new
+project starts in Discover with the overseer. A project with code starts in
+adoption. Either way the owner gets the project's tokens and the one command
+that sets the repository up for agent sessions.
+
+## J-37  Code that already exists is fully specced before anything changes
+Status: in
+Actor: owner
+
+Before fig changes a codebase it did not build, agents write the spec of what
+the code does now, all of it. They list every way into the code, write tests
+that record its present behaviour, and spec each area until its tests pass on
+the existing code. Where the code and what the owner wants disagree, the owner
+says which is right. Until every way in is specced, most of each area is
+verified and no disagreement is open, no worker may change the product's code.
+Only then does the project move on to new work.
+
+## J-38  Anything reported becomes a change to the spec
+Status: in
+Actor: owner
+
+The owner, an agent or a review reports something: a bug, a missing feature, a
+problem between parts, a debt in the code, a problem with the setup, or a
+problem with fig. The overseer turns it into a change to the spec of the kind
+the report calls for and publishes it, and the report shows which revision took
+it in. A report about fig goes to the project that builds fig.
+
+## J-39  The spec always says what is true now
+Status: in
+Actor: author
+
+The spec is changed where it says something, not by adding items that override
+older ones, so an agent never reads two versions of one fact. The checker
+refuses wording that points at what another item used to say. The board keeps
+what each revision added, changed and removed, so the history is there without
+being in the spec. When an item is removed, the author is told which test files
+to delete with it.
+
+## J-40  Agents use the board through typed tools and wait without polling
+Status: in
+Actor: worker
+
+An agent session can use the board through tools its vendor's agent knows how
+to call, with typed inputs and outputs, instead of reading command output. For
+waiting, until work is free, a card opens or the owner answers, it runs one
+command in the background that returns when the thing happened.
+
+## J-41  Owner hears about what needs them without watching the console
+Status: in
+Actor: owner
+
+The owner connects a phone notification service or a chat channel once. The
+board then tells them when a card needs them, when a journey or a whole project
+is verified, when the judge has gone quiet with work waiting and when a review
+has proposals. The owner chooses which of these they want.
+

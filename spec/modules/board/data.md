@@ -36,7 +36,7 @@ Uses: G-10, G-18
 | Field | Meaning |
 |---|---|
 | `id` | a number, increasing in order of creation |
-| `kind` | `question`, `assumption` or `escalation` |
+| `kind` | `question`, `assumption`, `escalation` or `disagreement` |
 | `status` | `open` or `answered` |
 | `target` | target ID the card is about, or `null` |
 | `worker` | name of the worker who caused the card, or `null` |
@@ -64,6 +64,9 @@ Uses: G-12
 | `note` | free text from the worker, or `null` |
 | `status` | `pending`, `passed`, `failed` or `void` |
 | `created_at` | time |
+| `code` | the code the judge gave with the verdict, such as `TESTS_FAILED`, or `null` |
+| `timing` | the seconds the judge reported spending, `{"setup_seconds": <n>, "checks_seconds": <n>, "tests_seconds": <n>}`, or `null` |
+| `judged_at` | time the verdict was recorded, or `null` while there is none |
 
 ## EN-204  Board settings
 
@@ -113,9 +116,19 @@ One submission waiting for a verdict, as the judge receives it:
 
 One line of the board's history: `{"at": <time>, "kind": <word>, "target": <target ID or null>, "text": <one sentence>}`.
 
-`kind` is one of `synced`, `claimed`, `submitted`, `passed`, `failed`,
-`escalated`, `resumed`, `reopened`, `asked`, `answered`, `drafted`, `expired`,
-`reset`, `removed`, `started`, `ended`.
+`kind` is one of:
+
+| Kinds | About |
+|---|---|
+| `synced`, `removed`, `reset` | publishing |
+| `claimed`, `submitted`, `passed`, `failed`, `expired`, `fronted` | targets and their work |
+| `escalated`, `resumed`, `reopened`, `disagreed` | work that came to the owner |
+| `asked`, `answered`, `drafted` | cards |
+| `started`, `ended` | launched sessions |
+| `paused`, `continued`, `staged`, `adopted` | the project as a whole |
+| `feedback`, `retro`, `reported`, `report_closed` | what agents and the owner said |
+| `review_opened`, `proposed`, `review_done` | step-back reviews |
+| `draft_saved`, `notified`, `notify_failed` | drafts and notifications |
 
 ## EN-208  Automatic target events
 Uses: EN-201

@@ -30,7 +30,7 @@ Then it prints nothing, exits 0, and the fake service made no sandbox
 ## E-603  No more than the allowed sessions
 Checks: C-601
 
-Given the connection `claude` is set, `FIG_MAX_SESSIONS` is 2 and the `claude` stand-in keeps running
+Given the connection `claude` is set, the owner set the `anthropic` limit to 2 in the owner settings, and the `claude` stand-in keeps running
 When the launcher runs three rounds
 Then it prints `started claude-1 for cafe` in the first, `started claude-2 for cafe` in the second, and nothing in the third
 
@@ -40,7 +40,7 @@ Checks: C-602
 Given the connections `claude` (`tok-c`) and `github` (`gh-e604`) are set
 When the launcher runs
 Then the `claude` stand-in ran in `repo` in the sandbox's home directory, a clone of the shop repository at `main`
-And its arguments were `-p`, the prompt of a vendor's session, and `--dangerously-skip-permissions`
+And its arguments were `-p`, the prompt of a worker's session, which ends with `Before you stop, run fig retro.`, and `--dangerously-skip-permissions`
 And its variables held `FIG_TOKEN` set to the session token, `FIG_WORKER` `claude-1`, `FIG_VENDOR` `anthropic`, `CLAUDE_CODE_OAUTH_TOKEN` `tok-c` and `FIG_GIT_TOKEN` `gh-e604`, and no variable held the launcher token
 
 ## E-605  The tools of the project's setup
@@ -70,7 +70,7 @@ Checks: C-602
 
 Given the connections `codex` (`{"tokens": 1}`) and `github` are set, and the `codex` stand-in writes `{"tokens": 2}` to `~/.codex/auth.json` before it exits
 When the launcher runs two rounds
-Then the stand-in found `{"tokens": 1}` in `~/.codex/auth.json` and was run with `exec`, `--dangerously-bypass-approvals-and-sandbox` and the prompt
+Then the stand-in found `{"tokens": 1}` in `~/.codex/auth.json` and was run with `exec`, `--dangerously-bypass-approvals-and-sandbox` and the prompt of a worker's session
 And after the second round the `codex` connection is `{"tokens": 2}` and session 1 has ended
 
 ## E-609  A sandbox that cannot be made

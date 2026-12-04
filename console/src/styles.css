@@ -1,0 +1,64 @@
+@import "tailwindcss";
+
+/* Design tokens (D-12). Components use the Tailwind names below, never raw colours. */
+:root {
+  color-scheme: light dark;
+  --fig-bg: light-dark(#ffffff, #0c0c0d);
+  --fig-panel: light-dark(#f5f5f3, #161618);
+  --fig-ink: light-dark(#0c0c0d, #f2f2ef);
+  --fig-soft: light-dark(#5c5f66, #a6a6ab);
+  --fig-line: light-dark(#e4e4e0, #2a2a2e);
+  --fig-mint: light-dark(#b8f5d0, #1c4a32);
+  --fig-mint-ink: light-dark(#064d2a, #a3f5c7);
+  --fig-ok: light-dark(#0f7a43, #4cd68f);
+  --fig-ok-bg: light-dark(#e2f5ea, #12301f);
+  --fig-warn: light-dark(#9a5200, #ffb44d);
+  --fig-warn-bg: light-dark(#fff0d9, #3a2a12);
+  --fig-bad: light-dark(#c01530, #ff7083);
+  --fig-bad-bg: light-dark(#fde7ea, #3b151b);
+  --fig-claude: light-dark(#c2501a, #e76624);
+  --fig-codex: light-dark(#1f6fc9, #338ced);
+  --fig-agy: light-dark(#007a62, #00a888);
+  --fig-rail: #0c0c0d;
+}
+
+@theme inline {
+  --color-bg: var(--fig-bg);
+  --color-panel: var(--fig-panel);
+  --color-ink: var(--fig-ink);
+  --color-soft: var(--fig-soft);
+  --color-line: var(--fig-line);
+  --color-mint: var(--fig-mint);
+  --color-mint-ink: var(--fig-mint-ink);
+  --color-ok: var(--fig-ok);
+  --color-ok-bg: var(--fig-ok-bg);
+  --color-warn: var(--fig-warn);
+  --color-warn-bg: var(--fig-warn-bg);
+  --color-bad: var(--fig-bad);
+  --color-bad-bg: var(--fig-bad-bg);
+  --color-claude: var(--fig-claude);
+  --color-codex: var(--fig-codex);
+  --color-agy: var(--fig-agy);
+  --color-rail: var(--fig-rail);
+  --font-sans: Inter, system-ui, sans-serif;
+  --font-display: "Space Grotesk", Inter, sans-serif;
+  --font-mono: "JetBrains Mono", ui-monospace, monospace;
+}
+
+@layer base {
+  body {
+    @apply bg-bg text-ink font-sans;
+  }
+  :focus-visible {
+    @apply outline-ink outline-2 outline-offset-2;
+  }
+  @media (prefers-reduced-motion: reduce) {
+    *,
+    *::before,
+    *::after {
+      animation-duration: 0.01ms !important;
+      transition-duration: 0.01ms !important;
+      scroll-behavior: auto !important;
+    }
+  }
+}
