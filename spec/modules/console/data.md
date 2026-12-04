@@ -34,7 +34,8 @@ project <id>.", each with a link "Projects"; neither has a project header.
 
 At 820 CSS pixels wide and more, a navigation landmark "Board" at the side links
 "Projects", "Inbox", "Improve fig", "Settings", then each project in order of
-creation, reading its name and `<verified>/<total>` targets, then "New project".
+creation, named "<name> <verified>/<total>" from its targets, then "New
+project".
 Narrower, a top bar holds "fig" and a select "Go to a project" (options "All
 projects", each project's name, "New project"), and a navigation landmark "Tabs"
 fixed at the bottom links "Projects", "Inbox", "Improve" and "Settings". While N
@@ -139,7 +140,8 @@ header:
   repository" for no repository and "nothing published" in place of "revision
   <revision>" before any publish;
 - the stage word, and "Paused" while the project is paused;
-- a button "Pause", or "Resume" while paused, and a button "Step back";
+- a button "Pause", or "Resume" while paused, a button "Step back" and a
+  button "Tell the overseer";
 - a navigation landmark "Project" with the tab links "Overview", "Product",
   "Work", "Blockers", "Analytics", "Agent feedback", "Reports", "Activity" and
   "Settings", and "Adoption" first while the stage is `adopting`. The current
@@ -150,3 +152,20 @@ out."; "Resume" resumes it and shows the status "Resumed." "Step back" opens a
 step-back review and shows the status "A step-back review has started. Its
 proposals will appear under Agent feedback, Step-back reviews.", or the alert
 "A step-back review is already under way." when one is open.
+
+"Tell the overseer" opens a dialog "Tell the overseer" with a field "What
+should the overseer know?" and the buttons "Send" and "Cancel". "Send" sends
+the text as a note to the project's overseer and shows the status "Sent to the
+overseer."; with an empty field nothing is sent and the page marks the field
+with "Write a note."
+
+## EN-505  A token shown once
+Uses: EN-503
+
+A button "New <role> token" opens a dialog named "Make a new <role> token?"
+saying "The old one stops working at once.", with the buttons "Make a new token"
+and "Cancel". "Cancel" changes nothing. "Make a new token" asks the board for
+the new token and shows it under "<Role> token", with the line "Shown once.
+Copy it now.", a button shown as "Copy" and named "Copy <role> token", which
+puts it on the clipboard, and a button "Done". After "Done", or after leaving
+the page, the token is never shown again.

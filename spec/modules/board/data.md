@@ -113,6 +113,7 @@ One submission waiting for a verdict, as the judge receives it:
 | `regression` | for a build target, the locks of every other item whose build target is verified, in the same form; for a test target `{}` |
 
 ## EN-207  Activity entry
+Uses: EN-227
 
 One line of the board's history: `{"at": <time>, "kind": <word>, "target": <target ID or null>, "text": <one sentence>}`.
 
@@ -124,34 +125,15 @@ One line of the board's history: `{"at": <time>, "kind": <word>, "target": <targ
 | `claimed`, `submitted`, `passed`, `failed`, `expired`, `fronted` | targets and their work |
 | `escalated`, `resumed`, `reopened`, `disagreed` | work that came to the owner |
 | `asked`, `answered`, `drafted` | cards |
-| `started`, `ended` | launched sessions |
+| `started`, `ended`, `stop_requested` | launched sessions |
+| `token_made` | the board's own tokens |
 | `paused`, `continued`, `staged`, `adopted` | the project as a whole |
+| `note`, `note_read` | the owner's notes to the overseer |
 | `feedback`, `retro`, `reported`, `report_closed` | what agents and the owner said |
-| `review_opened`, `proposed`, `review_done` | step-back reviews |
-| `draft_saved`, `notified`, `notify_failed` | drafts and notifications |
+| `review_opened`, `reviews_opened_all`, `proposed`, `review_done` | step-back reviews |
+| `draft_saved`, `journey_moved`, `notified`, `notify_failed` | drafts and notifications |
 
-The basic kinds are recorded as follows. `target` is the target the event
-happened to; for `synced` it is null and for cards the card's target.
-
-| `kind` | Recorded when | `text` |
-|---|---|---|
-| `synced` | a publish is accepted, after the entries of its targets | `The spec was published as <revision>.` |
-| `removed` | a publish removes a target | `<target> was removed from the spec.` |
-| `reset` | "spec changed" happens to a target | `<target> was reset because its spec changed.` |
-| `claimed` | "claim" happens | `<worker> claimed <target>.` |
-| `submitted` | "submit" happens | `<worker> handed in <target>.` |
-| `passed` | "verdict pass" happens | `<target> passed.` |
-| `failed` | "verdict fail" happens | `<target> failed attempt <attempts>.` |
-| `expired` | "lease expired" happens | `The claim of <target> by <worker> expired.` |
-| `escalated` | an escalation card is opened | `<target> was escalated to the owner.` |
-| `resumed` | "owner resumes" happens | `The owner let <target> try again.` |
-| `reopened` | "owner reopens tests" happens | `The owner reopened the tests of <item ID>.` |
-| `asked` | a question or assumption card is made | `<worker> asked the owner a question.`, or for an assumption `<worker> asked a question; the board assumed <key>.` |
-| `answered` | the owner or the overseer answers a card | `The owner answered card <ID>.` or `The overseer answered card <ID>.` |
-
-A baseline check makes the same events happen as any work, with the worker
-`baseline`, and records the same entries; a failed one records `disagreed`
-instead of `escalated`.
+The activity texts give the `target` and `text` of the kinds they list.
 
 ## EN-208  Automatic target events
 Uses: EN-201
