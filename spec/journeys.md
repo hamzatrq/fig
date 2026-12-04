@@ -66,7 +66,9 @@ what waits for them, then go into one project. They see each journey, how much
 of it is verified, every target with filters and pages, and the cards waiting
 for them across all projects. They can open any item to read what it says,
 which examples check it and what happened to its targets, and answer cards with
-one press.
+one press. Proposals to accept and drafts to publish wait in the same inbox. A
+journey can be moved between in scope and later from the console, as a change
+to the spec.
 
 ## J-8  Owner sets a project up so any vendor's session can work with the board
 Status: in
@@ -93,6 +95,9 @@ then on, whenever the project has work a vendor's session could claim, a
 launcher starts such a session in a fresh sandbox: it clones the project, works
 the claim loop with a worker token of its own that ends with the session, and
 is shut down when it finishes or runs out of time. Nobody has to wake an agent.
+The owner sees which sessions run in each project and can stop any of them; its
+work goes back to be claimed. The board's own runner and launcher tokens can be
+made new from the console.
 
 ## J-22  The board routes work to the vendor that succeeds most often per kind of work
 Status: later
@@ -148,7 +153,9 @@ The owner keeps one long agent session as the project's overseer. It waits
 until a card opens, looks into it, and attaches the answer it recommends with
 its reasons, so the owner decides with one press. It may edit and publish the
 spec. When the owner allows it for the project, it answers cards itself. The
-owner sees a list of everything the overseer did for them.
+owner sees a list of everything the overseer did for them. The owner can also
+tell the overseer something at any time; the overseer wakes for it, acts on it
+and marks it read.
 
 ## J-29  Every check runs in a fresh sandbox made from the project's own setup
 Status: in
@@ -201,7 +208,8 @@ numbers, the blockers, the agents' complaints, the setup and the spec. It may
 propose anything that would get the work done faster, however far out of the
 current way of working: a change to the spec, the checks, the setup, the
 process, a tool, or fig itself. The owner accepts or declines each proposal; an
-accepted one becomes a report the overseer turns into a change.
+accepted one becomes a report the overseer turns into a change. The owner can
+ask every project for a step-back review at once.
 
 ## J-34  What agents learn in every project improves fig itself
 Status: in

@@ -37,6 +37,8 @@ COMMANDS = {
     "theme": "fig.client.cli",
     "stage": "fig.client.cli",
     "adopt": "fig.client.cli",
+    "notes": "fig.client.cli",
+    "note": "fig.client.cli",
     "judge": "fig.judge.cli",
     "launch": "fig.launcher.cli",
 }
@@ -55,6 +57,7 @@ USAGE = """usage: fig <command> [options]
   report | reports           report something; the overseer's list of reports
   review | themes | theme    step-back reviews; feedback about fig
   stage | adopt              move a project's stage; adopt existing code
+  notes | note               the owner's notes to the overseer
   judge                      check handed-in work and record verdicts
   launch                     start worker sessions in sandboxes
   board serve                start the board

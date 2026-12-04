@@ -40,4 +40,4 @@ def test_dispatcher_names_every_command():
                              "init", "whoami", "skill", "judge",
                              "inbox", "draft", "answer", "launch",
                              "wait", "mcp", "feedback", "retro", "report", "reports",
-                             "review", "themes", "theme", "stage", "adopt"}
+                             "review", "themes", "theme", "stage", "adopt", "notes", "note"}
