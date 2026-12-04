@@ -71,6 +71,12 @@ button { font: inherit; color: inherit; cursor: pointer; }
 .top a[aria-current="page"] { color: var(--text); font-weight: 600; border-bottom-color: var(--accent); }
 .top a:hover { color: var(--text); }
 .top .quiet { margin-left: auto; font-size: 14px; }
+.proj-pick { display: inline-flex; align-items: center; gap: 8px; font-size: 14px; }
+.proj-pick label { display: inline; margin: 0; font-size: 14px; color: var(--muted); }
+.proj-pick select {
+  font: inherit; color: var(--text); background: var(--surface);
+  border: 1px solid var(--line); border-radius: 6px; padding: 3px 8px;
+}
 
 .notice {
   background: var(--amber-bg); color: var(--text); border: 1px solid var(--amber);
@@ -171,9 +177,17 @@ var REFRESH_MS = 8000;
 var UNREACHABLE = "Cannot reach the board. Trying again.";
 
 var app = document.getElementById("app");
+function readView() {
+  if (location.hash === "#inbox") return "inbox";
+  if (location.hash === "#projects") return "projects";
+  if (location.hash === "#connections") return "connections";
+  return "coverage";
+}
 var ui = {
   token: readToken(),
-  view: location.hash === "#inbox" ? "inbox" : "coverage",
+  view: readView(),
+  projects: [],
+  project: readProject(),
   status: null,
   judge: null,         // the answer of /api/judge
   cards: [],
@@ -186,6 +200,7 @@ var ui = {
   sendFailed: ""
 };
 var lastSignature = "";
+var refreshSeq = 0;
 
 function readToken() {
   try { return localStorage.getItem("fig.token") || ""; } catch (e) { return ""; }
@@ -195,6 +210,26 @@ function saveToken(token) {
     if (token) localStorage.setItem("fig.token", token);
     else localStorage.removeItem("fig.token");
   } catch (e) { /* the page still works without storage */ }
+}
+function readProject() {
+  try { return localStorage.getItem("fig.project") || ""; } catch (e) { return ""; }
+}
+function saveProject(projectId) {
+  try {
+    if (projectId) localStorage.setItem("fig.project", projectId);
+    else localStorage.removeItem("fig.project");
+  } catch (e) { /* the page still works without storage */ }
+}
+function projectQuery() {
+  return ui.project ? "?project=" + encodeURIComponent(ui.project) : "";
+}
+function pickProject(projects) {
+  ui.projects = projects || [];
+  var exists = ui.projects.some(function (p) { return p.id === ui.project; });
+  if (!exists) {
+    ui.project = ui.projects.length ? ui.projects[0].id : "";
+    saveProject(ui.project);
+  }
 }
 
 /* ---------- small DOM helpers (text is always set as text, never as markup) ---------- */
@@ -207,6 +242,7 @@ function h(tag, attrs, kids) {
     if (k === "text") node.textContent = v;
     else if (k.slice(0, 2) === "on") node.addEventListener(k.slice(2), v);
     else if (k === "value") node.value = v;
+    else if (k === "selected") node.selected = !!v;
     else node.setAttribute(k, v === true ? "" : v);
   });
   (kids || []).forEach(function (kid) {
@@ -243,18 +279,31 @@ function api(method, path, body) {
 
 function refresh() {
   if (!ui.token) return Promise.resolve();
-  return Promise.all([api("GET", "/api/status"), api("GET", "/api/cards"), api("GET", "/api/judge")]).then(function (r) {
-    if (r[0].status === 401) {
+  var seq = ++refreshSeq;
+  return api("GET", "/api/projects").then(function (pr) {
+    if (seq !== refreshSeq) return;
+    if (pr.status === 401) {
       disconnect("That token was not accepted.");
       return;
     }
-    if (r[0].status !== 200 || r[1].status !== 200 || r[2].status !== 200) throw new Error("board");
-    ui.status = r[0].data;
-    ui.cards = r[1].data.cards || [];
-    ui.judge = r[2].data;
-    ui.unreachable = false;
-    render();
+    if (pr.status !== 200) throw new Error("board");
+    pickProject(pr.data.projects || []);
+    var q = projectQuery();
+    return Promise.all([api("GET", "/api/status" + q), api("GET", "/api/cards" + q), api("GET", "/api/judge")]).then(function (r) {
+      if (seq !== refreshSeq) return;
+      if (r[0].status === 401) {
+        disconnect("That token was not accepted.");
+        return;
+      }
+      if (r[0].status !== 200 || r[1].status !== 200 || r[2].status !== 200) throw new Error("board");
+      ui.status = r[0].data;
+      ui.cards = r[1].data.cards || [];
+      ui.judge = r[2].data;
+      ui.unreachable = false;
+      render();
+    });
   }).catch(function () {
+    if (seq !== refreshSeq) return;
     ui.unreachable = true;
     render();
   });
@@ -263,9 +312,10 @@ function refresh() {
 function connect(token) {
   ui.token = token;
   ui.tokenMessage = "";
-  return api("GET", "/api/status").then(function (res) {
+  return api("GET", "/api/projects").then(function (res) {
     if (res.status === 200) {
       saveToken(token);
+      pickProject(res.data.projects || []);
       ui.unreachable = false;
       return refresh();
     }
@@ -282,8 +332,12 @@ function connect(token) {
 
 function disconnect(message) {
   saveToken("");
+  saveProject("");
   ui.token = "";
+  ui.projects = [];
+  ui.project = "";
   ui.status = null;
+  ui.judge = null;
   ui.cards = [];
   ui.panel = null;
   ui.tokenMessage = message || "";
@@ -291,7 +345,7 @@ function disconnect(message) {
 }
 
 function openItem(id, rowId) {
-  api("GET", "/api/items/" + encodeURIComponent(id)).then(function (res) {
+  api("GET", "/api/items/" + encodeURIComponent(id) + projectQuery()).then(function (res) {
     if (res.status !== 200) throw new Error("item");
     ui.panel = { id: id, row: rowId, data: res.data };
     render();
@@ -318,7 +372,7 @@ function answer(card, option) {
   var body = { option: option.key };
   var note = (ui.notes[card.id] || "").trim();
   if (note) body.note = note;
-  api("POST", "/api/cards/" + card.id + "/answer", body).then(function (res) {
+  api("POST", "/api/cards/" + card.id + "/answer" + projectQuery(), body).then(function (res) {
     delete ui.sending[card.id];
     if (res.status === 200) {
       delete ui.notes[card.id];
@@ -353,6 +407,29 @@ function renderTokenScreen() {
   return form;
 }
 
+function renderProjectPicker() {
+  if (ui.projects.length <= 1) return null;
+  var select = h("select", {
+    id: "project-select",
+    onchange: function (ev) {
+      ui.project = ev.target.value;
+      saveProject(ui.project);
+      ui.panel = null;
+      ui.status = null;
+      ui.cards = [];
+      render();
+      refresh();
+    }
+  }, ui.projects.map(function (p) {
+    return h("option", { value: p.id, selected: p.id === ui.project, text: p.name });
+  }));
+  select.value = ui.project;
+  return h("div", { "class": "proj-pick" }, [
+    h("label", { "for": "project-select", text: "Project" }),
+    select
+  ]);
+}
+
 function renderTop() {
   var open = openCards().length;
   function link(view, label, href) {
@@ -360,9 +437,12 @@ function renderTop() {
   }
   return h("header", { "class": "top" }, [
     h("span", { "class": "brand", text: "fig" }),
+    renderProjectPicker(),
     h("nav", { "aria-label": "Views" }, [
       link("coverage", "Coverage", "#coverage"),
-      link("inbox", open ? "Inbox (" + open + ")" : "Inbox", "#inbox")
+      link("inbox", open ? "Inbox (" + open + ")" : "Inbox", "#inbox"),
+      link("projects", "Projects", "#projects"),
+      link("connections", "Connections", "#connections")
     ]),
     h("a", { "class": "quiet", href: "#disconnect", text: "Disconnect", onclick: function (ev) {
       ev.preventDefault();
@@ -532,8 +612,15 @@ function renderPanel() {
 /* ---------- drawing ---------- */
 
 function signature() {
-  return JSON.stringify([ui.token, ui.view, ui.status, ui.cards, judgeLines(), ui.unreachable, ui.tokenMessage,
-    ui.panel && ui.panel.data, ui.openDetails, ui.sending, ui.sendFailed]);
+  return JSON.stringify([ui.token, ui.view, ui.projects, ui.project, ui.status, ui.cards, judgeLines(), ui.unreachable,
+    ui.tokenMessage, ui.panel && ui.panel.data, ui.openDetails, ui.sending, ui.sendFailed]);
+}
+
+function renderView() {
+  if (ui.view === "inbox") return renderInbox();
+  if (ui.view === "projects") return h("div", {}, [h("p", { "class": "empty", text: "Projects" })]);
+  if (ui.view === "connections") return h("div", {}, [h("p", { "class": "empty", text: "Connections" })]);
+  return renderCoverage();
 }
 
 function render() {
@@ -551,7 +638,7 @@ function render() {
   } else {
     app.appendChild(renderTop());
     if (ui.unreachable) app.appendChild(h("p", { "class": "notice", role: "status", text: UNREACHABLE }));
-    app.appendChild(ui.view === "inbox" ? renderInbox() : renderCoverage());
+    app.appendChild(renderView());
     if (ui.panel) app.appendChild(renderPanel());
   }
   window.scrollTo(0, scroll);
@@ -569,8 +656,7 @@ function render() {
 }
 
 window.addEventListener("hashchange", function () {
-  if (location.hash === "#inbox") ui.view = "inbox";
-  else if (location.hash === "#coverage") ui.view = "coverage";
+  ui.view = readView();
   render();
 });
 document.addEventListener("keydown", function (ev) {
