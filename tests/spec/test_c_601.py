@@ -400,7 +400,12 @@ class World:
             assert r.status_code == 200, r.text
             r = self.live.post(token, "/api/submissions", {"worker": worker, "target": target, "commit": self.commit})
             assert r.status_code == 200, r.text
-            r = self.live.verdict(r.json()["submission"]["id"], "pass", locks={})
+            if target.endswith(".test"):
+                slug = target.split(".")[0].lower().replace("-", "_")
+                locks = {f"tests/spec/test_{slug}.py": "f" * 40}
+            else:
+                locks = {}
+            r = self.live.verdict(r.json()["submission"]["id"], "pass", locks=locks)
             assert r.status_code == 200, r.text
         assert all(t["state"] == "verified" for t in targets), targets
 
