@@ -122,7 +122,7 @@ def failure(code: str, detail: str) -> Verdict:
     return Verdict(code, f"{code}\n{detail}")
 
 
-def judge_test(root: Path, repo: Path, entry: dict) -> Verdict:
+def judge_test(root: Path, repo: Path, entry: dict, run_cmd=None) -> Verdict:
     """R-401: checks for a test target."""
     try:
         settings = read_settings(root)
@@ -138,20 +138,22 @@ def judge_test(root: Path, repo: Path, entry: dict) -> Verdict:
     ]
     if missing:
         return failure("UNTRACED_EXAMPLE", "\n".join(missing))
-    ok, output = run_command(with_files(settings["collect_cmd"], files), root, settings["timeout_seconds"])
+    runner = run_cmd or (lambda cmd, cwd, timeout, _setup: run_command(cmd, cwd, timeout))
+    ok, output = runner(with_files(settings["collect_cmd"], files), root, settings["timeout_seconds"], settings["setup"])
     if not ok:
         return failure("COLLECT_FAILED", output)
     locks = {f: fingerprint(repo, entry["commit"], f) for f in files}
     return Verdict("PASS", "PASS", locks)
 
 
-def judge_build(root: Path, repo: Path, entry: dict) -> Verdict:
+def judge_build(root: Path, repo: Path, entry: dict, run_cmd=None) -> Verdict:
     """R-402: checks for a build target."""
     try:
         settings = read_settings(root)
     except BadSettings as exc:
         return failure("BAD_SETTINGS", str(exc))
     timeout = settings["timeout_seconds"]
+    setup = settings["setup"]
     locked, regression = entry["locked"], entry["regression"]
     broken = [
         path for path, expected in {**locked, **regression}.items()
@@ -159,13 +161,14 @@ def judge_build(root: Path, repo: Path, entry: dict) -> Verdict:
     ]
     if broken:
         return failure("LOCK_BROKEN", "\n".join(broken))
+    runner = run_cmd or (lambda cmd, cwd, t, _setup: run_command(cmd, cwd, t))
     for command in settings["checks"]:
-        ok, output = run_command(command, root, timeout)
+        ok, output = runner(command, root, timeout, setup)
         if not ok:
             return failure("CHECK_FAILED", output)
     for code, paths in (("TESTS_FAILED", list(locked)), ("REGRESSION_FAILED", list(regression))):
         if paths:
-            ok, output = run_command(with_files(settings["test_cmd"], paths), root, timeout)
+            ok, output = runner(with_files(settings["test_cmd"], paths), root, timeout, setup)
             if not ok:
                 return failure(code, output)
     return Verdict("PASS", "PASS")
