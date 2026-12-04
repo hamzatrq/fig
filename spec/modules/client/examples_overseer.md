@@ -46,4 +46,4 @@ Checks: C-309
 
 Given an empty directory
 When `fig skill install --dir <it>` runs
-Then the skill text names `inbox --wait 1800`, `draft`, `answer`, `spec lint` and `sync`
+Then the skill text names `wait --for card`, `draft`, `answer`, `spec lint` and `sync`

@@ -94,7 +94,7 @@ When one verdict causes several events, they are sent in the order of the table,
 journeys in natural order.
 
 Each channel gets one `POST` to its address per event, within 10 seconds
-of the event; the request that caused the event does not wait for it:
+of the event as a wall clock measures them; the request that caused the event does not wait for it:
 
 | Channel | Body | Header |
 |---|---|---|

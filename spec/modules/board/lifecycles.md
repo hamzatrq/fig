@@ -31,8 +31,8 @@ Otherwise: refuse INVALID_STATE
 | any | spec changed | - | blocked | target reset |
 
 "Worker cleared" means `worker` and `vendor` become `null`. "Lease starts" means
-`lease_expires_at` is `lease_minutes` from now. The events that no request names
-are described with the automatic target events.
+`lease_expires_at` is `lease_minutes` from now. Automatic target events describe
+the events no request names.
 
 ## L-202  Card lifecycle
 Uses: EN-202, EN-209, EN-211, R-202

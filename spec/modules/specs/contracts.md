@@ -1,8 +1,8 @@
 # specs: contracts
 
 ## C-101  Command: check a spec
-Serves: J-1
-Uses: EN-101, EN-102, EN-106, EN-107, EN-108, R-101, R-102, R-103, R-104, R-105, R-106
+Serves: J-1, J-39
+Uses: EN-101, EN-102, EN-106, EN-107, EN-108, EN-109, R-101, R-102, R-103, R-104, R-105, R-106, R-107, R-108
 
 `fig spec lint [--spec DIR] [--config FILE] [--json]`
 

@@ -8,10 +8,10 @@ revision changed, the decisions and the glossary.
 Serves: J-35, J-23
 Uses: EN-501, I-501, I-502, C-215, C-235, C-236
 
-The Product tab draws the project's spec as the board gives it (C-235). It has
-eight sections, each at `/p/<id>/product/<section>`; `/p/<id>/product` shows
-the first. A navigation landmark "Product" holds their links in this order, the
-current one with `aria-current="page"`:
+The tab draws the project's spec as the board gives it (C-235), in eight
+sections at `/p/<id>/product/<section>`; `/p/<id>/product` shows the first. A
+navigation landmark "Product" links them in this order, the current one with
+`aria-current="page"`:
 
 | Link | Section |
 |---|---|
@@ -32,26 +32,24 @@ the current one reads "<stage> · now" and has `aria-current="step"`; a stage
 not reached yet shows only its word.
 
 **The draft.** While the project has a draft (C-236), a region "Draft" says
-"A draft was saved on <time>: <a> added, <c> changed, <r> removed.", counting
-its `added`, `changed` and `removed`, then the draft's note when it has one. The
-region holds a switch "Show the draft", a field "Revision" filled with the
-draft's `saved_at` written `YYYYMMDD-HHMM` in UTC, and a button "Publish the
-draft".
+"A draft was saved on <time>: <a> added, <c> changed, <r> removed." and then
+the draft's note. It holds a switch "Show the draft", a field "Revision" filled
+with the draft's `saved_at` written `YYYYMMDD-HHMM` in UTC, and a button
+"Publish the draft".
 
 "Publish the draft" publishes the draft under the revision in the field. Then
-the page announces "Published <revision>.", the region goes and every section
-shows the newly published spec. When the board refuses because of the
-project's stage (`NOT_READY_TO_BUILD`) the region says "Move the project to
-Detail before publishing."; when the draft has findings (`SPEC_INVALID`) it
-says "The draft has problems the overseer must fix first." A refusal changes
-nothing.
+the page announces "Published <revision>." and the region goes. When the board
+refuses because of the project's stage (`NOT_READY_TO_BUILD`) the region says
+"Move the project to Detail before publishing."; when the draft has findings
+(`SPEC_INVALID`) it says "The draft has problems the overseer must fix first."
+A refusal changes nothing.
 
 While "Show the draft" is on, the address carries `draft=1`, the line "You are
 looking at the draft. It is not published." is shown, and every section draws
 the draft (C-235 with `draft=true`) in place of the published spec. Wherever a
-section names an item the draft adds, changes or removes, the item carries the
-words "New in the draft", "Changed in the draft" or "Removed in the draft"; in
-a diagram these words are in the item's box. Opening an address with `draft=1`
+section names an item the draft adds, changes or removes, it carries the words
+"New in the draft", "Changed in the draft" or "Removed in the draft"; in a
+diagram these words are in the item's box. Opening an address with `draft=1`
 turns the switch on.
 
 A project with a draft and no published spec always shows the draft, and the
@@ -59,7 +57,7 @@ region has no switch. A project with neither shows the stages and "Nothing to
 draw yet. The overseer's first draft will appear here." in place of the
 sections.
 
-## S-515  Product: map and flows
+## S-515  Product: map and screens
 Serves: J-35
 Uses: S-514, EN-501, EN-502, I-501, I-502, C-209, C-235
 
@@ -80,7 +78,7 @@ explains:
 
 The text version is a table "Journey", "Item", "Module", "Tests", "Build", one
 row per journey and item serving it, journeys then items in natural order,
-states in words.
+states in words, or `-` for an item that has no targets yet.
 
 Pressing a journey or item, as a box or in the text version, selects it and
 puts `select=<ID>` in the address. A panel above the diagram shows the
@@ -91,6 +89,16 @@ names (each selects that item), and a link "See its flow" to
 `flows?journey=<ID>` when it has a flow. For an item: its ID, module and title,
 "Tests: <state>" and "Build: <state>", "Serves" with the journeys' IDs (each
 selects that journey), and a link "Open the item" to `/p/<id>/item/<ID>`.
+
+**Screens** (`screens`). One entry per screen of the spec, in natural order,
+headed by its title, with its ID, the line "Serves: <journey IDs>" and the line
+"Uses: <IDs>" naming the contracts in its `Uses`. Each journey ID links to
+`map?select=<ID>` and each contract ID to `/p/<id>/item/<ID>`. With no screen
+the section says "This spec has no screens."
+
+## S-516  Product: flows and lifecycles
+Serves: J-35
+Uses: S-514, EN-501, EN-502, I-501, I-502, C-235
 
 **Flows** (`flows`). One button per journey that has a flow, in natural order,
 labelled "<ID> <title>"; the chosen one has `aria-pressed="true"` and is in the
@@ -109,15 +117,20 @@ A disclosure "The spec text this is drawn from" shows the journey's heading
 line and body as written, then "The overseer writes this table in the journey.
 The checker makes sure every contract and screen in it serves the journey."
 
-## S-516  Product: screens, data and lifecycles
-Serves: J-35
-Uses: S-514, EN-501, EN-502, I-501, I-502, C-235
+**Lifecycles** (`lifecycles`). One part per lifecycle of the spec, in natural
+order, headed "<ID> · <title>", each with its own diagram: one box per state in
+its `States`; a start mark pointing at its initial state; and, for each row of
+its table whose `From` and `To` are states, an arrow from `From` to `To`
+labelled with the `Event`, drawn once when rows share all three. Rows whose
+`From` is `any` are listed under the diagram as "From any state, <event> leads
+to <To>." Rows whose `To` is a refusal are neither drawn nor listed. The text
+version is a table "From", "Event", "Condition", "To" holding the drawn and
+listed rows as written, with `any` shown as "any state". With no lifecycle the
+section says "This spec has no lifecycles."
 
-**Screens** (`screens`). One entry per screen of the spec, in natural order,
-headed by its title, with its ID, the line "Serves: <journey IDs>" and the line
-"Uses: <IDs>" naming the contracts in its `Uses`. Each journey ID links to
-`map?select=<ID>` and each contract ID to `/p/<id>/item/<ID>`. With no screen
-the section says "This spec has no screens."
+## S-517  Product: data, changes, decisions and glossary
+Serves: J-35, J-39
+Uses: S-514, EN-501, EN-502, I-501, I-502, C-235, C-237
 
 **Data** (`data`). Under the heading "What the product keeps", a diagram has
 one box per entity of the spec, reading its title and its fields: the values of
@@ -131,21 +144,6 @@ Pressing an entity, as a box or in the text version, selects it and puts
 line "Connected to:" with one button per connected entity, which selects that
 entity, and a link "Open the item" to `/p/<id>/item/<ID>`. With no entity the
 section says "This spec has no data yet."
-
-**Lifecycles** (`lifecycles`). One part per lifecycle of the spec, in natural
-order, headed "<ID> · <title>", each with its own diagram: one box per state in
-its `States`; a start mark pointing at its initial state; and, for each row of
-its table whose `From` and `To` are states, an arrow from `From` to `To`
-labelled with the `Event`, drawn once when rows share all three. Rows whose
-`From` is `any` are listed under the diagram as "From any state, <event> leads
-to <To>." Rows whose `To` is a refusal are neither drawn nor listed. The text
-version is a table "From", "Event", "Condition", "To" holding the drawn and
-listed rows as written, with `any` shown as "any state". With no lifecycle the
-section says "This spec has no lifecycles."
-
-## S-517  Product: changes, decisions and glossary
-Serves: J-35, J-39
-Uses: S-514, EN-501, I-501, I-502, C-235, C-237
 
 **Changes** (`changes`). The project's revisions as the board recorded them
 (C-237), newest first, 20 per page. Each shows "Revision <revision>", its time,

@@ -1,7 +1,7 @@
 # board: data for drafts, revisions and adoption
 
 ## EN-222  Draft
-Uses: G-33, EN-101, EN-103
+Uses: G-33
 
 Each project has at most one draft: a set of spec files saved without being
 published, with the limits sent with them. The board keeps the files and
@@ -21,7 +21,7 @@ read, against the spec the project has published at that moment; with no
 published spec every item of the draft is in `added`.
 
 ## EN-223  Revision record
-Uses: G-15, EN-101, EN-103
+Uses: G-15
 
 The board keeps one record for every publish it accepted, in the project it
 belongs to:

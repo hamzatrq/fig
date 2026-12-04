@@ -21,7 +21,7 @@ Uses: G-23
 Feedback starts as `new`. Once `sent` it no longer changes.
 
 ## EN-217  Retro
-Uses: G-24, EN-201
+Uses: G-24
 
 | Field | Meaning |
 |---|---|
@@ -48,6 +48,16 @@ Uses: G-25
 | `summary` | the summary given when it was finished, or `null` |
 | `proposals` | the number of proposals made in it |
 | `opened_at`, `done_at` | times; `done_at` is `null` until `done` |
+
+The board opens a review by itself whenever it records a verdict in a project
+that has no review `open` or `working` and opened none in the last 7 days. It
+takes the targets that reached `verified` in the last 5 days and those of the 5
+days before, and for each set the nearest-rank median of their hours from their
+last entry into `ready` to `verified`. When each set holds at least 3 targets
+and the first median is at least (100 + `review_slowdown`) percent, that owner setting being 30 unless the owner changed it, of the
+second, a review opens with `trigger` `slowdown` and `reason`
+`Targets took <a> hours from ready to verified in the last 5 days, against <b> hours in the 5 days before.`,
+the medians with one decimal.
 
 ## EN-219  Proposal
 Uses: G-26, EN-218
@@ -82,7 +92,7 @@ A theme belongs to the whole board.
 Only feedback about `fig` is grouped, and one feedback is in at most one theme.
 
 ## EN-221  Report
-Uses: G-28, G-35, EN-207, EN-224, L-203
+Uses: G-28, G-35, EN-207, L-203
 
 | Field | Meaning |
 |---|---|

@@ -3,13 +3,13 @@
 ## EN-501  The console: connecting, pages and layout
 Uses: EN-503, C-212, C-241, C-209
 
-The console is the board's own web page, titled `fig`. The board answers it for
+The console is the board's web page, titled `fig`. The board answers it for
 every GET path not under `/api/`, not `/healthz` and not a file of the build, so
 every route below loads directly.
 
 Until the browser holds a token the board accepts as the owner's, every route
 shows only a field "Board token" and a button "Connect". Any other token gives
-"That token was not accepted." An accepted token is kept in the browser, so a
+"That token was not accepted." An accepted token is kept in the browser; a
 reload does not ask again. Requests about one project name it with the query
 parameter `project`.
 
@@ -44,8 +44,9 @@ repository" and "nothing published" for what is absent; the stage word, and
 "Product", "Work", "Blockers", "Analytics", "Agent feedback", "Reports",
 "Activity" and "Settings", with "Adoption" first while the stage is `adopting`.
 
-"Pause" and "Resume" pause and resume the project. "Step back" opens a step-back
-review and says "A step-back review has started. Its proposals will come to your
+"Pause" pauses the project and says "Paused. No new work is handed out.";
+"Resume" resumes it and says "Resumed." "Step back" opens a step-back review
+and says "A step-back review has started. Its proposals will come to your
 inbox.", or "A step-back review is already under way." when one is open.
 
 ## EN-502  Charts and diagrams

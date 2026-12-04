@@ -74,7 +74,7 @@ Checks: C-309
 
 Given an empty directory
 When `fig skill install --dir <it>` runs
-Then it prints `wrote` lines for `.agents/skills/fig/SKILL.md`, `.agents/skills/fig/scripts/fig.pyz`, `.claude/skills/fig/SKILL.md`, `.claude/skills/fig/scripts/fig.pyz` and `.claude/settings.json`, and exits 0
+Then it prints `wrote` lines for `.agents/skills/fig/SKILL.md`, `.agents/skills/fig/scripts/fig.pyz`, `.claude/skills/fig/SKILL.md`, `.claude/skills/fig/scripts/fig.pyz`, `.claude/settings.json` and `.mcp.json`, and exits 0
 And the two `SKILL.md` files are the same and start with front matter holding `name: fig` and a `description:`
 And the skill text names `whoami`, `init`, `claim`, `submit`, `ask`, `--dispute`, `show` and `status`
 And `.claude/settings.json` has one `SessionStart` entry with matcher `startup|resume|compact` holding the fig hook
@@ -92,7 +92,7 @@ Checks: C-309
 Given a directory whose `.claude/settings.json` holds a `permissions` entry and a `SessionStart` hook with matcher `startup` running `echo hi`
 When `fig skill install --dir <it>` runs twice
 Then the file keeps the `permissions` entry and the `echo hi` hook and has the fig hook exactly once
-And the second run prints `unchanged` for all five paths, and no file's content changed between the runs
+And the second run prints `unchanged` for all six paths, and no file's content changed between the runs
 
 ## E-393  A settings file that is not JSON stops the command
 Checks: C-309
