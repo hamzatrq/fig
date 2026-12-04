@@ -210,6 +210,7 @@ var ui = {
   projects: [],
   project: readProject(),
   runningSessions: [],
+  connections: [],
   status: null,
   judge: null,         // the answer of /api/judge
   cards: [],
@@ -224,7 +225,9 @@ var ui = {
   projErrors: {},       // { [projectId]: message }
   newProj: { id: "", name: "", repo: "", branch: "" },
   createError: "",
-  shownTokens: null     // { project, items: [{ label, value }] }
+  shownTokens: null,    // { project, items: [{ label, value }] }
+  connEdits: {},        // { [name]: typed secret (cleared on save) }
+  connErrors: {}        // { [name]: message }
 };
 var lastSignature = "";
 var refreshSeq = 0;
@@ -321,7 +324,8 @@ function refresh() {
       api("GET", "/api/status" + q),
       api("GET", "/api/cards" + q),
       api("GET", "/api/judge"),
-      api("GET", "/api/sessions?running=true")
+      api("GET", "/api/sessions?running=true"),
+      api("GET", "/api/connections")
     ]).then(function (r) {
       if (seq !== refreshSeq) return;
       if (r[0].status === 401) {
@@ -333,6 +337,7 @@ function refresh() {
       ui.cards = r[1].data.cards || [];
       ui.judge = r[2].data;
       ui.runningSessions = r[3].status === 200 ? (r[3].data.sessions || []) : [];
+      ui.connections = r[4].status === 200 ? (r[4].data.connections || []) : [];
       ui.unreachable = false;
       render();
     });
@@ -371,6 +376,7 @@ function disconnect(message) {
   ui.projects = [];
   ui.project = "";
   ui.runningSessions = [];
+  ui.connections = [];
   ui.status = null;
   ui.judge = null;
   ui.cards = [];
@@ -380,6 +386,8 @@ function disconnect(message) {
   ui.newProj = { id: "", name: "", repo: "", branch: "" };
   ui.createError = "";
   ui.shownTokens = null;
+  ui.connEdits = {};
+  ui.connErrors = {};
   ui.tokenMessage = message || "";
   render();
 }
@@ -874,18 +882,111 @@ function renderProjects() {
   return box;
 }
 
+function saveConnection(name) {
+  var value = ui.connEdits[name] || "";
+  delete ui.connErrors[name];
+  api("PUT", "/api/connections/" + encodeURIComponent(name), { value: value }).then(function (res) {
+    if (res.status === 200) {
+      delete ui.connEdits[name];
+      var input = document.getElementById("conn-" + name);
+      if (input) input.value = "";
+      return refresh();
+    }
+    ui.connErrors[name] = "Enter a value to save.";
+    render();
+  }).catch(function () {
+    ui.unreachable = true;
+    render();
+  });
+}
+
+function removeConnection(name) {
+  delete ui.connErrors[name];
+  api("DELETE", "/api/connections/" + encodeURIComponent(name)).then(function (res) {
+    if (res.status === 200) {
+      delete ui.connEdits[name];
+      var input = document.getElementById("conn-" + name);
+      if (input) input.value = "";
+      return refresh();
+    }
+    ui.connErrors[name] = "Could not remove connection.";
+    render();
+  }).catch(function () {
+    ui.unreachable = true;
+    render();
+  });
+}
+
+function formatDate(iso) {
+  if (!iso) return "";
+  return String(iso).slice(0, 10);
+}
+
+function renderConnections() {
+  var byName = {};
+  ui.connections.forEach(function (c) { byName[c.name] = c; });
+  var rows = [
+    {
+      name: "claude",
+      label: "Claude",
+      help: ["Run ", h("code", { text: "claude setup-token" }), " on your computer and paste the token."]
+    },
+    {
+      name: "codex",
+      label: "Codex",
+      help: ["Run ", h("code", { text: "codex login --device-auth" }), ", then paste the contents of ", h("code", { text: "~/.codex/auth.json" }), "."]
+    },
+    {
+      name: "github",
+      label: "GitHub",
+      help: ["Paste a token that can read and push your projects' repositories."]
+    }
+  ];
+  var box = h("div", {});
+  rows.forEach(function (spec) {
+    var conn = byName[spec.name];
+    var connected = !!(conn && conn.set);
+    var statusText = connected ? ("Connected, updated " + formatDate(conn.updated_at)) : "Not connected";
+    var inputId = "conn-" + spec.name;
+    var btns = [
+      h("button", { type: "button", "class": "btn primary", text: "Save", onclick: function () {
+        saveConnection(spec.name);
+      } })
+    ];
+    if (connected) {
+      btns.push(h("button", { type: "button", "class": "btn", text: "Remove", onclick: function () {
+        removeConnection(spec.name);
+      } }));
+    }
+    var kids = [
+      h("h2", { text: spec.label }),
+      h("p", { "class": "count", text: statusText }),
+      h("p", { "class": "count" }, spec.help),
+      h("input", {
+        type: "password", id: inputId, value: ui.connEdits[spec.name] || "",
+        autocomplete: "off", spellcheck: "false", "aria-label": spec.label,
+        oninput: function (ev) { ui.connEdits[spec.name] = ev.target.value; }
+      }),
+      ui.connErrors[spec.name] ? h("p", { "class": "error", role: "alert", text: ui.connErrors[spec.name] }) : null,
+      h("div", { "class": "actions" }, btns)
+    ];
+    box.appendChild(h("article", { "class": "card" }, kids));
+  });
+  return box;
+}
+
 /* ---------- drawing ---------- */
 
 function signature() {
-  return JSON.stringify([ui.token, ui.view, ui.projects, ui.project, ui.runningSessions, ui.status, ui.cards,
-    judgeLines(), ui.unreachable, ui.tokenMessage, ui.panel && ui.panel.data, ui.openDetails, ui.sending,
-    ui.sendFailed, ui.projErrors, ui.createError, ui.shownTokens]);
+  return JSON.stringify([ui.token, ui.view, ui.projects, ui.project, ui.runningSessions, ui.connections,
+    ui.status, ui.cards, judgeLines(), ui.unreachable, ui.tokenMessage, ui.panel && ui.panel.data,
+    ui.openDetails, ui.sending, ui.sendFailed, ui.projErrors, ui.createError, ui.shownTokens, ui.connErrors]);
 }
 
 function renderView() {
   if (ui.view === "inbox") return renderInbox();
   if (ui.view === "projects") return renderProjects();
-  if (ui.view === "connections") return h("div", {}, [h("p", { "class": "empty", text: "Connections" })]);
+  if (ui.view === "connections") return renderConnections();
   return renderCoverage();
 }
 
