@@ -163,7 +163,7 @@ def create_app(db_path: str, tokens: dict, config: dict | None = None,
             raise bad_request("files must be a non-empty object of file texts.")
         if limits is not None and not isinstance(limits, dict):
             raise bad_request("limits must be an object.")
-        return board.publish(revision, files, limits, project_id=project_id)
+        return board.publish(revision, files, limits, project_id=project_id, actor=auth.role)
 
     @app.post("/api/claims")
     async def claim(request: Request, project: str | None = None, auth: Auth = role("worker")):
@@ -243,6 +243,11 @@ def create_app(db_path: str, tokens: dict, config: dict | None = None,
         number = _card_number(card_id)
         return board.answer(number, body.text("option"), body.text("note", required=False),
                             project_id=project_id, actor=auth.role)
+
+    @app.get("/api/actions")
+    def actions(project: str | None = None, auth: Auth = role(*ALL_ROLES)):
+        project_id = resolve_project(auth, project)
+        return board.actions(project_id=project_id)
 
     @app.get("/api/status")
     def status(project: str | None = None, auth: Auth = role(*ALL_ROLES)):

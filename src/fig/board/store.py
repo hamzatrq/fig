@@ -108,6 +108,14 @@ CREATE TABLE IF NOT EXISTS sessions (
     exit_code INTEGER,
     tail TEXT
 );
+CREATE TABLE IF NOT EXISTS actions (
+    id INTEGER PRIMARY KEY AUTOINCREMENT,
+    project_id TEXT NOT NULL,
+    at TEXT NOT NULL,
+    kind TEXT NOT NULL,
+    card INTEGER,
+    text TEXT NOT NULL
+);
 """
 
 _TARGET_JSON = ("deps", "feedback", "locks")
@@ -167,6 +175,16 @@ def _session(row: sqlite3.Row) -> dict:
         "ended_at": row["ended_at"],
         "exit_code": row["exit_code"],
         "tail": row["tail"],
+    }
+
+
+def _action(row: sqlite3.Row) -> dict:
+    return {
+        "id": row["id"],
+        "at": row["at"],
+        "kind": row["kind"],
+        "card": row["card"],
+        "text": row["text"],
     }
 
 
@@ -332,6 +350,23 @@ class ProjectStore:
             (self.project_id, limit),
         )
         return [dict(row) for row in rows]
+
+    # ---- actions ---------------------------------------------------------
+
+    def add_action(self, at: str, kind: str, card: int | None, text: str) -> dict:
+        cursor = self._db.execute(
+            "INSERT INTO actions (project_id, at, kind, card, text) VALUES (?, ?, ?, ?, ?)",
+            (self.project_id, at, kind, card, text),
+        )
+        row = self._db.execute("SELECT * FROM actions WHERE id = ?", (cursor.lastrowid,)).fetchone()
+        return _action(row)
+
+    def actions(self) -> list[dict]:
+        rows = self._db.execute(
+            "SELECT * FROM actions WHERE project_id = ? ORDER BY id DESC",
+            (self.project_id,),
+        ).fetchall()
+        return [_action(row) for row in rows]
 
 
 class Store:

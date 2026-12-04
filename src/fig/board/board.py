@@ -286,7 +286,7 @@ class Board:
 
     @atomic
     def publish(self, revision: str, files: dict, limits: dict | None,
-                project_id: str | None = None) -> dict:
+                project_id: str | None = None, actor: str = "author") -> dict:
         try:
             spec = Spec(files, limits)
         except ValueError as error:
@@ -323,6 +323,13 @@ class Board:
         store.set_meta("files", json.dumps(files))
         store.set_meta("revision", revision)
         store.log(self.now, "synced", None, f"The spec was published as {revision}.")
+        if actor == "overseer":
+            store.add_action(
+                self.now,
+                "published",
+                None,
+                f"Published {revision}: {len(created)} created, {len(changed)} changed, {len(removed)} removed",
+            )
         self._specs[pid] = spec
         return {"revision": revision, "items": len(spec.items), "created": created,
                 "changed": changed, "removed": removed,
@@ -486,6 +493,10 @@ class Board:
         card = store.answer_card(card_id, option, note, actor, self.now)
         who = "The overseer" if actor == "overseer" else "The owner"
         store.log(self.now, "answered", card["target"], f"{who} answered card {card_id}.")
+        if actor == "overseer":
+            label = next(o["label"] for o in card["options"] if o["key"] == option)
+            store.add_action(self.now, "answered", card["id"],
+                             f'Answered card {card["id"]} with "{label}": {note}')
         target = store.target(card["target"]) if card["target"] else None
         if target is not None:
             target = self._after_answer(pid, card, target, option, note)
@@ -509,6 +520,10 @@ class Board:
     @atomic
     def cards(self, status: str | None, project_id: str | None = None) -> dict:
         return {"cards": self._pstore(project_id).cards(status)}
+
+    @atomic
+    def actions(self, project_id: str | None = None) -> dict:
+        return {"actions": self._pstore(project_id).actions()}
 
     @atomic
     def card(self, card_id: int, project_id: str | None = None) -> dict:
