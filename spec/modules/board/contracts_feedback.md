@@ -133,7 +133,7 @@ feedback first, then by ID.
 with at least one reference. The theme is made `open`. Answer 201
 `{"theme": <theme>}`.
 
-`PATCH /api/themes/<id>` — request any of `title`, which replaces the title, and
+`PATCH /api/themes/<id>` — request any of `title`, which becomes the title, and
 `feedback`, whose references are added to the end of the theme's list unless
 it already holds them. Answer 200 `{"theme": <theme>}`.
 

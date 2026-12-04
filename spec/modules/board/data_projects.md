@@ -51,7 +51,8 @@ project:
 
 An `overseer` token may do everything an `author` token may in its project. A
 project token used on an endpoint that acts for the whole board is refused with
-403 `FORBIDDEN`.
+403 `FORBIDDEN`, except an `overseer` token on the endpoints for themes of
+feedback about fig.
 
 ## R-203  Which project a request acts on
 Uses: EN-209, EN-210
