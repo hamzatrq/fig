@@ -69,18 +69,18 @@ And after choosing 30 in "Rows per page" it shows "Showing 1–20 of 20 items" a
 Checks: S-505
 
 Given the shop spec is published and nothing is claimed
-When the owner opens `/p/main/work` and presses "Move C-2.test to the front"
-Then the page announces "C-2.test is next in line." and the row `C-2` shows Tests "Ready Next in line"
-And the row `C-2` now has the button "Move C-2.build to the front"
+When the owner opens `/p/main/work` and presses `Move C-2.test to the front`
+Then the page announces `C-2.test is next in line.` and the row `C-2` shows Tests "Ready Next in line"
+And the row `C-2` now has the button `Move C-2.build to the front`
 And the board's front of the queue is `C-2.test`
 And when `ann` then claims without naming a target, she gets `C-2.test`
 
 ## E-569  A target that can no longer be moved
 Checks: S-505
 
-Given the owner has `/p/main/work` open and the row `C-1` shows "Move C-1.test to the front"
+Given the owner has `/p/main/work` open and the row `C-1` shows `Move C-1.test to the front`
 When `ann` claims `C-1.test` and the owner presses that button before the page reads the board again
-Then the page announces "C-1.test is no longer waiting to be taken."
+Then the page announces `C-1.test is no longer waiting to be taken.`
 And within 15 seconds the row `C-1` shows Tests "In progress"
 
 ## E-570  Before any spec
@@ -95,10 +95,10 @@ Checks: S-506
 
 Given the shop spec is published
 When the owner opens `/p/main/work` and presses the link `C-1`
-Then the address is `/p/main/item/C-1` and the `h1` is "C-1 · Place an order"
-And the breadcrumb ends "Work / C-1" and the line "Tests: Ready · Build: Blocked · Module: orders" is shown
-And under "What the spec says" are "Serves: J-1", "Uses: EN-1, L-1, R-1, I-1", the titles of `E-1` and `E-2`, and "Used by: C-2, S-1, E-1, E-2"
-And after pressing the link `S-1` the `h1` is "S-1 · Order page"
+Then the address is `/p/main/item/C-1` and the `h1` is `C-1 · Place an order`
+And the breadcrumb ends `Work / C-1` and the line "Tests: Ready · Build: Blocked · Module: orders" is shown
+And under "What the spec says" are `Serves: J-1`, `Uses: EN-1, L-1, R-1, I-1`, the titles of `E-1` and `E-2`, and `Used by: C-2, S-1, E-1, E-2`
+And after pressing the link `S-1` the `h1` is `S-1 · Order page`
 
 ## E-572  The latest report on request
 Checks: S-506
@@ -147,7 +147,7 @@ Checks: S-506
 
 Given the shop spec is published
 When the owner opens `/p/main/item/C-9`
-Then the page shows "There is no item C-9 in the published spec." and a link "Work"
+Then the page shows `There is no item C-9 in the published spec.` and a link "Work"
 
 ## E-578  Where the time went
 Checks: S-507
@@ -170,14 +170,14 @@ Checks: S-507
 Given the shop spec is published and nothing is verified
 When the owner opens `/p/main/blockers`
 Then under "Blocking the most" the rows are `C-1.test` "3 waiting" "Ready", `C-1.build` "2 waiting" "Blocked", `C-2.test` "1 waiting" and `S-1.test` "1 waiting", in that order
-And the first row has a button "Move to front" named "Move C-1.test to the front"
+And the first row has a button "Move to front" named `Move C-1.test to the front`
 
 ## E-581  Moving a blocker to the front
 Checks: S-507
 
 Given the shop spec is published and nothing is verified
-When the owner opens `/p/main/blockers` and presses "Move C-1.build to the front"
-Then the page announces "C-1.build is next in line." and the row `C-1.build` shows "Next in line" and no "Move to front"
+When the owner opens `/p/main/blockers` and presses `Move C-1.build to the front`
+Then the page announces `C-1.build is next in line.` and the row `C-1.build` shows "Next in line" and no "Move to front"
 And the board's front of the queue is `C-1.build`
 
 ## E-582  A blocker that needs the owner
@@ -194,7 +194,7 @@ Checks: S-507
 Given the shop spec is published and nothing is verified
 When the owner opens `/p/main/blockers`
 Then the page shows "The longest chain left: 3 targets" and the list `C-1.test`, `C-1.build`, `C-2.build`
-And it has the button "Move C-1.test to the front"
+And it has the button `Move C-1.test to the front`
 
 ## E-584  The judge's time
 Checks: S-507
