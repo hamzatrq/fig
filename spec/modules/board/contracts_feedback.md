@@ -103,3 +103,78 @@ records `review_done`; answer 200 `{"review": <review>}`.
 for `setup` and `checks`, otherwise `improvement`, with the proposal's title,
 the text `Problem: <problem>`, `Change: <change>` and `Gain: <gain>` on three
 lines, and the proposal as source. Answer 200 `{"proposal": <proposal>}`.
+
+## C-233  Themes of feedback about fig
+Serves: J-34
+Uses: EN-216, EN-220, EN-221, EN-224, EN-205, EN-210
+
+These endpoints act for the whole board. They take the `owner` token and the
+`overseer` token of any project, which here reads and groups the feedback of
+every project. A feedback reference is `{"project": <project ID>, "id": <feedback ID>}`.
+
+| Situation | Answer |
+|---|---|
+| A reference names no feedback about `fig` | 404 `UNKNOWN_FEEDBACK` |
+| No theme has that ID | 404 `UNKNOWN_THEME` |
+| A reference names feedback that another theme holds | 409 `IN_OTHER_THEME` |
+| The theme is not `open` | 409 `INVALID_STATE` |
+
+A refused request changes nothing.
+
+`GET /api/fig-feedback` — answer 200 `{"feedback": [...]}`: every feedback
+about `fig` of every project, newest first, each with two more fields:
+`project`, its project's ID, and `theme`, the ID of the theme that holds it or
+`null`.
+
+`GET /api/themes` — answer 200 `{"themes": [<theme>, ...]}`, those with the most
+feedback first, then by ID.
+
+`POST /api/themes` — request `{"title": "<text>", "feedback": [<reference>, ...]}`
+with at least one reference. The theme is made `open`. Answer 201
+`{"theme": <theme>}`.
+
+`PATCH /api/themes/<id>` — request any of `title`, which replaces the title, and
+`feedback`, whose references are added to the end of the theme's list unless
+it already holds them. Answer 200 `{"theme": <theme>}`.
+
+`POST /api/themes/<id>/send` — role: `owner`. The theme becomes `sent` and a
+report of kind `fig` is made with the theme's title, a text of one paragraph
+per feedback of the theme, oldest first, each `<project>: <text>`, separated by
+blank lines, and the theme as source. Every feedback of the theme that is not
+`sent` becomes `sent` with `report` naming that report. Answer 200
+`{"theme": <theme>}`.
+
+`POST /api/themes/<id>/dismiss` — the theme becomes `dismissed`; its feedback
+keeps its state. Answer 200 `{"theme": <theme>}`.
+
+## C-234  Reports
+Serves: J-38
+Uses: EN-221, L-203, EN-223, EN-224, EN-205, R-203
+
+These endpoints act on one project. A report ID the project does not hold is
+refused with 404 `UNKNOWN_REPORT`.
+
+`POST /api/reports` — roles: `owner`, `overseer`, `worker`, `author`. Request
+`{"kind": "<kind>", "title": "<text>", "text": "<text>"}`. The report is made
+`open` with `by` the role and `source` `null`. A report of kind `fig` gets the
+project the request acts on as `from_project`, unless that is fig's own project.
+Answer 201 `{"report": <report>}`.
+
+`GET /api/reports` — all project roles. Optional filters `state` and `kind`;
+given together, both must match. The list is paged: `page` is a whole number
+from 1, default 1, and `size` from 1 to 100, default 20; `pages` is
+ceil(`total` ÷ `size`), but at least 1, and a page past the last is empty; a
+filter, `page` or `size` value out of range is refused with 400 `BAD_REQUEST`.
+Answer 200 `{"reports": [<report>, ...], "page": 1, "pages": 1, "total": 3}`,
+newest first.
+
+The events of the report lifecycle:
+
+| Request | Roles | Event |
+|---|---|---|
+| `POST /api/reports/<id>/take` | `overseer` | take |
+| `POST /api/reports/<id>/done` with `{"revision": "<label>"}` | `overseer`, `author` | done |
+| `POST /api/reports/<id>/decline` with `{"reason": "<text>"}`, `reason` 1 to 2000 characters | `owner`, `overseer` | decline |
+
+Refusals of the lifecycle are answered with 409 and their code. Answer 200
+`{"report": <report>}`.

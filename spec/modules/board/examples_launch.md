@@ -31,7 +31,7 @@ Checks: C-221
 
 Given `main` has `launch` false and the shop spec published; `cafe` has `launch` true and the shop spec published; and only the connection `claude` is set
 When the launcher reads `/api/launch`
-Then it lists only `cafe`, with `repo` `https://github.com/acme/cafe`, `branch` `main`, and one vendor: `anthropic` with `claimable` 3 and `running` 0
+Then it lists only `cafe`, with `repo` `https://github.com/acme/cafe`, `branch` `main`, and one vendor: `anthropic` with `claimable` 3, `running` 0 and `limit` 1, and `reviews` `[]`
 
 ## E-723  What a vendor could claim follows the claim rule
 Checks: C-221
