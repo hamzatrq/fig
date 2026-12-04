@@ -1,0 +1,94 @@
+# board: contracts for reading the spec, drafts, changes and stages
+
+## C-235  Read the spec as items
+Serves: J-35, J-23
+Uses: EN-101, EN-102, EN-106, EN-109, EN-222, EN-205, R-203
+
+`GET /api/spec` — all project roles. It acts on one project.
+
+Answer 200 `{"revision": <label or null>, "items": [<spec item>, ...]}`, the
+items in natural order, `revision` the label of the project's published spec.
+A spec item is:
+
+| Field | Meaning |
+|---|---|
+| `id`, `kind`, `title`, `module`, `file`, `meta`, `body` | as in the parsed item |
+| `links` | the item's links, in the order its metadata gives them |
+| `table` | the rows of the item's first table, each an object from column name to cell, with `null` for a cell that has no value; `null` when the item has no table |
+| `flow` | for a journey with a flow table, its rows, each `{"step": <label>, "actor": <text>, "does": <text>, "item": <ID or null>, "next": [<label>, ...]}`, where `next` is empty for `-`; otherwise `null` |
+| `change` | only with `draft=true`: `added`, `changed`, `removed` or `same` |
+
+Without `draft`, or with `draft=false`, the items are those of the published
+spec; when there is none the answer is 404 `NO_SPEC`.
+
+With `draft=true` the items are those of the project's draft, each with the
+`change` the draft's lists give it and `same` when they give none, together with
+the published spec's items the draft removes, as they are published, with
+`change` `removed`. Without a draft the answer is 404 `NO_DRAFT`.
+
+Another value of `draft` is refused with 400 `BAD_REQUEST`.
+
+## C-236  Drafts
+Serves: J-23
+Uses: C-201, EN-222, EN-205, EN-207, R-203
+
+These endpoints act on one project, in any stage.
+
+`POST /api/drafts` — roles: `author`, `overseer`. Request:
+
+```
+{"files": {"<relative path>": "<file text>", ...}, "note": "<text>", "limits": {"item_words": 400}}
+```
+
+`files` is required and not empty. `note` is optional, up to 2000 characters;
+an empty or absent note is `null`. `limits` is optional and means what it means
+in a publish. The board checks the files as a publish checks them; with
+findings nothing changes and the answer is the same 422 `SPEC_INVALID` with
+`findings`. Otherwise the files and limits are saved as the project's draft,
+and any draft saved before is gone. An activity entry of kind `draft_saved` is
+recorded. Answer 201 `{"draft": <draft>}`.
+
+`GET /api/draft` — all project roles. Answer 200 `{"draft": <draft or null>}`.
+
+`POST /api/draft/publish` — role: `owner`. Request `{"revision": "<label>"}`.
+Without a draft the answer is 404 `NO_DRAFT`. Otherwise the draft's files and
+limits are published under that revision exactly as a publish request with
+them would be, with the same refusals and the same answer. When the publish is
+accepted the draft is deleted; when it is refused the draft stays.
+
+`DELETE /api/draft` — roles: `owner`, `overseer`. The draft, if there is one,
+is deleted. Answer 200 `{"draft": null}`.
+
+A publish request that does not come from the draft leaves the draft as it is.
+
+## C-237  What each revision changed
+Serves: J-39, J-35
+Uses: EN-223, EN-205, R-203
+
+`GET /api/changes` — all project roles. It acts on one project.
+
+Answer 200 `{"changes": [<revision record>, ...], "page": 1, "pages": 1, "total": 2}`,
+the project's revision records, the last accepted first. The list is paged:
+`page` is a whole number from 1, default 1, and `size` from 1 to 100, default
+20; `pages` is ceil(`total` ÷ `size`), but at least 1, and a page past the last
+is empty; a `page` or `size` value out of range is refused with 400
+`BAD_REQUEST`.
+
+## C-238  Move a project to its next stage
+Serves: J-23
+Uses: L-205, EN-209, EN-205, EN-207, EN-210
+
+`POST /api/projects/<ID>/stage` — roles: `owner`, `overseer`.
+
+Request: `{"stage": "<shape, detail or building>"}`. Another value is refused
+with 400 `BAD_REQUEST`.
+
+| Situation | Answer |
+|---|---|
+| No project has that ID | 404 `UNKNOWN_PROJECT` |
+| An `overseer` token of another project | 403 `FORBIDDEN` |
+
+Otherwise the event "move to shape", "move to detail" or "move to building" of
+the project stage lifecycle happens to the project; its refusal is answered
+with 409 `BAD_STAGE`. A move records an activity entry of kind `staged`. Answer
+200 `{"project": <project>}`.
