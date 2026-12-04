@@ -2,6 +2,7 @@
 
 from __future__ import annotations
 
+import hashlib
 import json
 import sqlite3
 from contextlib import contextmanager
@@ -16,6 +17,13 @@ CREATE TABLE IF NOT EXISTS projects (
     delegate INTEGER NOT NULL DEFAULT 0,
     launch INTEGER NOT NULL DEFAULT 0,
     created_at TEXT NOT NULL
+);
+CREATE TABLE IF NOT EXISTS project_tokens (
+    project_id TEXT NOT NULL,
+    role TEXT NOT NULL,
+    token_hash TEXT UNIQUE NOT NULL,
+    created_at TEXT NOT NULL,
+    PRIMARY KEY (project_id, role)
 );
 CREATE TABLE IF NOT EXISTS meta (key TEXT PRIMARY KEY, value TEXT NOT NULL);
 CREATE TABLE IF NOT EXISTS targets (
@@ -40,6 +48,10 @@ CREATE TABLE IF NOT EXISTS activity (
 _TARGET_JSON = ("deps", "feedback", "locks")
 _CARD_COLUMNS = ("kind", "status", "target", "worker", "question", "options", "recommended",
                  "flip", "blocking", "detail", "created_at")
+
+
+def hash_token(token: str) -> str:
+    return hashlib.sha256(token.encode("utf-8")).hexdigest()
 
 
 def _project(row: sqlite3.Row) -> dict:
@@ -97,16 +109,37 @@ class Store:
         rows = self._db.execute("SELECT * FROM projects ORDER BY seq").fetchall()
         return [_project(row) for row in rows]
 
+    def project(self, project_id: str) -> dict | None:
+        row = self._db.execute("SELECT * FROM projects WHERE id = ?", (project_id,)).fetchone()
+        return _project(row) if row else None
+
+    def create_project(self, project_id: str, name: str, repo: str | None, branch: str, now: str) -> dict:
+        self._db.execute(
+            "INSERT INTO projects (id, name, repo, branch, delegate, launch, created_at)"
+            " VALUES (?, ?, ?, ?, 0, 0, ?)",
+            (project_id, name, repo, branch, now),
+        )
+        return self.project(project_id)
+
     def ensure_first_project(self, project_id: str, now: str) -> dict:
         existing = self.projects()
         if existing:
             return existing[0]
+        return self.create_project(project_id, project_id, None, "main", now)
+
+    def set_project_token(self, project_id: str, role: str, token: str, now: str) -> None:
         self._db.execute(
-            "INSERT INTO projects (id, name, repo, branch, delegate, launch, created_at)"
-            " VALUES (?, ?, NULL, 'main', 0, 0, ?)",
-            (project_id, project_id, now),
+            "INSERT OR REPLACE INTO project_tokens (project_id, role, token_hash, created_at)"
+            " VALUES (?, ?, ?, ?)",
+            (project_id, role, hash_token(token), now),
         )
-        return self.projects()[0]
+
+    def lookup_token(self, token: str) -> tuple[str, str] | None:
+        row = self._db.execute(
+            "SELECT role, project_id FROM project_tokens WHERE token_hash = ?",
+            (hash_token(token),),
+        ).fetchone()
+        return (row["role"], row["project_id"]) if row else None
 
     # ---- meta ------------------------------------------------------------
 

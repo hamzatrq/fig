@@ -3,6 +3,7 @@
 from __future__ import annotations
 
 import re
+from dataclasses import dataclass
 from datetime import datetime, timezone
 from hmac import compare_digest
 from pathlib import Path
@@ -20,9 +21,16 @@ from fig.board.lifecycle import Settings
 INDEX = Path(__file__).parent / "static" / "index.html"
 NAME_FORM = re.compile(r"^[A-Za-z0-9_.-]{1,64}$")
 ALL_ROLES = ("owner", "author", "worker", "runner")
-ALL_ROLES_WITH_LAUNCHER = ("owner", "author", "worker", "runner", "launcher")
+EVERY_ROLE = ("owner", "author", "worker", "runner", "overseer", "launcher")
+BOARD_WIDE_ROLES = ("owner", "runner", "launcher")
 SETTING_TYPES = {"attempt_budget": int, "lease_minutes": int, "question_budget": int,
                  "require_different_vendor": bool, "project": str}
+
+
+@dataclass(frozen=True)
+class Auth:
+    role: str
+    project: str | None
 
 
 def bad_request(message: str) -> Refusal:
@@ -95,16 +103,26 @@ def create_app(db_path: str, tokens: dict, config: dict | None = None,
     _install_error_handlers(app)
 
     def role(*allowed: str):
-        def check(request: Request) -> str:
+        def check(request: Request) -> Auth:
             header = request.headers.get("authorization", "")
-            scheme, _, token = header.partition(" ")
-            found = next((name for name, secret in tokens.items()
-                          if scheme.lower() == "bearer" and compare_digest(secret, token.strip())), None)
-            if found is None:
+            scheme, _, raw = header.partition(" ")
+            token = raw.strip()
+            auth: Auth | None = None
+            if scheme.lower() == "bearer" and token:
+                found = next((name for name, secret in tokens.items()
+                              if compare_digest(secret, token)), None)
+                if found is not None:
+                    proj = None if found in BOARD_WIDE_ROLES else board.first_project_id
+                    auth = Auth(found, proj)
+                else:
+                    looked = board.lookup_token(token)
+                    if looked is not None:
+                        auth = Auth(looked[0], looked[1])
+            if auth is None:
                 raise Refusal(401, "UNAUTHORIZED", "A valid bearer token is required.")
-            if found not in allowed:
-                raise Refusal(403, "FORBIDDEN", f"The {found} role may not do this.")
-            return found
+            if auth.role not in allowed and not (auth.role == "overseer" and "author" in allowed):
+                raise Refusal(403, "FORBIDDEN", f"The {auth.role} role may not do this.")
+            return auth
         return Depends(check)
 
     @app.get("/healthz")
@@ -188,9 +206,18 @@ def create_app(db_path: str, tokens: dict, config: dict | None = None,
     def targets(state: str | None = None, module: str | None = None, worker: str | None = None):
         return board.targets(state=state, module=module, worker=worker)
 
-    @app.get("/api/projects", dependencies=[role(*ALL_ROLES_WITH_LAUNCHER)])
-    def projects():
-        return board.projects()
+    @app.post("/api/projects", dependencies=[role("owner")], status_code=201)
+    async def create_project(request: Request):
+        body = await Body.read(request)
+        project_id = body.text("id")
+        name = body.text("name", empty=False) if "name" in body.data else None
+        repo = body.text("repo", required=False)
+        branch = body.text("branch", empty=False) if "branch" in body.data else None
+        return board.create_project(project_id, name, repo, branch)
+
+    @app.get("/api/projects")
+    def projects(auth: Auth = role(*EVERY_ROLE)):
+        return board.projects(project_id=auth.project)
 
     @app.get("/api/items/{item_id}", dependencies=[role(*ALL_ROLES)])
     def item(item_id: str):

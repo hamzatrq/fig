@@ -5,6 +5,8 @@ from __future__ import annotations
 import functools
 import json
 import re
+import secrets
+import string
 import threading
 from typing import Callable
 
@@ -17,6 +19,15 @@ from fig.specs import Spec
 REPORT_KEPT = 20000
 KEY_FORM = re.compile(r"^[a-z0-9_]{1,20}$")
 COMMIT_FORM = re.compile(r"^[0-9a-f]{40}$")
+PROJECT_ID_FORM = re.compile(r"^[a-z][a-z0-9-]{1,39}$")
+REPO_SCHEMES = ("https://", "http://", "file://")
+PROJECT_ROLES = ("author", "worker", "overseer")
+_TOKEN_ALPHABET = string.ascii_lowercase + string.digits
+
+
+def make_token() -> str:
+    return "fig_" + "".join(secrets.choice(_TOKEN_ALPHABET) for _ in range(40))
+
 
 REMINDERS = {
     "test": ("{id}: write the tests for the item in your packet. Write only tests, no implementation, "
@@ -53,11 +64,44 @@ class Board:
         files = self.store.get_meta("files")
         self.spec = Spec(json.loads(files)) if files else None
         with self._lock, self.store.transaction():
-            self.store.ensure_first_project(self.settings.project, format_time(self._clock()))
+            first = self.store.ensure_first_project(self.settings.project, format_time(self._clock()))
+        self.first_project_id = first["id"]
+
+    # ---- projects --------------------------------------------------------
+
+    def lookup_token(self, token: str) -> tuple[str, str] | None:
+        with self._lock:
+            return self.store.lookup_token(token)
 
     @atomic
-    def projects(self) -> dict:
+    def projects(self, project_id: str | None = None) -> dict:
+        if project_id is not None:
+            project = self.store.project(project_id)
+            return {"projects": [project] if project is not None else []}
         return {"projects": self.store.projects()}
+
+    @atomic
+    def create_project(self, project_id: str, name: str | None, repo: str | None, branch: str | None) -> dict:
+        if not PROJECT_ID_FORM.match(project_id):
+            raise Refusal(400, "BAD_REQUEST",
+                          "id must be 2 to 40 characters of lower-case letters, digits and -, starting with a letter.")
+        actual_name = project_id if name is None else name
+        if not (1 <= len(actual_name) <= 80):
+            raise Refusal(400, "BAD_REQUEST", "name must be 1 to 80 characters.")
+        if repo is not None and not repo.startswith(REPO_SCHEMES):
+            raise Refusal(400, "BAD_REQUEST", "repo must start with https://, http:// or file://.")
+        actual_branch = "main" if branch is None else branch
+        if not actual_branch:
+            raise Refusal(400, "BAD_REQUEST", "branch must not be empty.")
+        if self.store.project(project_id) is not None:
+            raise Refusal(409, "PROJECT_EXISTS", f"Project {project_id!r} already exists.")
+        project = self.store.create_project(project_id, actual_name, repo, actual_branch, self.now)
+        issued = {}
+        for role_name in PROJECT_ROLES:
+            token = make_token()
+            self.store.set_project_token(project_id, role_name, token, self.now)
+            issued[role_name] = token
+        return {"project": project, "tokens": issued}
 
     # ---- publishing ------------------------------------------------------
 
