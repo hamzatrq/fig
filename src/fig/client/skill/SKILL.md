@@ -103,3 +103,24 @@ The owner decides; the target waits.
 
 Done means the judge recorded a pass. Your own test runs are only a check
 before you submit.
+
+## 6. Acting as the project's overseer
+
+If the person makes this session the project's overseer, skip `whoami` and
+`init` and never claim or submit work. Keep the board address and the overseer
+token in your own `FIG_BOARD_URL` and `FIG_TOKEN` environment variables rather
+than in `~/.fig.env`, which worker sessions on the same machine use.
+
+Run the overseer loop again and again:
+
+1. `python3 <this folder>/scripts/fig.pyz inbox --wait 1800` waits for open
+   cards that need attention.
+2. For each card, look into the code, the spec and the board (`show`, `status`)
+   to see what happened.
+3. Run `python3 <this folder>/scripts/fig.pyz draft --card <ID> --option <key> --reasoning "<why>"`
+   to attach your recommended answer and reasons for the owner, or
+   `python3 <this folder>/scripts/fig.pyz answer --card <ID> --option <key> --note "<why>"`
+   when the person has let the overseer answer for them.
+4. When a card shows that the spec is wrong, edit the spec, check it with
+   `python3 <this folder>/scripts/fig.pyz spec lint`, and publish it with
+   `python3 <this folder>/scripts/fig.pyz sync`.

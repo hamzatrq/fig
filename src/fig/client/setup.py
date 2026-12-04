@@ -13,7 +13,7 @@ from pathlib import Path
 from fig.client.api import Board, settings_path
 
 PACKAGE_ROOT = Path(__file__).resolve().parents[1]
-PYZ_PACKAGES = ["", "cli", "specs", "client", "judge"]
+PYZ_PACKAGES = ["", "cli", "specs", "client", "judge", "launcher"]
 PYZ_SKILL_TEXT = "client/skill/SKILL.md"
 MAIN_PY = "from fig.cli.main import entry\n\nentry()\n"
 FIXED_TIME = (1980, 1, 1, 0, 0, 0)
