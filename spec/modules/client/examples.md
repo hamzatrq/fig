@@ -73,7 +73,7 @@ Checks: C-302
 Given a running board with the shop spec published and a session for `ann`
 When `ann` runs `fig claim --json`
 Then standard output is one JSON object with the keys `target`, `packet`, `reminder` and `feedback`
-And on a fresh board `fig claim --json` prints `{"target": null, "in_progress": 0}` and exits 3
+And on a fresh board `fig claim --json` prints `{"target": null, "in_progress": 0, "paused": false}` and exits 3
 
 ## E-325  Nothing yet, or nothing at all
 Checks: C-302
