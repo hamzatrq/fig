@@ -34,8 +34,10 @@ Run `whoami` again. Do not ask the person for these again.
 
 1. `claim --wait 600` takes the next target and prints your instructions and
    the packet: the item, the examples that check it, and what they link to.
-   Work only from the packet. If it prints `nothing to claim`, stop and tell
-   the person.
+   Work only from the packet. If it prints a line starting
+   `nothing to claim yet:`, run `claim --wait 600` again; after six such lines
+   in a row, tell the person what is in progress and stop. Only a line that is
+   exactly `nothing to claim` means to stop at once and tell the person.
 2. Do the work (see section 3).
 3. Commit, and push to the shared integration branch. Pull first if the push is
    refused; other workers push to the same branch.
