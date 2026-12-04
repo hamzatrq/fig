@@ -23,6 +23,9 @@ def test_e260_blocking_question_parks_target(board):
     assert card["blocking"] is True
     assert card["worker"] == "ann"
     assert card["answer"] is None
+    # EN-202: an open card has no answer yet, and no overseer has drafted one.
+    assert card["answered_by"] is None
+    assert card["draft"] is None
     assert api.target("C-1.test")["state"] == "waiting"
 
 
