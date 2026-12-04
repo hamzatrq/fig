@@ -76,9 +76,8 @@ board refuses, the page says "Check the fields."
 "Tokens": buttons "New author token", "New worker token" and "New overseer
 token". Each opens a dialog "Make a new <role> token?" saying "The old one stops
 working at once." with buttons "Make a new token" and "Cancel". A token made is
-shown as on the New project page, under "<Role> token", with "Shown once. Copy
-it now.", a button "Copy" and a button "Done"; after "Done" it is never shown
-again.
+shown under "<Role> token" with "Shown once. Copy it now.", a button "Copy" and
+a button "Done"; after "Done" it is never shown again.
 
 ## S-512  New project
 Serves: J-26, J-36

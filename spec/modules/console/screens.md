@@ -31,8 +31,9 @@ Then one card per project, in order of creation, each an `article` with:
 4. "<verified> of <total> targets verified";
 5. "Verified today: <n>";
 6. "Waits for you: <n>", or "Waits for you: nothing" at 0;
-7. "Finish: about <likely date>"; "Finish: done" when there are targets and
-   all are verified; "Finish: not known yet" otherwise;
+7. "Finish: done" when there are targets and all are verified; otherwise
+   "Finish: about <likely date>", or "Finish: not known yet" when `likely` is
+   null;
 8. in `adopting`, the line "Changes are locked until adoption ends."
 
 ## S-502  Inbox
@@ -77,7 +78,7 @@ Below, each shown only when it has something:
   its project's name and its text, 10 to a page.
 
 ## S-504  Settings
-Serves: J-21, J-31, J-34, J-41
+Serves: J-21, J-31, J-33, J-34, J-41
 Uses: EN-501, I-501, I-502, C-220, C-229
 
 Route `/settings`. Under the `h1` "Settings" the line "For the whole board. Each
