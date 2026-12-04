@@ -10,6 +10,8 @@ Every page of the console is checked in the light and the dark colour scheme
 
 - axe-core run with the tags `wcag2a`, `wcag2aa`, `wcag21a` and `wcag21aa`
   reports no violation;
+- a toggle button shows its state with `aria-pressed`, and a button that shows
+  and hides a part with `aria-expanded`;
 - there is exactly one `h1` and one `main` landmark;
 - the first Tab focuses a link "Skip to content", which moves focus to `main`;
 - with the keyboard alone, Tab reaches every control in reading order, Enter

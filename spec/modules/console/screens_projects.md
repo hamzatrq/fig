@@ -2,7 +2,7 @@
 
 ## S-503  Project overview
 Serves: J-7, J-23, J-30, J-31, J-33
-Uses: EN-501, EN-502, I-501, I-502, C-209, C-210, C-215, C-224, C-226, C-227, C-228, C-232, C-244
+Uses: EN-501, EN-502, I-501, I-502, C-209, C-210, C-215, C-224, C-226, C-227, C-228, C-232, C-244, EN-207
 
 Address `/p/<id>`, the tab "Overview": how the project is going.
 
@@ -51,7 +51,7 @@ every project page.
 
 ## S-511  Project settings
 Serves: J-21, J-26, J-28, J-23, J-31
-Uses: EN-501, EN-505, I-501, I-502, C-215, C-216, C-222, C-228, C-238, C-243, EN-213
+Uses: EN-501, EN-505, I-501, I-502, C-215, C-216, C-222, C-228, C-238, C-243, EN-213, C-221
 
 Address `/p/<id>/settings`, the tab "Settings". Each change is saved when made
 and the page shows the status "Saved."

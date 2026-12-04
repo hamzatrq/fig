@@ -2,7 +2,7 @@
 
 ## C-601  Command: run the launcher
 Serves: J-21
-Uses: EN-601, C-221, C-222, C-220, C-229, C-602
+Uses: EN-601, C-221, C-222, C-220, C-229, C-602, C-243
 
 `fig launch --workdir DIR [--once] [--interval SECONDS]`
 

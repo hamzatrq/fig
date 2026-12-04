@@ -100,7 +100,7 @@ with 409 `BAD_STAGE`. A move records an activity entry of kind `staged`. Answer
 
 ## C-245  Move a journey in or out of scope
 Serves: J-23, J-35
-Uses: C-236, EN-222, EN-205, EN-207, R-203
+Uses: C-236, EN-222, EN-205, EN-207, R-203, C-201, C-209, C-235
 
 `POST /api/journeys/<ID>/status` — role: `owner`. It acts on one project.
 Request `{"status": "<in or later>"}`; another value is refused with 400
@@ -120,5 +120,5 @@ the journey's `Status:` line to the new status and changes nothing else.
 Otherwise the changed files and limits are saved as the project's draft, with
 `by` `owner`. Its note is `Move <ID> to <status>`; when the draft already had a
 note, that line is added after it on a new line. An activity entry of kind
-`journey_moved` is recorded. Answer 200 `{"draft": <draft>}`, the draft as
+`journey_moved` is recorded, and no `draft_saved` entry. Answer 200 `{"draft": <draft>}`, the draft as
 reading the draft gives it. The draft is published like any other.

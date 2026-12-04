@@ -94,7 +94,8 @@ session that has ended is refused with 409 `INVALID_STATE`. Answer 200
 
 When the session ended has a `stop_requested_at`, "lease expired" happens at
 once to the target its worker holds in `claimed`: the target is `ready` again,
-with its `attempts` unchanged. A target the worker holds in `waiting` stays
+with `worker` null and its `attempts` unchanged. A step-back review its worker
+holds in `working` is `open` again, with `worker` null. A target the worker holds in `waiting` stays
 there until the owner answers.
 
 `GET /api/sessions` — roles: `owner`, `launcher`. Answer 200

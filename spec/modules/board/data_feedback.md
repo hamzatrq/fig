@@ -9,7 +9,7 @@ Uses: G-23
 
 | Field | Meaning |
 |---|---|
-| `id` | its number |
+| `id` | a number counted across the whole board for this kind, increasing in order of creation |
 | `about` | `spec`, `setup`, `tools`, `work` or `fig` |
 | `text` | 1 to 2000 characters |
 | `target` | the target ID it is about, or `null` |
@@ -25,7 +25,7 @@ Uses: G-24
 
 | Field | Meaning |
 |---|---|
-| `id` | its number |
+| `id` | a number counted across the whole board for this kind, increasing in order of creation |
 | `worker`, `vendor` | who gave it, or `null` |
 | `went_well`, `slowed_me`, `unclear`, `fig_should` | the four answers, each 0 to 2000 characters; an answer not given is `""` |
 | `targets` | the IDs of the targets of the project that this worker name has handed in, in natural order |
@@ -40,7 +40,7 @@ Uses: G-25
 
 | Field | Meaning |
 |---|---|
-| `id` | its number |
+| `id` | a number counted across the whole board for this kind, increasing in order of creation |
 | `trigger` | `owner` or `overseer` when asked for, `slowdown` when the board opened it |
 | `reason` | the reason given, the board's text for a slowdown, or `null` |
 | `state` | `open`, `working` or `done` |
@@ -68,7 +68,7 @@ Uses: G-26, EN-218
 
 | Field | Meaning |
 |---|---|
-| `id` | its number |
+| `id` | a number counted across the whole board for this kind, increasing in order of creation |
 | `review` | the ID of the review it was made in |
 | `title` | 1 to 120 characters |
 | `problem`, `change`, `gain` | what slows the work, what to change, and the time it expects to save; each 1 to 1000 characters |
@@ -86,7 +86,7 @@ A theme belongs to the whole board.
 
 | Field | Meaning |
 |---|---|
-| `id` | its number |
+| `id` | a number counted across the whole board for this kind, increasing in order of creation |
 | `title` | 1 to 120 characters |
 | `feedback` | the feedback it groups, oldest first, each `{"project": <project ID>, "id": <feedback ID>}` |
 | `state` | `open`, `sent` or `dismissed` |
@@ -100,7 +100,7 @@ Uses: G-28, G-35, EN-207
 
 | Field | Meaning |
 |---|---|
-| `id` | its number |
+| `id` | a number counted across the whole board for this kind, increasing in order of creation |
 | `kind` | `bug`, `feature`, `integration`, `debt`, `setup`, `fig`, `improvement` or `correction` |
 | `title` | 1 to 120 characters |
 | `text` | what is wrong or wanted; 1 to 4000 characters when a request gives it |

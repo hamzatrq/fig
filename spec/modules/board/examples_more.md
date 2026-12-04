@@ -9,7 +9,7 @@ When the owner posts `/api/tokens` with `{"role": "runner"}` at 10:00 and gets t
 Then the answer is 201 with `role` `runner` and a `token` of `fig_` followed by 40 lower-case letters and digits
 And R1 reads `/api/judge/queue` with 200, and R0 is refused with 401 `UNAUTHORIZED`
 And `/api/tokens` lists `runner` with `source` `board` and `made_at` `2026-12-03T10:00:00Z`, and does not contain R1
-And `main`'s `/api/activity` starts with an entry of kind `token_made`, `target` null and text `New runner token`
+And `main`'s `/api/activity` starts with an entry of kind `token_made`, `target` null and text `New runner token.`
 
 ## E-867  A board without a launcher token gets one
 Checks: C-242
@@ -117,7 +117,7 @@ Then `cafe` has `sessions_running` 2 and `main` has `sessions_running` 0
 Checks: C-241
 Uses: G-41
 
-Given the shop spec is published in `main`, the owner opened a step-back review R in `main`, and the overseer took R and added two proposals to it
+Given the shop spec is published in `main`, the owner opened a step-back review R in `main`, and the overseer took R and added two proposals of kind `spec` to it
 When the owner accepts the first proposal and reads `/api/overview`
 Then `main` has `proposals_open` 1, and `cafe` has `proposals_open` 0
 

@@ -2,7 +2,7 @@
 
 ## S-501  Projects
 Serves: J-7, J-26, J-27, J-33
-Uses: EN-501, EN-502, I-501, I-502, C-241, C-214, C-215, C-228, C-246
+Uses: EN-501, EN-502, I-501, I-502, C-241, C-214, C-215, C-228, C-246, C-222, C-232, C-236
 
 Address `/`, the first page after connecting. Shows every project and what
 waits for the owner.
@@ -97,7 +97,7 @@ Then these `h2` sections, each shown only when it has something:
 
 ## S-504  Settings
 Serves: J-21, J-31, J-33, J-34, J-41
-Uses: EN-501, EN-505, I-501, I-502, C-220, C-229, C-242, C-215, EN-212, EN-224
+Uses: EN-501, EN-505, I-501, I-502, C-220, C-229, C-242, C-215, EN-212, EN-224, C-204
 
 Address `/settings`. Under the `h1` "Settings" the line "For the whole board.
 Each project has its own under its Settings tab." Then these `h2` sections. A

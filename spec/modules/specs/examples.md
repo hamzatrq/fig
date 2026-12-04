@@ -6,7 +6,12 @@ In these examples "the shop spec" is a small clean spec with journeys `J-1` and
 `J-2` in scope and `J-3` later, contracts `C-1`, `C-2`, `C-3`, screen `S-1`,
 entity `EN-1`, lifecycle `L-1`, rule `R-1`, invariant `I-1`, term `G-1` and
 examples `E-1` to `E-4`. `C-2` uses `C-1` and `L-1`; `L-1` uses `EN-1`; `EN-1` uses `G-1`; `S-1` uses
-`C-1`; `C-3` serves only `J-3`.
+`C-1`; `C-3` serves only `J-3`. `J-1` is "Shopper places an order", `J-2`
+"Shopper cancels an order" and `J-3` "Shopper earns loyalty points". `C-1`
+"Place an order" serves `J-1`; `C-2` "Cancel an order" serves `J-2`; `S-1`
+"Order page" serves `J-1` and `J-2`; `C-3` is "Award loyalty points". `E-1` and
+`E-2` check `C-1`, `E-3` checks `C-2` and `E-4` checks `S-1`; no example checks
+`C-3`.
 
 ## E-101  A clean spec passes
 Checks: C-101

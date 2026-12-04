@@ -7,7 +7,8 @@ The cast of G-40 and G-41 is used: the shop spec, workers `ann` and `amy`
 (`anthropic`) and `oz` (`openai`), the first project `main`, the project `cafe`
 with repository `https://github.com/acme/cafe`, and "a simple question". The
 board was made at Dec 4, 2026, 08:00 UTC and its clock reads Dec 4, 2026, 10:00
-UTC unless an example says otherwise.
+UTC unless an example says otherwise. The board has a launcher token, and "the launcher" is a request made
+with it.
 
 - "The owner opens P" means: a browser 1280 CSS pixels wide loads P of the
   running board, types the owner token into "Board token" and presses

@@ -181,7 +181,7 @@ Refusals of the lifecycle are answered with 409 and their code. Answer 200
 
 ## C-244  Notes to the overseer
 Serves: J-28
-Uses: EN-226, EN-205, EN-207, R-203
+Uses: EN-226, EN-205, EN-207, R-203, C-209, C-215
 
 These endpoints act on one project.
 
@@ -201,7 +201,7 @@ that is already `read` stays as it is. Answer 200 `{"note": <note>}`.
 
 ## C-246  Step back in every project
 Serves: J-33
-Uses: C-232, EN-218, EN-205, EN-207
+Uses: C-232, EN-218, EN-205, EN-207, C-209, C-215
 
 `POST /api/reviews/all` — role: `owner`. It acts for the whole board. Request
 `{"reason": "<text>"}`, `reason` optional, 1 to 2000 characters.
@@ -209,7 +209,7 @@ Uses: C-232, EN-218, EN-205, EN-207
 For every project, in order of creation: when it has no review `open` or
 `working`, a review opens in it as an owner's request to open one would open it,
 with `trigger` `owner` and the reason given, and an activity entry of kind
-`reviews_opened_all` is recorded there besides `review_opened`; otherwise the
+`reviews_opened_all` is recorded there right after its `review_opened` entry; otherwise the
 project is skipped and nothing changes in it.
 
 Answer 201:

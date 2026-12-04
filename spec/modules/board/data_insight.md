@@ -85,7 +85,7 @@ happened to, for cards the card's target, and otherwise null.
 | `asked` | a question card is made; an assumption card | `<worker> asked the owner a question.`; `<worker> asked a question; the board assumed <key>.` |
 | `answered` | the owner or the overseer answers a card | `The owner answered card <ID>.` or `The overseer answered card <ID>.` |
 | `stop_requested` | the owner stops a session, in its project | `The owner asked <worker> to stop.` |
-| `token_made` | the board makes a token, in the first project | `New <role> token` |
+| `token_made` | the board makes a token, in the first project | `New <role> token.` |
 | `note` | the owner sends the overseer a note | `The owner sent note <id>.` |
 | `note_read` | the overseer marks a note read | `The overseer read note <id>.` |
 | `journey_moved` | the owner moves a journey in the project's draft | `<journey ID> moved to <status> in the draft.` |
