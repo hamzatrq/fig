@@ -174,3 +174,15 @@ def test_c309_skill_tells_a_session_when_to_wait_and_when_to_stop(run_fig, tmp_p
     without_yet = text.replace("nothing to claim yet:", "")
     assert "nothing to claim" in without_yet
     assert "python3 <this folder>/scripts/fig.pyz" in text
+
+
+def test_e794_the_skill_tells_an_overseer_session_what_to_do(run_fig, tmp_path):
+    """E-794: the skill text names the overseer's commands."""
+    project = tmp_path / "proj"
+    project.mkdir()
+    r = _install(run_fig, tmp_path, project)
+    assert r.returncode == 0, r.stderr
+    for path in (".claude/skills/fig/SKILL.md", ".agents/skills/fig/SKILL.md"):
+        text = (project / path).read_text(encoding="utf-8")
+        for words in ("inbox --wait 1800", "draft", "answer", "spec lint", "sync"):
+            assert words in text, (path, words)
