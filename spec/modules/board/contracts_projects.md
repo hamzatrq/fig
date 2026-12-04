@@ -65,7 +65,7 @@ the project of its submission. The judge's check-in time is board-wide.
 
 ## C-218  The overseer drafts an answer
 Serves: J-28
-Uses: C-207, EN-202, L-202, EN-210, EN-207
+Uses: C-207, EN-202, L-202, EN-210, EN-207, R-203
 
 `POST /api/cards/<id>/draft` — role: `overseer`.
 
@@ -83,7 +83,7 @@ Otherwise "overseer drafts" happens to the card and an activity entry of kind
 
 ## C-219  What the overseer did for the owner
 Serves: J-28
-Uses: C-201, C-208, EN-211, EN-210
+Uses: C-201, C-208, EN-211, EN-210, R-203
 
 When a spec published with an `overseer` token is accepted, an action of kind
 `published` is recorded; one that is refused records nothing. When the overseer

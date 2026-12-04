@@ -60,7 +60,10 @@ The skill bundle is a folder named `fig` holding two files:
   and tell the person; the rules for test targets and build
   targets of `AGENTS.md`; when and how to `ask` and to `submit --dispute`; and
   `show` and `status` for reading. A last section is for a session the person
-  makes the project's overseer, with the overseer token: it runs
+  makes the project's overseer: it skips `whoami` and `init`, keeps the board
+  address and the overseer token in its own `FIG_BOARD_URL` and `FIG_TOKEN`
+  rather than in the settings file, which worker sessions on the same machine
+  use, and runs
   `inbox --wait 1800` again and again; for each card it looks into the code, the
   spec and the board, then runs `draft` with its reasons, or `answer` when the
   person has let it answer for them; when a card shows that the spec is wrong it

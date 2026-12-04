@@ -14,8 +14,11 @@ below `FIG_MAX_SESSIONS`, it starts one session and prints
 
 With `--once` it does one round and exits 0; sessions it started keep running in
 their sandboxes. Without it, it waits `SECONDS` (default 30) after each round
-and starts the next, for ever. A launcher started again finds the sessions the
-board lists as running, with a sandbox, and looks after them as its own.
+and starts the next, for ever.
+
+The sessions a launcher looks after are all the sessions the board lists with
+`ended_at` `null` and a `sandbox`, whichever launcher process started them, so a
+launcher started again carries on where the last one stopped.
 
 When the board cannot be reached, or the sandbox service cannot be reached or
 refuses, a launcher without `--once` writes `board unreachable, retrying` or
@@ -31,7 +34,8 @@ To start a session the launcher:
 1. asks the board for a session of the project and vendor, with
    `FIG_SESSION_HOURS` as its hours;
 2. brings its own clone of the project in `DIR/<project>` up to the head of the
-   project's branch, cloning it first when needed, and reads `setup` from the
+   project's branch, cloning it first when needed and authenticating as the
+   sandbox's git does with the `github` connection, and reads `setup` from the
    `fig.toml` there, so that workers get the same tools the judge checks with;
 3. makes a sandbox with those template commands and the session's variables,
    and tells the board the sandbox's ID;
@@ -41,9 +45,13 @@ Each round, for every session it looks after, the launcher checks the command.
 When the command has exited, or the board no longer lists the session as
 running because its time is up (then the command is stopped first), the launcher reads its exit code and the last 4000
 characters of its output; for `openai` it reads `~/.codex/auth.json` back and,
-when it differs from the connection, saves it as the new `codex` connection;
+when it is a JSON object that differs from the connection, saves it as the new
+`codex` connection;
 then it ends the session on the board, destroys the sandbox and prints
 `ended <worker>: exit <code>`.
 
-When the sandbox could not be made, the session is ended at once with
-`exit_code` `null` and the tail `sandbox could not be made: <reason>`.
+When anything fails before the command has started, the session is ended at
+once with `exit_code` `null` and a tail saying what failed, for example
+`sandbox could not be made: <reason>`, and a sandbox already made is destroyed.
+A session with no `sandbox` and `ended_at` `null` that the board no longer lists
+as running is ended with the tail `the session never started`.

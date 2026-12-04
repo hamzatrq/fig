@@ -94,3 +94,11 @@ Given `ann` handed in `C-1.test` at a commit that has `tests/spec/test_c_1.py` n
 When the judge runs in sandboxes
 Then it prints `C-1.test PASS` and the locks recorded on the board hold `tests/spec/test_c_1.py` with its fingerprint at that commit
 And the fake service ran `collect_cmd` in the sandbox, and the files it was given have no `.git` directory
+
+## E-450  A judge for one repository judges the first project only
+Checks: C-406
+
+Given the shop spec is published in `main` and in `cafe`, and `C-1.test` is handed in in each at a commit of the shop repository that has `tests/spec/test_c_1.py` naming `E-1` and `E-2`
+When the judge runs
+Then it prints `C-1.test PASS` once, `C-1.test` is `verified` in `main`, and `cafe`'s submission is still in the queue
+

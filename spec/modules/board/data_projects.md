@@ -94,7 +94,7 @@ Uses: EN-209, EN-210, G-20
 
 | Field | Meaning |
 |---|---|
-| `id` | a number, increasing in order of creation |
+| `id` | a number, increasing in order of creation, counted across the whole board |
 | `project` | project ID |
 | `vendor` | `anthropic` or `openai` |
 | `worker` | the session's worker name: `claude-<id>` for `anthropic`, `codex-<id>` for `openai` |

@@ -47,8 +47,12 @@ To put bytes on a command's standard input: start it with `"stdin": true` and
 without `wait`, `POST /http/exec/<sessionName>/stdin?close=true` with the bytes
 as the body, then wait for the command as above.
 
+To stop a command: `POST /http/exec/<sessionName>/kill` with `{"signal": "TERM"}`,
+then wait for it as above.
+
 A session name is 1 to 64 lower-case letters, digits and `-`, used once per
-sandbox.
+sandbox. Each sandbox has its own home directory, which `HOME` and `~` name in
+its commands.
 
 ## C-406  One judge for every project
 Serves: J-26, J-27
@@ -66,7 +70,10 @@ An entry whose `repo` is `null` fails with code `NO_REPO`. When a clone fails th
 judge writes `clone failed: <address>, retrying` on standard error, removes what
 it created, leaves the entry in the queue and goes on with the next entry.
 
-`--workdir` together with `--repo` or `--source` is a usage error.
+`--workdir` together with `--repo` or `--source` is a usage error. A judge
+started with `--repo` judges only the entries of the first project, the first
+one `GET /api/projects` lists, and leaves the others in the queue, so a judge
+started for one project keeps working when the owner adds another.
 
 ## C-407  Checks run in a sandbox
 Serves: J-29

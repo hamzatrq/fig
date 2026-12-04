@@ -43,7 +43,7 @@ And `FIG_WORKER_TOKEN` reads `/api/status` of that project
 ## E-705  A board from before projects keeps its work
 Checks: C-213
 
-Given a database file written by fig at commit `e3b2ae3` holding the shop spec published as `r1` with `C-1.test` verified by `ann`
+Given a copy of `tests/fixtures/before-projects.db`, a database written by fig before projects existed, holding the shop spec published as `r1` with `C-1.test` verified by `ann` and the tokens of the board examples
 When `fig board serve` is started on it with `FIG_PROJECT` unset
 Then the owner lists one project, `main`, and its status has `revision` `r1` and `C-1.test` `verified`
 

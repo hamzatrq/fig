@@ -158,4 +158,9 @@ Because: the owner sets everything up from the console, without editing service
 variables. The database already holds the project fingerprints and sits on a
 private volume.
 
-Would change if: more than one person can reach the board's database.
+Accepted risk: every session gets the one `github` connection, which can push to
+every project's repository, and an agent can read the subscription logins in its
+own sandbox. The owner's projects trust each other's workers.
+
+Would change if: more than one person can reach the board's database, or one
+project's workers must not reach another project's repository.

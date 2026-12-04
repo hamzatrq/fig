@@ -23,6 +23,7 @@ becomes now. Answer 200 `{"connection": <connection>}`.
 | `value` is missing, empty or longer than 20000 characters | 400 `BAD_REQUEST` |
 
 No answer to the owner's token, and no activity entry, ever contains a value.
+The launcher removes them from a session's `tail` before sending it.
 
 ## C-221  What the launcher should start
 Serves: J-21

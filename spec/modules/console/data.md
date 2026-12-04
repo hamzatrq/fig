@@ -1,7 +1,7 @@
 # console: data
 
 ## EN-501  Console wording and connection
-Uses: EN-201, EN-202, EN-209, C-212
+Uses: EN-201, EN-202, EN-209, R-203, C-212
 
 The console is one page, served by the board. Its title is `fig`.
 
@@ -18,6 +18,8 @@ on "Coverage". A link "Disconnect" forgets the token.
 When the board has more than one project, a list labelled "Project" at the top
 names each project by its name. "Coverage" and "Inbox" show the chosen project.
 The page remembers the choice in the browser; at first it is the first project.
+Every request the page makes for "Coverage" and "Inbox" names the chosen
+project with the query parameter `project`.
 
 The page reads the board again at least every 10 seconds without being reloaded.
 When the board cannot be reached it says "Cannot reach the board. Trying again."
