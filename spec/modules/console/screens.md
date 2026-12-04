@@ -97,19 +97,19 @@ Then these `h2` sections, each shown only when it has something:
 
 ## S-504  Settings
 Serves: J-21, J-31, J-33, J-34, J-41
-Uses: EN-501, I-501, I-502, C-220, C-229, C-215, EN-212, EN-224
+Uses: EN-501, EN-505, I-501, I-502, C-220, C-229, C-242, C-215, EN-212, EN-224
 
 Address `/settings`. Under the `h1` "Settings" the line "For the whole board.
 Each project has its own under its Settings tab." Then these `h2` sections. A
-change is saved when made and the page shows the status "Saved."; a removal
-"Removed.". No secret or address is ever shown, also not after a reload. In
-"Connections" and "Notifications" a button shown as "Save" or "Remove" is named
-after its field, such as "Save Claude token" or "Remove ntfy topic address".
+change is saved when made, with the status "Saved."; a removal shows "Removed.".
+No secret or address is ever shown, also not after a reload. In "Connections"
+and "Notifications" a button shown as "Save" or "Remove" is named after its
+field, such as "Save Claude token".
 
 "Connections": a group each for "Claude", "Codex" and "GitHub" (`claude`,
 `codex`, `github`), saying "Connected, updated <date>" or "Not connected", with
-a hidden-text field "Claude token", "Codex login" or "GitHub token", a button
-"Save", and while connected a button "Remove". Help lines:
+a hidden-text field "Claude token", "Codex login" or "GitHub token", "Save",
+and while connected "Remove". Help lines:
 
 | Group | Help |
 |---|---|
@@ -118,25 +118,29 @@ a hidden-text field "Claude token", "Codex login" or "GitHub token", a button
 | GitHub | Paste a token that can read and push your projects' repositories. |
 
 "Sessions at once": number fields "Claude sessions at once" and "Codex sessions
-at once" (limits `anthropic` and `openai`), each 0 to 10 with buttons "Fewer
-Claude sessions" and "More Claude sessions" (likewise for Codex), disabled at
-the ends.
+at once" (limits `anthropic` and `openai`), 0 to 10, with buttons "Fewer Claude
+sessions" and "More Claude sessions" (likewise Codex), disabled at the ends.
 
 "Notifications": a group each for "Phone (ntfy)" and "Slack", saying "Set,
 updated <date>" or "Not set", with a hidden-text field "ntfy topic address" or
-"Slack webhook address", "Save" and, while set, "Remove". When the board
-refuses an address, the page marks the field with "Give an address that starts
-with https://." Then a group "Tell me when" of checkboxes, one per event: "A
-card needs me" (`card`), "A journey is verified" (`journey`), "A whole project
-is verified" (`project`), "The judge has gone quiet with work waiting"
-(`judge_quiet`), "A step-back review has proposals" (`proposals`).
+"Slack webhook address", "Save" and, while set, "Remove". A refused address
+marks the field with "Give an address that starts with https://." A group "Tell
+me when" holds one checkbox per event: "A card needs me" (`card`), "A journey is
+verified" (`journey`), "A whole project is verified" (`project`), "The judge
+has gone quiet with work waiting" (`judge_quiet`), "A step-back review has
+proposals" (`proposals`).
 
 "Step-back reviews": a number field "Start a review when targets take longer
 by (%)" (`review_slowdown`) and "Save"; outside 10 to 500 nothing is sent and
-the page marks the field with "Choose a number from 10 to 500."
+the field is marked with "Choose a number from 10 to 500."
 
 "fig's own project": a select "Reports about fig go to" with "Nowhere yet"
 (`null`) and each project's name.
+
+"Board tokens": the line "The owner token is set where the board runs.", then a
+group each for "Runner token" and "Launcher token" saying "Set where the board
+runs", "Made here on <date>" or "Not set", with a button "New runner token" or
+"New launcher token" that makes a token shown once.
 
 "This browser": a button "Disconnect" that forgets the token and shows the
 connect page.
