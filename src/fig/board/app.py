@@ -244,6 +244,24 @@ def create_app(db_path: str, tokens: dict, config: dict | None = None,
     def projects(auth: Auth = role(*EVERY_ROLE)):
         return board.projects(project_id=auth.project)
 
+    @app.get("/api/connections")
+    def connections(auth: Auth = role("owner", "launcher")):
+        return board.connections(include_value=(auth.role == "launcher"))
+
+    @app.put("/api/connections/{name}")
+    async def set_connection(name: str, request: Request, auth: Auth = role("owner", "launcher")):
+        if name not in ("claude", "codex", "github"):
+            raise Refusal(404, "UNKNOWN_CONNECTION", f"There is no connection {name!r}.")
+        body = await Body.read(request)
+        value = body.text("value", empty=False)
+        if len(value) > 20000:
+            raise bad_request("value must be 1 to 20000 characters.")
+        return board.set_connection(name, value, include_value=(auth.role == "launcher"))
+
+    @app.delete("/api/connections/{name}", dependencies=[role("owner")])
+    def delete_connection(name: str):
+        return board.delete_connection(name)
+
     @app.get("/api/items/{item_id}", dependencies=[role(*ALL_ROLES)])
     def item(item_id: str):
         return board.item(item_id)

@@ -117,6 +117,41 @@ class Board:
         self.store.set_project_token(project_id, role_name, token, self.now)
         return {"role": role_name, "token": token}
 
+    # ---- connections -----------------------------------------------------
+
+    @staticmethod
+    def _connection_json(name: str, row: dict | None, include_value: bool) -> dict:
+        val = row["value"] if row else None
+        updated_at = row["updated_at"] if row else None
+        data = {"name": name, "set": val is not None, "updated_at": updated_at}
+        if include_value:
+            data["value"] = val
+        return data
+
+    @atomic
+    def connections(self, include_value: bool = False) -> dict:
+        stored = self.store.connections()
+        return {"connections": [
+            self._connection_json(name, stored.get(name), include_value)
+            for name in ("claude", "codex", "github")
+        ]}
+
+    @atomic
+    def set_connection(self, name: str, value: str, include_value: bool = False) -> dict:
+        if name not in ("claude", "codex", "github"):
+            raise Refusal(404, "UNKNOWN_CONNECTION", f"There is no connection {name!r}.")
+        if not (1 <= len(value) <= 20000):
+            raise Refusal(400, "BAD_REQUEST", "value must be 1 to 20000 characters.")
+        row = self.store.set_connection(name, value, self.now)
+        return {"connection": self._connection_json(name, row, include_value)}
+
+    @atomic
+    def delete_connection(self, name: str) -> dict:
+        if name not in ("claude", "codex", "github"):
+            raise Refusal(404, "UNKNOWN_CONNECTION", f"There is no connection {name!r}.")
+        row = self.store.delete_connection(name, self.now)
+        return {"connection": self._connection_json(name, row, False)}
+
     # ---- publishing ------------------------------------------------------
 
     @atomic

@@ -43,6 +43,10 @@ CREATE TABLE IF NOT EXISTS cards (
 CREATE TABLE IF NOT EXISTS activity (
     id INTEGER PRIMARY KEY AUTOINCREMENT, at TEXT NOT NULL, kind TEXT NOT NULL,
     target TEXT, text TEXT NOT NULL);
+CREATE TABLE IF NOT EXISTS connections (
+    name TEXT PRIMARY KEY,
+    value TEXT,
+    updated_at TEXT);
 """
 
 _TARGET_JSON = ("deps", "feedback", "locks")
@@ -264,3 +268,23 @@ class Store:
         rows = self._db.execute(
             "SELECT at, kind, target, text FROM activity ORDER BY id DESC LIMIT ?", (limit,))
         return [dict(row) for row in rows]
+
+    # ---- connections -----------------------------------------------------
+
+    def connections(self) -> dict[str, dict]:
+        rows = self._db.execute("SELECT name, value, updated_at FROM connections").fetchall()
+        return {row["name"]: {"value": row["value"], "updated_at": row["updated_at"]} for row in rows}
+
+    def set_connection(self, name: str, value: str, now: str) -> dict:
+        self._db.execute(
+            "INSERT OR REPLACE INTO connections (name, value, updated_at) VALUES (?, ?, ?)",
+            (name, value, now),
+        )
+        return {"value": value, "updated_at": now}
+
+    def delete_connection(self, name: str, now: str) -> dict:
+        self._db.execute(
+            "INSERT OR REPLACE INTO connections (name, value, updated_at) VALUES (?, NULL, ?)",
+            (name, now),
+        )
+        return {"value": None, "updated_at": now}
