@@ -21,7 +21,7 @@ CREATE TABLE IF NOT EXISTS cards (
     id INTEGER PRIMARY KEY AUTOINCREMENT, kind TEXT NOT NULL, status TEXT NOT NULL,
     target TEXT, worker TEXT, question TEXT NOT NULL, options TEXT NOT NULL,
     recommended TEXT NOT NULL, flip TEXT, blocking INTEGER NOT NULL, detail TEXT,
-    answer TEXT, note TEXT, answered_by TEXT, created_at TEXT NOT NULL, answered_at TEXT);
+    answer TEXT, note TEXT, answered_by TEXT, draft TEXT, created_at TEXT NOT NULL, answered_at TEXT);
 CREATE TABLE IF NOT EXISTS activity (
     id INTEGER PRIMARY KEY AUTOINCREMENT, at TEXT NOT NULL, kind TEXT NOT NULL,
     target TEXT, text TEXT NOT NULL);
@@ -44,6 +44,7 @@ def _card(row: sqlite3.Row) -> dict:
     card = dict(row)
     card["options"] = json.loads(card["options"])
     card["blocking"] = bool(card["blocking"])
+    card["draft"] = json.loads(card["draft"]) if card.get("draft") else None
     return card
 
 
@@ -54,6 +55,9 @@ class Store:
         self._db = sqlite3.connect(path, check_same_thread=False, isolation_level=None)
         self._db.row_factory = sqlite3.Row
         self._db.executescript(_SCHEMA)
+        cols = {row["name"] for row in self._db.execute("PRAGMA table_info(cards)")}
+        if "draft" not in cols:
+            self._db.execute("ALTER TABLE cards ADD COLUMN draft TEXT")
 
     @contextmanager
     def transaction(self):
