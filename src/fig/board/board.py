@@ -469,16 +469,23 @@ class Board:
 
     @atomic
     def answer(self, card_id: int, option: str, note: str | None,
-               project_id: str | None = None) -> dict:
+               project_id: str | None = None, actor: str = "owner") -> dict:
         pid = self._pid(project_id)
+        if actor == "overseer":
+            project = self.store.project(pid)
+            if not project or not project["delegate"]:
+                raise Refusal(403, "NOT_DELEGATED", "The overseer may not answer cards for this project.")
+            if note is None or not (1 <= len(note) <= 2000):
+                raise Refusal(400, "BAD_REQUEST", "note must be 1 to 2000 characters.")
         store = self._pstore(pid)
         card = self._card(pid, card_id)
         if card["status"] == "answered":
             raise Refusal(409, "ALREADY_ANSWERED", f"Card {card_id} is already answered.")
         if option not in [o["key"] for o in card["options"]]:
             raise Refusal(400, "BAD_OPTION", f"{option!r} is not an option of card {card_id}.")
-        card = store.answer_card(card_id, option, note, "owner", self.now)
-        store.log(self.now, "answered", card["target"], f"The owner answered card {card_id}.")
+        card = store.answer_card(card_id, option, note, actor, self.now)
+        who = "The overseer" if actor == "overseer" else "The owner"
+        store.log(self.now, "answered", card["target"], f"{who} answered card {card_id}.")
         target = store.target(card["target"]) if card["target"] else None
         if target is not None:
             target = self._after_answer(pid, card, target, option, note)

@@ -237,12 +237,12 @@ def create_app(db_path: str, tokens: dict, config: dict | None = None,
 
     @app.post("/api/cards/{card_id}/answer")
     async def answer(card_id: str, request: Request, project: str | None = None,
-                     auth: Auth = role("owner")):
+                     auth: Auth = role("owner", "overseer")):
         project_id = resolve_project(auth, project)
         body = await Body.read(request)
         number = _card_number(card_id)
         return board.answer(number, body.text("option"), body.text("note", required=False),
-                            project_id=project_id)
+                            project_id=project_id, actor=auth.role)
 
     @app.get("/api/status")
     def status(project: str | None = None, auth: Auth = role(*ALL_ROLES)):
