@@ -14,7 +14,7 @@ Checks: C-215
 
 Given a fresh board
 When the owner makes the project `cafe` with `repo` `https://github.com/acme/cafe` and no other field
-Then the answer is 201 with a project with `id` `cafe`, `name` `cafe`, `branch` `main`, `delegate` false and `launch` false
+Then the answer is 201 with a project with `id` `cafe`, `name` `cafe`, `branch` `main`, `delegate` false, `launch` false, `paused` false, `origin` null and `stage` `building`
 And `tokens` holds an `author`, a `worker` and an `overseer` token, each `fig_` followed by 40 lower-case letters and digits, all three different
 And listing projects with the owner token gives `main` then `cafe`
 
