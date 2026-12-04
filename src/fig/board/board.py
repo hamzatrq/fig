@@ -73,6 +73,10 @@ class Board:
         with self._lock:
             return self.store.lookup_token(token)
 
+    def has_project(self, project_id: str) -> bool:
+        with self._lock:
+            return self.store.project(project_id) is not None
+
     @atomic
     def projects(self, project_id: str | None = None) -> dict:
         if project_id is not None:
@@ -102,6 +106,16 @@ class Board:
             self.store.set_project_token(project_id, role_name, token, self.now)
             issued[role_name] = token
         return {"project": project, "tokens": issued}
+
+    @atomic
+    def rotate_token(self, project_id: str, role_name: str) -> dict:
+        if role_name not in PROJECT_ROLES:
+            raise Refusal(400, "BAD_REQUEST", "role must be author, worker or overseer.")
+        if self.store.project(project_id) is None:
+            raise Refusal(404, "UNKNOWN_PROJECT", f"There is no project {project_id!r}.")
+        token = make_token()
+        self.store.set_project_token(project_id, role_name, token, self.now)
+        return {"role": role_name, "token": token}
 
     # ---- publishing ------------------------------------------------------
 
@@ -255,7 +269,23 @@ class Board:
         return {"target": views.target_json(self.store.target(updated["id"]), self.settings),
                 "unblocked": unblocked, "card": card}
 
-    # ---- the owner -------------------------------------------------------
+    # ---- the owner and overseer ------------------------------------------
+
+    @atomic
+    def draft_card(self, card_id: int, project_id: str, option: str, reasoning: str) -> dict:
+        if not (1 <= len(reasoning) <= 2000):
+            raise Refusal(400, "BAD_REQUEST", "reasoning must be 1 to 2000 characters.")
+        card = self.store.card(card_id, project_id=project_id)
+        if card is None:
+            raise Refusal(404, "UNKNOWN_CARD", f"There is no card {card_id}.")
+        if card["status"] == "answered":
+            raise Refusal(409, "ALREADY_ANSWERED", f"Card {card_id} is already answered.")
+        if option not in [o["key"] for o in card["options"]]:
+            raise Refusal(400, "BAD_OPTION", f"{option!r} is not an option of card {card_id}.")
+        draft = {"option": option, "reasoning": reasoning, "at": self.now}
+        updated = self.store.draft_card(card_id, draft)
+        self.store.log(self.now, "drafted", updated["target"], f"The overseer drafted an answer for card {card_id}.")
+        return {"card": updated}
 
     @atomic
     def answer(self, card_id: int, option: str, note: str | None) -> dict:

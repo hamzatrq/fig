@@ -192,6 +192,26 @@ def create_app(db_path: str, tokens: dict, config: dict | None = None,
     def card(card_id: str):
         return board.card(_card_number(card_id))
 
+    def resolve_project(auth: Auth, project: str | None) -> str:
+        if project is not None:
+            if not board.has_project(project):
+                raise Refusal(404, "UNKNOWN_PROJECT", f"There is no project {project!r}.")
+            if auth.project is not None and auth.project != project:
+                raise Refusal(403, "FORBIDDEN", f"This token does not belong to project {project!r}.")
+            return project
+        return auth.project if auth.project is not None else board.first_project_id
+
+    @app.post("/api/cards/{card_id}/draft")
+    async def draft(card_id: str, request: Request, project: str | None = None,
+                    auth: Auth = role("overseer")):
+        project_id = resolve_project(auth, project)
+        body = await Body.read(request)
+        option = body.text("option")
+        reasoning = body.text("reasoning", empty=False)
+        if len(reasoning) > 2000:
+            raise bad_request("reasoning must be 1 to 2000 characters.")
+        return board.draft_card(_card_number(card_id), project_id, option, reasoning)
+
     @app.post("/api/cards/{card_id}/answer", dependencies=[role("owner")])
     async def answer(card_id: str, request: Request):
         body = await Body.read(request)
@@ -214,6 +234,11 @@ def create_app(db_path: str, tokens: dict, config: dict | None = None,
         repo = body.text("repo", required=False)
         branch = body.text("branch", empty=False) if "branch" in body.data else None
         return board.create_project(project_id, name, repo, branch)
+
+    @app.post("/api/projects/{project_id}/tokens", dependencies=[role("owner")], status_code=201)
+    async def rotate_token(project_id: str, request: Request):
+        body = await Body.read(request)
+        return board.rotate_token(project_id, body.text("role"))
 
     @app.get("/api/projects")
     def projects(auth: Auth = role(*EVERY_ROLE)):

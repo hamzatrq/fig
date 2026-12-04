@@ -36,7 +36,7 @@ CREATE TABLE IF NOT EXISTS submissions (
     id INTEGER PRIMARY KEY AUTOINCREMENT, target TEXT NOT NULL, worker TEXT NOT NULL,
     commit_id TEXT NOT NULL, note TEXT, status TEXT NOT NULL, created_at TEXT NOT NULL);
 CREATE TABLE IF NOT EXISTS cards (
-    id INTEGER PRIMARY KEY AUTOINCREMENT, kind TEXT NOT NULL, status TEXT NOT NULL,
+    id INTEGER PRIMARY KEY AUTOINCREMENT, project_id TEXT, kind TEXT NOT NULL, status TEXT NOT NULL,
     target TEXT, worker TEXT, question TEXT NOT NULL, options TEXT NOT NULL,
     recommended TEXT NOT NULL, flip TEXT, blocking INTEGER NOT NULL, detail TEXT,
     answer TEXT, note TEXT, answered_by TEXT, draft TEXT, created_at TEXT NOT NULL, answered_at TEXT);
@@ -46,7 +46,7 @@ CREATE TABLE IF NOT EXISTS activity (
 """
 
 _TARGET_JSON = ("deps", "feedback", "locks")
-_CARD_COLUMNS = ("kind", "status", "target", "worker", "question", "options", "recommended",
+_CARD_COLUMNS = ("project_id", "kind", "status", "target", "worker", "question", "options", "recommended",
                  "flip", "blocking", "detail", "created_at")
 
 
@@ -76,6 +76,7 @@ def _target(row: sqlite3.Row) -> dict:
 
 def _card(row: sqlite3.Row) -> dict:
     card = dict(row)
+    card.pop("project_id", None)
     card["options"] = json.loads(card["options"])
     card["blocking"] = bool(card["blocking"])
     card["draft"] = json.loads(card["draft"]) if card.get("draft") else None
@@ -92,6 +93,9 @@ class Store:
         cols = {row["name"] for row in self._db.execute("PRAGMA table_info(cards)")}
         if "draft" not in cols:
             self._db.execute("ALTER TABLE cards ADD COLUMN draft TEXT")
+        if "project_id" not in cols:
+            self._db.execute("ALTER TABLE cards ADD COLUMN project_id TEXT")
+        self._default_project_id = "main"
 
     @contextmanager
     def transaction(self):
@@ -123,9 +127,10 @@ class Store:
 
     def ensure_first_project(self, project_id: str, now: str) -> dict:
         existing = self.projects()
-        if existing:
-            return existing[0]
-        return self.create_project(project_id, project_id, None, "main", now)
+        first = existing[0] if existing else self.create_project(project_id, project_id, None, "main", now)
+        self._default_project_id = first["id"]
+        self._db.execute("UPDATE cards SET project_id = ? WHERE project_id IS NULL", (first["id"],))
+        return first
 
     def set_project_token(self, project_id: str, role: str, token: str, now: str) -> None:
         self._db.execute(
@@ -211,6 +216,7 @@ class Store:
     # ---- cards -----------------------------------------------------------
 
     def add_card(self, **fields) -> dict:
+        fields.setdefault("project_id", self._default_project_id)
         fields.setdefault("status", "open")
         fields["options"] = json.dumps(fields["options"])
         names = ", ".join(_CARD_COLUMNS)
@@ -219,8 +225,13 @@ class Store:
                                   tuple(fields.get(column) for column in _CARD_COLUMNS))
         return self.card(cursor.lastrowid)
 
-    def card(self, card_id: int) -> dict | None:
-        row = self._db.execute("SELECT * FROM cards WHERE id = ?", (card_id,)).fetchone()
+    def card(self, card_id: int, project_id: str | None = None) -> dict | None:
+        if project_id is None:
+            row = self._db.execute("SELECT * FROM cards WHERE id = ?", (card_id,)).fetchone()
+        else:
+            row = self._db.execute(
+                "SELECT * FROM cards WHERE id = ? AND project_id = ?", (card_id, project_id),
+            ).fetchone()
         return _card(row) if row else None
 
     def cards(self, status: str | None = None) -> list[dict]:
@@ -229,6 +240,10 @@ class Store:
         else:
             rows = self._db.execute("SELECT * FROM cards WHERE status = ? ORDER BY id", (status,))
         return [_card(row) for row in rows]
+
+    def draft_card(self, card_id: int, draft: dict) -> dict:
+        self._db.execute("UPDATE cards SET draft = ? WHERE id = ?", (json.dumps(draft), card_id))
+        return self.card(card_id)
 
     def answer_card(self, card_id: int, answer: str, note: str | None, answered_by: str, now: str) -> dict:
         self._db.execute(
