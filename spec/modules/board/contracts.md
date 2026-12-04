@@ -160,10 +160,10 @@ budget, an escalation card is created as C-203 describes.
 Answer 200:
 
 ```
-{"target": <target>, "unblocked": ["<target ID>", ...], "card": <card or null>}
+{"target": <target>, "submission": <submission>, "unblocked": ["<target ID>", ...], "card": <card or null>}
 ```
 
-`unblocked` lists, in natural order, the targets that became `ready` because of
+`submission` is the submission after the verdict. `unblocked` lists, in natural order, the targets that became `ready` because of
 this verdict.
 
 ## C-206  Ask the owner a question

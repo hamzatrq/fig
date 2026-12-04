@@ -85,59 +85,48 @@ Sections, each with an `h2`:
    each "<worker> (<vendor>), about <about>:" and its text, `about` with a
    capital except `fig`; "No feedback on this item." when empty.
 
-| Event | What happened |
-|---|---|
-| `dependencies verified` | Ready to take |
-| `dependency lost` | A dependency changed |
-| `claim` | Claimed |
-| `lease expired` | The claim ran out |
-| `submit` | Handed in |
-| `dispute` | Said the tests are wrong |
-| `blocking question` | Asked you and waits |
-| `question answered` | Got your answer |
-| `verdict pass` | Passed |
-| `verdict fail` | Failed |
-| `owner resumes` | You said try again |
-| `owner reopens tests` | You had the tests rewritten |
-| `tests reopened` | Tests reopened |
-| `spec changed` | The spec changed |
+Events are told as: `dependencies verified` Ready to take; `dependency lost` A
+dependency changed; `claim` Claimed; `lease expired` The claim ran out; `submit`
+Handed in; `dispute` Said the tests are wrong; `blocking question` Asked you and
+waits; `question answered` Got your answer; `verdict pass` Passed; `verdict
+fail` Failed; `owner resumes` You said try again; `owner reopens tests` You had
+the tests rewritten; `tests reopened` Tests reopened; `spec changed` The spec
+changed.
 
 ## S-507  Blockers
 Serves: J-30, J-31
 Uses: EN-501, EN-502, I-501, I-502, C-226, C-228
 
-At `/p/<id>/blockers`, from the last 7 days. Percentages are whole, rounded half up. A change from the window before
-is "+<p>%", "−<p>%" (minus sign U+2212), "new" when that window had 0, or "–"
-when both had 0.
+At `/p/<id>/blockers`, over the last 7 days. Percentages are whole, rounded
+half up. A change from the 7 days before is "+<p>%", "−<p>%" (minus sign
+U+2212), "new" when those had 0, or "–" when both had 0.
 
 Sections, each with an `h2`:
 
 1. A stacked bar chart of the stages "Waiting for a worker" (`worker`), "Agent
    working" (`agent`), "With the judge" (`judge`) and "Waiting for you"
    (`owner`), headed "Most time went to <stage in lower case>: <hours> of
-   <total> h in 7 days", or "No target moved in the last 7 days". Its table:
+   <total> h in 7 days", or "No target moved in the last 7 days". Table:
    "Stage", "Last 7 days", "7 days before", "Change".
-2. "Blocking the most", "Ranked by how many targets wait behind each one": each
-   blocker in the board's order with "<holds> waiting", its target ID linking
-   to its item, its state words, "<worker> (<vendor>)" while held, and "since
-   <time>" when known. A `ready` or `blocked` one has "Move to front" (named
-   "Move <target ID> to the front"), or "Next in line" when at the front; a
-   `waiting` or `escalated` one has a link "Answer in the Inbox" to `/inbox`.
-   Empty: "Nothing is holding up other work."
+2. "Blocking the most": each blocker in order, with "<holds> waiting", its
+   target ID linking to its item, its state words, "<worker> (<vendor>)" while
+   held, and "since <time>" when known. A `ready` or `blocked` one has "Move to
+   front" (named "Move <target ID> to the front"), or "Next in line" when at
+   the front; a `waiting` or `escalated` one has a link "Answer in the Inbox" to
+   `/inbox`. Empty: "Nothing is holding up other work."
 3. "The longest chain left: <n> targets", "Each must be verified before the
-   next can start.", then the chain as an ordered list of linked target IDs, and
-   a button "Move <first target ID> to the front" when the first is `ready` or
-   `blocked` and not at the front. Under 2 targets: the heading "The longest
-   chain left" and "No work has to wait for other work."
-4. A bar chart of `setup` in minutes to one decimal: "Making the sandbox and
+   next can start.", the chain as an ordered list of linked target IDs, and a
+   button "Move <first target ID> to the front" when the first is `ready` or
+   `blocked` and not at the front. Under 2 targets: "No work has to wait for
+   other work."
+4. A bar chart of `setup` in minutes to one decimal, "Making the sandbox and
    setup", "Project checks", "Running the tests", headed "<largest part> took
    <p>% of the judge's time in <verdicts> checks", or "No check reported its
    times in the last 7 days".
-5. "Builds waiting for a worker": per vendor of `builds_waiting`, most first,
-   "<n> with tests by <vendor>"; empty: "No build is waiting."
-6. A bar chart of `failures`, most first, in the words below, headed "Most
-   failed checks: <words> (<n> of <total>)", or "No check failed in the last 7
-   days".
+5. "Builds waiting for a worker": "<n> with tests by <vendor>" per vendor of
+   `builds_waiting`, most first; empty: "No build is waiting."
+6. A bar chart of `failures`, most first, headed "Most failed checks: <words>
+   (<n> of <total>)", or "No check failed in the last 7 days".
 
 Moving to the front announces "<target ID> is next in line." or, refused,
 "<target ID> is no longer waiting to be taken."

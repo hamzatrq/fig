@@ -49,42 +49,33 @@ The skill bundle is a folder named `fig` holding two files:
   block (a line `---`, the lines `name: fig` and `description: <one sentence>`,
   a line `---`). The description says to use the skill when working on a
   project built with fig: claiming, building or testing a target, handing work
-  in, asking the owner, giving feedback, or finding out what the session is
-  working on. Every command is written as
-  `python3 <this folder>/scripts/fig.pyz <command>`; the text says to prefer
-  the tools whose names start with `fig_` when the session has them, and to run
-  every `wait` in the background. The body tells the session, in this order:
-  1. to run `whoami` first and, when it reports missing configuration, to ask
-     the person once for the board address and token and save them with `init`;
-  2. the work loop of `claim`, doing the work, committing and pushing, and
-     `submit`. When `claim` prints a line starting `nothing to claim yet:`, the
-     session runs `wait --for work --timeout 600` and claims again when it
-     ends; after six waits in a row that time out it tells the person what is
-     in progress and stops. Only a line that is exactly `nothing to claim`
-     means to stop at once and tell the person;
-  3. the rules for test targets and build targets of `AGENTS.md`; in a project
-     in adoption, a test records what the code does now, and build targets are
-     never claimed;
-  4. when and how to `ask`, waiting for a blocking answer with
-     `wait --for answer:<card ID>`, and to `submit --dispute`; `show` and
-     `status` for reading;
-  5. to run `feedback` as soon as something in the spec, the setup, its tools,
-     the work or fig slows it down or could be better, and to end every
-     session with `retro`;
-  6. a last section for a session the person makes the project's overseer. It
-     skips `whoami` and `init` and keeps the board address and the overseer
-     token in its own `FIG_BOARD_URL` and `FIG_TOKEN`, not in the settings
-     file that worker sessions use. It runs `wait --for card` again and again;
-     for each card it looks into the code, the spec and the board, then runs
-     `draft` with its reasons, or `answer` when the person has let it answer
-     for them. When the spec is wrong it edits it, runs `spec lint` and
-     publishes with `sync`. It takes open reports with `report take`, makes
-     for each kind the change the triage table names (repeated in the text),
-     and closes them with `report done`. Before building it saves its work
-     with `draft --spec` and moves the project on with `stage` once the owner
-     agrees. It groups feedback about fig with `themes` and `theme add`. It
-     never claims or submits work.
+  in, asking the owner, or giving feedback. Commands are written as
+  `python3 <this folder>/scripts/fig.pyz <command>`; the tools named `fig_...`
+  are preferred when the session has them, and every `wait` runs in the
+  background. The body says, in this order:
+  1. run `whoami` first; when it reports missing configuration, ask the person
+     once for the board address and token and save them with `init`;
+  2. the loop of `claim`, work, commit and push, `submit`. After a line
+     starting `nothing to claim yet:`, run `wait --for work --timeout 600`,
+     then `claim`; after six such waits time out in a row, tell the person
+     what is in progress and stop. After exactly `nothing to claim`, stop and
+     tell the person;
+  3. the rules for test and build targets of `AGENTS.md`; in adoption, a test
+     records what the code does now, and build targets are never claimed;
+  4. `ask`, with `wait --for answer:<card ID>` for a blocking one, and
+     `submit --dispute`; `show` and `status` for reading;
+  5. `feedback` as soon as something slows the work or could be better, and
+     `retro` at the end of every session;
+  6. for the project's overseer: skip `whoami` and `init`; keep the address
+     and overseer token in its own `FIG_BOARD_URL` and `FIG_TOKEN`, not in the
+     settings file; repeat `wait --for card`, study each card, then `draft`
+     with reasons, or `answer` when allowed; fix a wrong spec, run
+     `spec lint` and publish with `sync`; take reports with `report take`,
+     make the change R-204 gives for its kind (the text copies R-204), close
+     it with `report done`; before building, save work with `draft --spec`
+     and move on with `stage` when the owner agrees; group
+     feedback about fig with `themes` and `theme add`; never claim or submit.
 - `scripts/fig.pyz`: a Python zip application holding every `fig` command
   except `fig board`. It runs on Python 3.11 or newer with nothing else
-  installed. `fig board` from it exits 2 with a message on standard error that contains
-  `full installation`. Building it twice from the same fig gives the same bytes.
+  installed. `fig board` from it exits 2, with `full installation` in its
+  message on standard error. Building it twice from the same fig gives the same bytes.

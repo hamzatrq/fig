@@ -1,8 +1,8 @@
 # client: contracts
 
 ## C-301  Command: publish the spec
-Serves: J-2
-Uses: C-201, EN-301, EN-108
+Serves: J-2, J-39
+Uses: C-201, EN-301, EN-108, EN-401
 
 `fig sync [--spec DIR] [--config FILE] [--revision LABEL] [--json]`
 
@@ -14,7 +14,12 @@ is the output of `git rev-parse HEAD` run in the current directory, or
 
 On success it prints
 `synced <revision>: <items> items, <c> created, <ch> changed, <r> removed, <u> unchanged`
-and exits 0.
+and exits 0. After it, for each removed target that is a test target, in the
+board's order, it prints
+`Delete the tests of removed item <item ID>: <test_dir>/test_<slug>*.py`, where
+`test_dir` is the judge setting of that name read from the same project
+settings file (default `tests/spec`) and the slug is the judge's slug of the
+item.
 
 When the board answers `SPEC_INVALID` it prints one line per finding in the form
 C-201's findings have under `fig spec lint`, namely

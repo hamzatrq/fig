@@ -4,7 +4,7 @@
 Serves: J-7, J-23, J-30, J-31, J-33
 Uses: EN-501, EN-502, I-501, I-502, C-209, C-210, C-224, C-226, C-228, C-232
 
-Route `/p/<id>`, the tab "Overview". Shows at a glance how the project is going.
+Route `/p/<id>`, the tab "Overview": how the project is going.
 
 Under the project header, a summary whose `h2` states what matters most, the
 first that holds of:
@@ -35,9 +35,10 @@ Then these `h2` sections:
 - "Working now": each target in `claimed` or `submitted`, as its ID (a link to
   its item), its state word and "<worker> (<vendor word>)"; or "Nobody is
   working.";
-- "Blocking the most": the first three blockers, each with its target, its
-  state word and "Holds back <holds> targets" ("1 target"), and a link "All
-  blockers" to the Blockers tab; or "Nothing holds other work back.";
+- "Blocking the most": the first three blockers that hold back at least one
+  target, each with its target, its state word and "Holds back <holds>
+  targets" ("1 target"), and a link "All blockers" to the Blockers tab; or
+  "Nothing holds other work back.";
 - "Latest results": the last five activity entries of kind `passed` or
   `failed`, each "Pass" or "Fail", its target and its time, and a link
   "Activity"; or "No results yet.";
@@ -45,9 +46,7 @@ Then these `h2` sections:
   word>: <start date> to <end date>", or "<stage word>: since <start date>"
   for the current one.
 
-The header's buttons act here as on every project page: "Pause" pauses the
-project, says "Paused. No new work is handed out." and turns into "Resume";
-"Resume" resumes it and says "Resumed."; "Step back" opens a step-back review.
+The header's "Pause", "Resume" and "Step back" act as on every project page.
 
 ## S-511  Project settings
 Serves: J-21, J-26, J-28, J-23

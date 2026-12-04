@@ -39,14 +39,15 @@ prints `fig: cannot reach the board at <address>`; when the board refuses it
 prints `fig: the board refused: <CODE>`. With `--hook` it always exits 0.
 
 ## C-309  Command: set a project up for agent sessions
-Serves: J-8
-Uses: EN-303, C-308
+Serves: J-8, J-40
+Uses: EN-303, C-308, C-312
 
 `fig skill install [--dir DIR]`
 
 Writes the skill bundle into the project at `DIR` (default: the current
-directory) twice, as `.agents/skills/fig/` and as `.claude/skills/fig/`, and
-adds a session start hook to `.claude/settings.json`.
+directory) twice, as `.agents/skills/fig/` and as `.claude/skills/fig/`, adds a
+session start hook to `.claude/settings.json`, and registers the MCP server
+`fig mcp` for Claude Code in `.mcp.json`.
 
 The hook is one entry in the file's `hooks.SessionStart` list, with the
 `matcher` `startup|resume|compact` and one hook of `type` `command` whose
@@ -55,9 +56,20 @@ The hook is one entry in the file's `hooks.SessionStart` list, with the
 Everything else already in the file is kept. When an entry with that command
 is already there, the file is left as it is.
 
-For each of the five files it prints `wrote <path>` or, when the file already
-had exactly that content, `unchanged <path>`, with paths relative to `DIR`, and
-exits 0.
+In `.mcp.json` the command sets `mcpServers.fig` to
+`{"command": "python3", "args": [".claude/skills/fig/scripts/fig.pyz", "mcp"]}`
+and keeps everything else already in the file.
 
-When `.claude/settings.json` exists but is not a JSON object, the command
-writes nothing, names the file on standard error and exits 2.
+For each of the six files it prints `wrote <path>` or, when the file already
+had exactly that content, `unchanged <path>`, with paths relative to `DIR`.
+Then it prints the two lines that register the server with the other vendors'
+agents, where `<pyz>` is the absolute path of
+`.agents/skills/fig/scripts/fig.pyz` under `DIR`, and exits 0:
+
+```
+Codex: codex mcp add fig -- python3 <pyz> mcp
+Antigravity: add to mcpServers in its MCP config: "fig": {"command": "python3", "args": ["<pyz>", "mcp"]}
+```
+
+When `.claude/settings.json` or `.mcp.json` exists but is not a JSON object,
+the command writes nothing, names the file on standard error and exits 2.

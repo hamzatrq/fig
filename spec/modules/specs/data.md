@@ -48,7 +48,7 @@ backticks) are plain body text: they are never headings, metadata, table rows or
 example steps, and IDs inside them are not mentions.
 
 ## EN-102  Item metadata and links
-Uses: EN-101
+Uses: EN-101, EN-109
 
 The metadata block is the run of lines directly after the heading in which every
 line has the form `Key: value`, where `Key` is one capital letter followed by
@@ -70,7 +70,9 @@ In `meta`, `Serves`, `Uses`, `Checks` and `States` are lists of strings and the
 other keys are strings. Keys are stored in lower case. A key that is absent from
 the item is absent from `meta`.
 
-The links of an item are the IDs in its `Serves`, `Uses` and `Checks`.
+The links of an item are the IDs in its `Serves`, `Uses` and `Checks`, and, for
+a journey, the IDs in the `Item` column of its flow tables (EN-109). Those flow
+links are never followed when a packet is built.
 
 A mention is an ID of a known kind appearing as a whole word in the body,
 outside fenced code blocks and outside inline code written between backticks.
@@ -175,3 +177,34 @@ A setting that is absent has its default. The commands look for `fig.toml` in
 the current directory unless `--config FILE` names another file. A missing
 `fig.toml` in the current directory means all defaults; a missing file named
 with `--config` is a usage error.
+
+## EN-109  Flow table
+Uses: EN-101, EN-106, G-22
+
+A journey may write its flow as a table in its body. In a journey, a table
+whose first column is named `Step` is a flow table; tables in other items are
+never flow tables. A journey has at most one flow table, with exactly these
+columns, in this order:
+
+| Column | Holds |
+|---|---|
+| `Step` | a label for the step, unique in the table, such as `1` or `3a` |
+| `Actor` | who acts, in words |
+| `Does` | what they do, in words |
+| `Item` | the ID of the item that does it, or `-` when no item does |
+| `Next` | the labels of the steps that may follow, separated by commas, or `-` when the journey ends there |
+
+`Step`, `Actor` and `Does` always have a value. The journey starts at the first
+row. For example:
+
+```
+| Step | Actor | Does | Item | Next |
+|---|---|---|---|---|
+| 1 | shopper | Presses "Place order" | C-1 | 2 |
+| 2 | shop | Fixes the delivery fee | R-1 | - |
+```
+
+As JSON a journey's flow is its rows in table order, each
+`{"step": "1", "actor": "shopper", "does": "Presses \"Place order\"", "item": "C-1", "next": ["2"]}`,
+with `item` `null` and `next` empty when the cell has no value. A journey with
+no flow table, or whose flow table breaks this form, has the flow `null`.
