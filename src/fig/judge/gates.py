@@ -20,6 +20,7 @@ DEFAULTS = {
     "test_cmd": "python -m pytest -q {files}",
     "checks": [],
     "timeout_seconds": 900,
+    "setup": [],
 }
 
 
@@ -56,6 +57,7 @@ SETTING_TYPES = {
     "test_cmd": ("a string", is_text),
     "checks": ("a list of strings", is_text_list),
     "timeout_seconds": ("a positive integer", is_positive_integer),
+    "setup": ("a list of strings", is_text_list),
 }
 
 
