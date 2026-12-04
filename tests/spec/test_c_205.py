@@ -58,6 +58,9 @@ def test_e252_third_fail_escalates(board):
     assert card["detail"] == "third report"
     assert "C-1.test" in card["question"]
     assert [o["key"] for o in card["options"]] == ["resume"]
+    # EN-202: an open card has no answer yet, and no overseer has drafted one.
+    assert card["answered_by"] is None
+    assert card["draft"] is None
     r = api.claim("oz", "C-1.test")
     assert r.status_code == 409
     assert r.json()["error"] == "NOT_READY"
