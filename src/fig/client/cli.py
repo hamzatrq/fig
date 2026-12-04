@@ -20,6 +20,7 @@ ENV_BY_COMMAND = {
     "ask": ["FIG_BOARD_URL", "FIG_TOKEN", "FIG_WORKER"],
     "show": ["FIG_BOARD_URL", "FIG_TOKEN"],
     "status": ["FIG_BOARD_URL", "FIG_TOKEN"],
+    "inbox": ["FIG_BOARD_URL", "FIG_TOKEN"],
 }
 WHOAMI_ENV = ["FIG_BOARD_URL", "FIG_TOKEN", "FIG_WORKER", "FIG_VENDOR"]
 
@@ -84,6 +85,9 @@ def _parser() -> argparse.ArgumentParser:
     skill = add("skill", "set a project up for agent sessions")
     skill.add_argument("action", choices=["install"])
     skill.add_argument("--dir", default=".", metavar="DIR")
+
+    inbox_cmd = add("inbox", "open cards without a draft")
+    add_wait(inbox_cmd)
     return parser
 
 
@@ -349,5 +353,22 @@ def _whoami(board: Board, args: argparse.Namespace) -> int:
     return 0
 
 
+# fig inbox
+
+def inbox(board: Board, args: argparse.Namespace) -> int:
+    def undrafted(answer: dict) -> list[dict]:
+        return sorted((c for c in answer["cards"] if c.get("draft") is None), key=lambda c: c["id"])
+
+    body = _poll(lambda: board.get("/api/cards", {"status": "open"}),
+                 lambda answer: bool(undrafted(answer)), args)
+    cards = undrafted(body)
+    if not cards:
+        _emit(args, body, "nothing needs you")
+        return 3
+    lines = [f"card {c['id']} {c['kind']} {c.get('target') or '-'}: {c['question']}" for c in cards]
+    _emit(args, body, "\n".join(lines))
+    return 0
+
+
 HANDLERS = {"sync": sync, "claim": claim, "submit": submit, "ask": ask, "show": show, "status": status,
-            "init": setup.init, "whoami": whoami, "skill": setup.skill_install}
+            "init": setup.init, "whoami": whoami, "skill": setup.skill_install, "inbox": inbox}
