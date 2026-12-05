@@ -63,7 +63,7 @@ Answer 200:
  "items_total": 3, "items_verified": 0,
  "journeys": [{"id": "J-1", "title": "...", "status": "in", "items_total": 2, "items_verified": 0,
                "items": [{"id": "C-1", "title": "...", "kind": "contract", "test": "verified", "build": "claimed"}],
-               "test": {"state": "failing", "commit": "<commit ID>", "at": "<time>"}, "done": false}],
+               "test": {"state": "failing", "commit": "<commit ID>", "at": "<time>", "since": "<time>"}, "done": false}],
  "cards_open": 0, "questions_used": 0, "question_budget": 20,
  "recent": [<activity entry>, ...]}
 ```
@@ -79,7 +79,9 @@ A journey's `test` gives the state of its journey target, `<journey ID>.test`:
 `none` when there is no such target; `unwritten` when it is not `verified`;
 `not_run` when it is `verified` and the journey has no current run; otherwise
 `passing` or `failing`, from the result of its latest run. `commit` and `at` are
-those of the latest run, `null` without one. `done` is true when `test` is
+those of the latest run, `null` without one. `since` is, while the state is
+`failing`, the time of the first of the unbroken series of failing current runs
+that ends with the latest run, and otherwise `null`. `done` is true when `test` is
 `passing` and every target of the buildable items in the `Item` column of the
 journey's flow is `verified`.
 

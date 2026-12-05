@@ -118,6 +118,11 @@ The packet of a journey J is this set of items:
    buildable item reached only through `Uses` is included but its own `Uses`
    are not followed.
 
+Only a journey's own packet holds its flow tables. In the packet of a contract
+or screen a journey appears without them: its `body`, `text` and `words` are
+those of the journey with the lines of every flow table removed, and its line in
+the packet hash uses the hash of that shorter `text`.
+
 The items of a packet are ordered: X or J first, then the rest in natural
 order.
 

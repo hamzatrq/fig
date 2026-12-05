@@ -226,11 +226,13 @@ When the author runs `fig spec targets --json`
 Then the target IDs are, in order, `J-1.test`, `C-1.test`, `C-1.build`, `C-2.test`, `C-2.build`, `S-1.test`, `S-1.build`
 And `J-1.test` has `kind` `journey`, `module` `product` and no deps, and there is no target for `J-2` or `J-3`
 And the plain listing has the line `J-1.test product deps=-`
+And the `input_hash` of `J-1.test` equals the `hash` of `fig spec packet J-1 --json`
 
-## E-1209  A journey target carries its packet's hash
-Checks: C-103
+## E-1209  A contract's packet holds its journey without the flow
+Checks: C-102
 Uses: G-49
 
 Given the shop spec where `J-1` holds the shop flow
-When the author runs `fig spec targets --json` and `fig spec packet J-1 --json`
-Then the `input_hash` of `J-1.test` equals the packet's `hash`
+When the author runs `fig spec packet C-1` and `fig spec packet C-1 --json`
+Then the text holds the heading line of `J-1` and its first paragraph, and no line starting with `| Step `
+And after the `Does` of row 3 is changed to `Fixes the fee`, the `hash` of the packet of `C-1` is the same as before, while the `hash` of the packet of `J-1` differs

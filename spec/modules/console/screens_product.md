@@ -50,7 +50,7 @@ draw yet. The overseer's first draft will appear here." in place of the
 sections.
 
 ## S-515  Product: map and journeys
-Serves: J-35
+Serves: J-35, J-7
 Uses: S-514, EN-501, EN-502, I-501, I-502, C-201, C-202, C-203, C-205, C-209, C-235, C-245, C-247
 
 **Map** (`map`). Under the heading "How the journeys reach the code", a diagram
@@ -94,7 +94,7 @@ on.
 
 ## S-516  Product: screens, flows and lifecycles
 Serves: J-35
-Uses: S-514, EN-102, EN-109, R-103, EN-501, EN-502, I-501, I-502, C-201, C-209, C-235, C-247
+Uses: S-514, EN-109, EN-501, EN-502, I-501, I-502, C-201, C-209, C-235, C-247
 
 **Screens** (`screens`). One entry per screen of the spec, in natural order,
 headed by its title, with its ID, the line "Serves: <journey IDs>" and the line

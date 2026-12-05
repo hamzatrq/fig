@@ -52,7 +52,7 @@ and goes on. Any other refusal stops the judge with exit code 1 and the refusal
 on standard error, as the client commands do.
 
 ## C-402  Judging a test target
-Serves: J-4
+Serves: J-4, J-42
 Uses: C-401, R-401, EN-401, G-9
 
 For a queue entry of kind `test` or `journey` the judge applies the checks for
