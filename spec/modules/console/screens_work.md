@@ -53,13 +53,12 @@ Uses: EN-501, EN-503, I-501, I-502, EN-214, EN-216, EN-228, C-209, C-210, C-211,
 
 At `/p/<id>/item/<item ID>`, under the project header: the `h1` "<item ID> ·
 <title>", the breadcrumb "Projects / <name> / Work / <item ID>" ("Work" links to
-`/p/<id>/work`), and no tab marked current. Then one line: for a contract or
-screen, "Tests: <state words> · Build: <state words> · Module: <module>", or
-"Not built: it serves no journey in scope." without targets; for a journey with
-a target (C-210), "Journey test: <its state words> · <journey test words>" from
-C-209's `test`; for one without, "No journey test: it has no flow." or, when not
-in scope, "No journey test: it is not in scope."; other kinds, no line. An
-unknown ID shows "There is no item <item ID> in the published spec." and a link
+`/p/<id>/work`), and no tab marked current. Then one line: a contract or screen
+shows "Tests: <state words> · Build: <state words> · Module: <module>", or with
+no targets "Not built: it serves no journey in scope."; a journey with a target
+(C-210) "Journey test: <its state words> · <journey test words>" (C-209
+`test`), else "No journey test: it has no flow." or, out of scope, "No journey
+test: it is not in scope."; other kinds none. An unknown ID shows "There is no item <item ID> in the published spec." and a link
 "Work".
 
 Sections, each with an `h2`:
@@ -70,12 +69,11 @@ Sections, each with an `h2`:
 2. "Attempts and results": per target, test first, its ID, state words,
    "Attempt <attempts> of <attempt_budget>", "Held by <worker> (<vendor>)"
    while `claimed` or `waiting`, and "Commit <first 7 characters>" when set.
-   With a `last_report`, a button "Show the latest report" shows it as
-   preformatted text and then reads "Hide the latest report".
+   With a `last_report`, a button "Show the latest report" shows it
+   preformatted, then reads "Hide the latest report".
 3. For a journey, "Runs end to end": its runs (C-247), newest first, 10 a page,
-   each "Passed" or "Failed", "Commit <first 7 characters>" and its time, and a
-   button "Details" that shows the run's report and hides it when pressed
-   again. None: "No run yet."
+   each "Passed" or "Failed", "Commit <first 7 characters>", its time and a
+   button "Details" that shows or hides its report. None: "No run yet."
 4. "Depends on": the other items' targets in its targets' `deps`; "Waiting on
    it": the other items' targets with one of its targets in their `deps`. Each
    is linked, with state words. None: "Nothing."
