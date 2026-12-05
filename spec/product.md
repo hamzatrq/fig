@@ -9,8 +9,8 @@ program (the judge) ran its locked tests and they passed.
 
 How to read this spec:
 
-- `journeys.md` is the scope. If a journey is `in`, fig v1 does it. If it is
-  `later`, it is deliberately not built yet.
+- `journeys/` is the scope. If a journey is `in`, fig v1 does it. If it is
+  `later`, it is deliberately not built yet. Every other item serves a journey.
 - `glossary.md` explains every word that has a special meaning here.
 - `decisions.md` records choices about tools and structure, with the reason and
   what would change the choice.
