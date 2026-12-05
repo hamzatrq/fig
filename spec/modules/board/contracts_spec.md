@@ -125,7 +125,7 @@ reading the draft gives it. The draft is published like any other.
 
 ## C-247  Journey tests and their runs
 Serves: J-42
-Uses: EN-228, EN-229, EN-201, EN-221, R-206, EN-205, EN-207, R-203
+Uses: EN-228, EN-229, EN-201, EN-221, R-206, EN-205, EN-207, R-203, C-234
 
 These endpoints act on one project. A journey's "journey target" is its target
 `<journey ID>.test`, of kind `journey`.

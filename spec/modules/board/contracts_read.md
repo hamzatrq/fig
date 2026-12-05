@@ -51,7 +51,7 @@ the answer made.
 
 ## C-209  Coverage and status
 Serves: J-7, J-42
-Uses: C-201, EN-201, EN-204, EN-205, EN-207, EN-109, EN-228, G-16
+Uses: C-201, C-247, EN-201, EN-204, EN-205, EN-207, EN-109, EN-228, EN-229, G-16
 
 `GET /api/status` — roles: all four.
 
