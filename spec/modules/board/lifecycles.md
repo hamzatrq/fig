@@ -23,7 +23,7 @@ Otherwise: refuse INVALID_STATE
 | claimed | blocking question | by another worker | refuse NOT_YOUR_CLAIM | - |
 | waiting | question answered | - | claimed | lease starts |
 | submitted | verdict pass | - | verified | submission passed; a test or journey target's locks recorded; the project's `base` set, unless by a baseline check |
-| submitted | stale | - | ready | submission void; `attempts` minus one; report becomes `last_report`; worker cleared; `commit` kept |
+| submitted | stale | - | ready | submission void; `attempts` minus one; report becomes `last_report`; worker cleared |
 | submitted | verdict fail | `attempts` is below `attempt_budget` | ready | submission failed; report joins feedback; worker cleared |
 | submitted | verdict fail | `attempts` equals `attempt_budget` | escalated | submission failed; report joins feedback; escalation card opened |
 | escalated | owner resumes | - | ready | `attempts` 0; worker cleared; owner's note joins feedback |

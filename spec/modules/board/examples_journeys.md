@@ -37,23 +37,23 @@ When `ann` hands in `C-1.test` with the good commit ID A, the runner reads the q
 Then the first queue's entry has `base` null
 And the second queue's entry has `base` A, and the owner's list of projects shows `main` with `base` A
 
-## E-1124  A stale hand-in goes back to its worker at no cost
+## E-1124  A stale hand-in goes back to ready at no cost
 Checks: C-205
-Uses: G-40, G-43, G-49, G-50
+Uses: G-40, G-43, G-49
 
 Given the shop spec where `J-1` holds the shop flow and `J-2` the flow with the one row `1 | shopper | Cancels the order | C-2 | -`, published in `main`
-And `ann` verified `C-1.test` with the good commit ID A; `oz` claimed `C-2.test` at 10:00 and handed it in at 10:20 with the good commit ID B
-When at 10:30 the runner records the result `stale` with the report `Rebase onto A and hand in again.`
+And `ann` verified `C-1.test` with the good commit ID A; `oz` claimed `C-2.test` and handed it in with the good commit ID B
+When the runner records the result `stale` with the report `Rebase onto A and hand in again.`
 Then the answer is 200 with `card` null and `unblocked` empty, and its `submission` has `status` `void`
-And `C-2.test` is `claimed` by `oz` with `attempts` 0, `lease_expires_at` `2026-12-03T11:30:00Z` and `last_report` `Rebase onto A and hand in again.`
+And `C-2.test` is `ready` with `worker` null, `attempts` 0, `commit` B and `last_report` `Rebase onto A and hand in again.`
 And the status's `recent` starts with an entry of kind `stale`, and the queue is empty
 
 ## E-1125  Stale results that are refused
 Checks: C-205
-Uses: G-40, G-43, G-49
+Uses: G-40, G-49
 
-Given the shop spec where `J-1` holds the shop flow and `J-2` the flow with the one row `1 | shopper | Cancels the order | C-2 | -`, published in `main`, and `ann` handed in `C-1.test` as submission 1
-When the runner records `stale` for submission 1 without a `report`; then with a report, twice
+Given the shop spec where `J-1` holds the shop flow and `J-2` the flow with the one row `1 | shopper | Cancels the order | C-2 | -`, published in `main`; `oz` verified `C-2.test`, and then `ann` handed in `C-1.test` as submission 2
+When the runner records `stale` for submission 2 without a `report`; then with a report, twice
 Then the answers are 400 `BAD_REQUEST`, 200 and 409 `INVALID_STATE`
 
 ## E-1126  A baseline pass leaves the base alone
@@ -64,6 +64,35 @@ Given the adopting project `cafe`, where `ann` verified `C-1.test` with the good
 When the runner passes `C-1.build` with the good commit ID B
 Then the owner's list of projects shows `cafe` with `base` A
 
+## E-1127  A stale hand-in while its worker holds another target
+Checks: C-205
+Uses: G-40, G-43, G-49
+
+Given the shop spec where `J-1` holds the shop flow and `J-2` the flow with the one row `1 | shopper | Cancels the order | C-2 | -`, published in `main`
+And `ann` verified `C-1.test` with the good commit ID A; `oz` handed in `C-2.test` with the good commit ID B and then claimed `C-1.build`
+When the runner records `stale` for `oz`'s hand-in, and `gem` claims `C-2.test` by name
+Then `C-1.build` is still `claimed` by `oz`
+And `gem`'s claim answers `C-2.test` `claimed` by `gem` with `commit` B
+
+## E-1128  Two hand-ins judged in one round
+Checks: C-205
+Uses: G-40, G-43, G-49
+
+Given the shop spec where `J-1` holds the shop flow and `J-2` the flow with the one row `1 | shopper | Cancels the order | C-2 | -`, published in `main`
+And `ann` handed in `C-1.test` with the good commit ID A as submission 1, and `oz` handed in `C-2.test` with the good commit ID B as submission 2
+When the runner reads the queue; records a pass with locks and `base` null for submission 1, then for submission 2; and reads the queue again
+Then both entries of the first queue have `base` null
+And the first verdict answers 200 and the second 409 `BASE_MOVED`, with `C-2.test` still `submitted`
+And the second queue holds only the entry for `C-2.test`, with `base` A
+
+## E-1129  No stale verdict before the first pass
+Checks: C-205
+Uses: G-40, G-49
+
+Given the shop spec where `J-1` holds the shop flow and `J-2` the flow with the one row `1 | shopper | Cancels the order | C-2 | -`, published in `main`, and `ann` handed in `C-1.test` as submission 1
+When the runner records `stale` for submission 1 with the report `Rebase.`
+Then the answer is 409 `NO_BASE`, and `C-1.test` is still `submitted`
+
 ## E-1130  The journey tests the judge runs
 Checks: C-247
 Uses: G-40, G-49
@@ -71,7 +100,7 @@ Uses: G-40, G-49
 Given the shop spec where `J-1` holds the shop flow and `J-2` the flow with the one row `1 | shopper | Cancels the order | C-2 | -`, published in `main`
 And `ann` verified `J-1.test` with locks `{"tests/spec/test_j_1_more.py": "f2", "tests/spec/test_j_1.py": "f1"}`
 When the runner reads `/api/journey-tests`, and a worker token reads it
-Then the first answer is `{"journeys": [{"journey": "J-1", "files": ["tests/spec/test_j_1.py", "tests/spec/test_j_1_more.py"], "last_commit": null}]}`
+Then the first answer is `{"journeys": [{"journey": "J-1", "files": ["tests/spec/test_j_1.py", "tests/spec/test_j_1_more.py"], "locks": {"tests/spec/test_j_1.py": "f1", "tests/spec/test_j_1_more.py": "f2"}, "last_commit": null}]}`
 And the second is 403 `FORBIDDEN`
 
 ## E-1131  Recording a journey run
@@ -117,13 +146,14 @@ Given the same as `E-1134`, except that `S-1.build` is not verified
 When the runner posts a run of `J-1` with `result` `fail`
 Then the answer's `report` is null and `main`'s `/api/reports` has `total` 0
 
-## E-1136  One report from a journey at a time
+## E-1136  A journey reports again only after it passed
 Checks: C-247
 Uses: G-40, G-43, G-49
 
 Given the same as `E-1134`, where the runner's failing run of `J-1` opened report 1
-When the runner posts another failing run of `J-1`; the overseer declines report 1 with `reason` `Flaky`; and the runner posts a third failing run
-Then the second run's answer has `report` null, and the third run's answer has a new `open` report from `J-1`
+When the runner posts another failing run of `J-1`; the overseer declines report 1 with `reason` `Flaky`; and the runner posts a failing run, a passing run and a failing run
+Then the answers of the second and third runs have `report` null, as has the passing run's
+And the last run's answer has a new `open` report from `J-1`
 
 ## E-1140  Journey test states in the status
 Checks: C-209
