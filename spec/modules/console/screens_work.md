@@ -53,36 +53,35 @@ Uses: EN-501, EN-503, I-501, I-502, EN-214, EN-216, EN-228, C-209, C-210, C-211,
 
 At `/p/<id>/item/<item ID>`, under the project header: the `h1` "<item ID> ·
 <title>", the breadcrumb "Projects / <name> / Work / <item ID>" ("Work" links to
-`/p/<id>/work`), and no tab marked current. Then one line: a contract or screen
-shows "Tests: <state words> · Build: <state words> · Module: <module>", or with
-no targets "Not built: it serves no journey in scope."; a journey with a target
+`/p/<id>/work`), no tab current. Then one line: a contract or screen shows
+"Tests: <state words> · Build: <state words> · Module: <module>", or with no
+targets "Not built: it serves no journey in scope."; a journey with a target
 (C-210) "Journey test: <its state words> · <journey test words>" (C-209
 `test`), else "No journey test: it has no flow." or, out of scope, "No journey
-test: it is not in scope."; other kinds none. An unknown ID shows "There is no item <item ID> in the published spec." and a link
-"Work".
+test: it is not in scope."; other kinds none. An unknown ID shows "There is no
+item <item ID> in the published spec." and a link "Work".
 
-Sections, each with an `h2`:
+Sections, each an `h2`:
 
-1. "What the spec says": the body, its "Serves: <IDs>" and "Uses: <IDs>",
-   under "Examples" each checking example's ID, title and body, and
-   "Used by: <IDs>", every ID linking to its item's page.
-2. "Attempts and results": per target, test first, its ID, state words,
+1. "What the spec says": the body, "Serves: <IDs>", "Uses: <IDs>",
+   under "Examples" each checking example (ID, title, body), and
+   "Used by: <IDs>", each ID linked to its page.
+2. "Attempts and results": per target, test first: ID, state words,
    "Attempt <attempts> of <attempt_budget>", "Held by <worker> (<vendor>)"
-   while `claimed` or `waiting`, and "Commit <first 7 characters>" when set.
-   With a `last_report`, a button "Show the latest report" shows it
+   while `claimed` or `waiting`, and "Commit <first 7 characters>" if set.
+   With `last_report`, a button "Show the latest report" shows it
    preformatted, then reads "Hide the latest report".
-3. For a journey, "Runs end to end": its runs (C-247), newest first, 10 a page,
-   each "Passed" or "Failed", "Commit <first 7 characters>", its time and a
-   button "Details" that shows or hides its report. None: "No run yet."
-4. "Depends on": the other items' targets in its targets' `deps`; "Waiting on
-   it": the other items' targets with one of its targets in their `deps`. Each
-   is linked, with state words. None: "Nothing."
-5. "History": its targets' entries, latest `at` first; at one `at`, the build
-   target's before the test target's, later before earlier. A table "When",
-   "Target", "What happened", "From", "To", "Who" ("<worker> (<vendor>)" or
-   "–"); none: "Nothing has happened to this item yet."
+3. For a journey, "Runs end to end": runs (C-247), newest first, 10 a page:
+   "Passed" or "Failed", "Commit <first 7 characters>", its time and a
+   "Details" button showing or hiding its report. None: "No run yet."
+4. "Depends on": other items' targets in its targets' `deps`; "Waiting on it":
+   other items' targets whose `deps` hold one of its. Each linked, with state
+   words. None: "Nothing."
+5. "History": its targets' entries, latest `at` first; at one `at`, build
+   before test, later before earlier. A table "When", "Target", "What
+   happened", "From", "To", "Who" ("<worker> (<vendor>)" or "–"); none: "Nothing has happened to this item yet."
 6. "Agents said": the feedback about its targets, newest first, each "<worker>
-   (<vendor>), about <about>:" and its text, `about` capitalised except `fig`;
+   (<vendor>), about <about>:" and its text (`about` capitalised, not `fig`);
    none: "No feedback on this item."
 
 Events: `dependencies verified` Ready to take; `dependency lost` Dependency
