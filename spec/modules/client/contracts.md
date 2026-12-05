@@ -60,7 +60,7 @@ line, also when no target is returned.
 
 ## C-303  Command: hand work in
 Serves: J-4, J-5, J-20
-Uses: C-203, C-210, EN-301
+Uses: C-203, C-205, C-210, EN-301
 
 `fig submit [--target ID] [--commit ID] [--note TEXT] [--dispute TEXT] [--json]`
 
@@ -120,7 +120,7 @@ Prints what the board holds for one item:
 
 ## C-306  Command: project status
 Serves: J-7
-Uses: C-209, EN-301
+Uses: C-209, C-247, EN-301
 
 `fig status [--json]`
 

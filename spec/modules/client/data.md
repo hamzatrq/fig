@@ -58,8 +58,8 @@ The skill bundle is a folder named `fig` holding two files:
      once for the board address and token and save them with `init`;
   2. the loop of `claim`, work, commit, fetch and rebase onto the head of the
      project's branch, which holds the latest pass, push, `submit`. A hand-in
-     that comes back `stale` (the next `claim` hands the same target back)
-     is rebased and submitted again; it costs no attempt. After a line
+     given back as `stale` costs no attempt and returns the target to
+     `ready`: the session just claims again and rebases what it gets. After a line
      starting `nothing to claim yet:`, run `wait --for work --timeout 600`,
      then `claim`; after six such waits time out in a row, tell the person
      what is in progress and stop. After exactly `nothing to claim`, stop and
@@ -120,8 +120,11 @@ packet is the journey, its flow and the items of the flow:
 - the tests go in `tests/spec/test_j_<n>.py`;
 - there is one test function for each step of the flow, in the flow's order,
   with the step's label in its name;
-- the tests act as the step's actor would, through the command line, the
-  board's HTTP interface or the browser only, never by importing fig;
+- each step is driven as the step's own actor would drive it, through the
+  command line, the board's HTTP interface or the browser only, never by
+  importing fig; a step whose actor is the board is checked by its effect,
+  read through the board's HTTP interface; a step whose actor is the judge is
+  driven by running `fig judge --once`;
 - they are expected to fail until the items of the flow exist, but they must
   be collected without errors, since collecting them is what the judge checks
   before locking them.

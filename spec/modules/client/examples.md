@@ -240,7 +240,8 @@ Then the line after `J-1 Shopper places an order: 2/2` is `  journey test: passi
 Checks: C-303
 Uses: G-55
 
-Given `ann` handed in `C-1.test` at commit A, the runner recorded a `stale` verdict for it, and a session for `ann` in a git repository whose head is commit B
-When `ann` runs `fig submit`
-Then it prints a line starting `submitted C-1.test at <first 12 characters of B>` and exits 0
+Given `ann` handed in `C-1.test` at commit A as attempt 1, the runner recorded a `stale` verdict for it, so `C-1.test` is `ready` again, and a session for `ann` in a git repository whose head is commit B
+When `ann` runs `fig claim --target C-1.test` and then `fig submit`
+Then the claim's first line is `# C-1.test (test) attempt 1 of 3, state claimed`
+And the submit prints `submitted C-1.test at <first 12 characters of B> (attempt 1 of 3)` and exits 0
 And the board shows `C-1.test` `submitted` with commit B
