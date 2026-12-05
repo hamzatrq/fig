@@ -73,16 +73,16 @@ Then it prints nothing and the board lists no run for `J-1`
 Checks: C-401
 Uses: G-45
 
-Given `ann` handed in `C-1.test` at commit `A`, which the judge passed, and `oz` then handed in `C-2.test` at commit `B`, made from the commit before `A`, that has `tests/spec/test_c_2.py` naming `E-3`
+Given `ann` handed in `C-1.test` at commit `A` on `main` of the shop repository, which the judge passed, and `oz` then handed in `C-2.test` at commit `B`, made from the commit before `A`, that has `tests/spec/test_c_2.py` naming `E-3`
 When the judge runs
 Then it prints `C-2.test STALE` and exits 0
-And `C-2.test` is `claimed` by `oz` with `attempts` 0
+And `C-2.test` is `ready` with `attempts` 0, `worker` null and a `last_report` starting `Rebase onto`
 
 ## E-1159  A hand-in on top of the latest pass is judged
 Checks: C-401
 Uses: G-45
 
-Given `ann` handed in `C-1.test` at commit `A`, which the judge passed, and `oz` then handed in `C-2.test` at a commit made on top of `A` that has `tests/spec/test_c_2.py` naming `E-3`
+Given `ann` handed in `C-1.test` at commit `A` on `main` of the shop repository, which the judge passed, and `oz` then handed in `C-2.test` at a commit made on top of `A` that has `tests/spec/test_c_2.py` naming `E-3`
 When the judge runs
 Then it prints `C-2.test PASS`
 
@@ -90,7 +90,7 @@ Then it prints `C-2.test PASS`
 Checks: C-401
 Uses: G-45
 
-Given `ann` handed in `C-1.test` at commit `A`, which the judge passed, and `oz` then handed in `C-2.test` at a commit made from the commit before `A` whose `fig.toml` is the text `[judge` followed by nothing
+Given `ann` handed in `C-1.test` at commit `A` on `main` of the shop repository, which the judge passed, and `oz` then handed in `C-2.test` at a commit made from the commit before `A` whose `fig.toml` is the text `[judge` followed by nothing
 When the judge runs
 Then it prints `C-2.test FAIL BAD_SETTINGS`
 
@@ -98,7 +98,7 @@ Then it prints `C-2.test FAIL BAD_SETTINGS`
 Checks: C-401
 Uses: G-45
 
-Given the judge passed `C-1.test` at commit `A` and then `C-2.test` at commit `B`, made on top of `A`, and `oz` handed in `C-1.build` at a commit made on top of `A`, not of `B`, that changes the locked test file of `C-1`
+Given the judge passed `C-1.test` at commit `A` and then `C-2.test` at commit `B`, made on top of `A`, both on `main` of the shop repository, and `oz` handed in `C-1.build` at a commit made on top of `A`, not of `B`, that changes the locked test file of `C-1`
 When the judge runs
 Then it prints `C-1.build STALE`
 
@@ -106,7 +106,7 @@ Then it prints `C-1.build STALE`
 Checks: C-401
 Uses: G-60
 
-Given `ann` handed in `C-1.test` at commit `A`, which the judge passed, and `oz` then handed in `C-2.test` at a commit made from the commit before `A`
+Given `ann` handed in `C-1.test` at commit `A` on `main` of the shop repository, which the judge passed, and `oz` then handed in `C-2.test` at a commit made from the commit before `A`
 When the judge runs through the recording proxy
 Then the verdict sent has `result` `stale`, `report` `Rebase onto A and hand in again.` with `A` written as the full commit ID, and no field `code`
 
@@ -118,3 +118,30 @@ Given the shop spec is published in `main` with the shop flow in the body of `J-
 When the judge runs
 Then it prints `J-1.test PASS` and `J-1.test` is `verified`
 And the locks recorded on the board hold `tests/spec/test_j_1.py` with its fingerprint at that commit
+
+## E-1165  Two hand-ins in one round
+Checks: C-401
+Uses: G-45
+
+Given nothing has passed yet, `main` of the shop repository ends with commit `A`, which has `tests/spec/test_c_1.py` naming `E-1` and `E-2`, and commit `B`, made from the commit before `A`, has `tests/spec/test_c_2.py` naming `E-3`
+And `ann` handed in `C-1.test` at `A`, and then `oz` handed in `C-2.test` at `B`
+When the judge runs, and then runs again
+Then the first run prints only `C-1.test PASS`, and `C-2.test`'s submission is still in the queue after it
+And the second run prints `C-2.test STALE`
+
+## E-1166  A journey test that was changed fails its run
+Checks: C-410
+Uses: G-45, G-49
+
+Given the shop spec is published in `main` with the shop flow in the body of `J-1`, `J-1.test` was verified by the judge with `tests/spec/test_j_1.py`, and the head of `main` in the shop repository changes that file so that it passes
+When the judge runs
+Then it prints `J-1 journey FAIL`
+And the newest run the board lists for `J-1` has a `report` starting with `LOCK_BROKEN` that names `tests/spec/test_j_1.py`
+
+## E-1167  A latest pass that left the branch is not asked for
+Checks: C-401
+Uses: G-45
+
+Given `ann` handed in `C-1.test` at commit `A` on `main` of the shop repository, which the judge passed, then `main` was reset to the commit before `A`, and `oz` handed in `C-2.test` at a commit made on top of `main` that has `tests/spec/test_c_2.py` naming `E-3`
+When the judge runs
+Then it prints `C-2.test PASS`

@@ -105,14 +105,19 @@ Decides whether recording a journey run opens a report.
 "Items built" is yes when every build target of the buildable items in the
 `Item` column of the journey's flow is `verified`. "Report open" is yes when a
 report of the project with `source` `{"type": "journey", "id": <the journey>}`
-is `open` or `working`.
+is `open` or `working`. "Run before" is the result of the journey's current run
+before this one, or `none` when this is its first current run.
 
-| Run result | Items built | Report open | => Report |
-|---|---|---|---|
-| pass | any | any | none |
-| fail | no | any | none |
-| fail | yes | yes | none |
-| fail | yes | no | open one |
+| Run result | Run before | Items built | Report open | => Report |
+|---|---|---|---|---|
+| pass | any | any | any | none |
+| fail | fail | any | any | none |
+| fail | none | no | any | none |
+| fail | pass | no | any | none |
+| fail | none | yes | yes | none |
+| fail | pass | yes | yes | none |
+| fail | none | yes | no | open one |
+| fail | pass | yes | no | open one |
 
 The report opened is of kind `bug`, with title `<journey ID> fails end to end`,
 the run's report as text, `by` `runner` and `source`

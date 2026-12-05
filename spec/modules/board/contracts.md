@@ -144,19 +144,20 @@ hand-in to contain.
 
 ## C-205  Record a verdict
 Serves: J-4, J-5, J-20, J-30
-Uses: C-204, C-203, EN-201, EN-202, EN-203, EN-205, EN-209, L-201, I-202, I-203, I-204
+Uses: C-204, C-203, EN-201, EN-202, EN-203, EN-205, EN-209, EN-227, L-201, I-202, I-203, I-204
 
 `POST /api/verdicts` — role: `runner`.
 
 Request:
 
 ```
-{"submission": 12, "result": "pass", "report": "<text>", "locks": {"<path>": "<fingerprint>"},
+{"submission": 12, "result": "pass", "report": "<text>", "base": "<commit or null>", "locks": {"<path>": "<fingerprint>"},
  "code": "TESTS_FAILED", "timing": {"setup_seconds": 40, "checks_seconds": 12, "tests_seconds": 95}}
 ```
 
 `result` is `pass`, `fail` or `stale`. `report` is required; only its last
-20000 characters are kept. `locks` is required and not empty for a pass on a
+20000 characters are kept. `base` is optional: the project's `base` the judge
+judged against, a commit ID or `null`. `locks` is required and not empty for a pass on a
 test or journey target and ignored otherwise. `code` and `timing` are optional and may be
 `null`: `code` is 1 to 40 capital letters, digits and `_`; `timing` holds the
 three fields shown, each a whole number of at least 0. Any other form is
@@ -167,14 +168,18 @@ submission, `null` when absent, and sets its `judged_at` to now.
 |---|---|
 | No submission has that ID | 404 `UNKNOWN_SUBMISSION` |
 | The submission is not `pending` | 409 `INVALID_STATE` |
+| `base` is given and is not the project's `base` | 409 `BASE_MOVED` |
+| `stale` while the project's `base` is `null` | 409 `NO_BASE` |
 | Pass on a test or journey target without `locks` | 400 `LOCKS_REQUIRED` |
 
 Otherwise "verdict pass", "verdict fail" or "stale" happens to the submission's
 target and the report becomes its `last_report`. A pass also makes the
 submission's commit the project's `base`. A `stale` result means the hand-in
-did not contain the project's `base`: the target goes back to `claimed` by the
-same worker, its lease starts again, the hand-in costs no attempt, no card is
-opened, and an activity entry of kind `stale` is recorded. When the fail spends the attempt
+did not contain the project's `base`: the target goes back to `ready` with
+`worker` and `vendor` cleared and `commit` kept, so the next claimer can rebase
+it; the hand-in costs no attempt, no card is opened, and an activity entry of
+kind `stale` is recorded. A refused verdict records nothing, and the submission
+stays `pending`. When the fail spends the attempt
 budget, an escalation card is created as C-203 describes.
 
 Answer 200:

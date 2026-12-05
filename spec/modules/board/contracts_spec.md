@@ -133,11 +133,11 @@ These endpoints act on one project. A journey's "journey target" is its target
 `GET /api/journey-tests` — role: `runner`. Answer 200:
 
 ```
-{"journeys": [{"journey": "J-4", "files": ["tests/spec/test_j_4.py"], "last_commit": "<commit or null>"}]}
+{"journeys": [{"journey": "J-4", "files": ["tests/spec/test_j_4.py"], "locks": {"tests/spec/test_j_4.py": "<fingerprint>"}, "last_commit": "<commit or null>"}]}
 ```
 
 One entry for every journey whose journey target is `verified`, in natural
-order. `files` are the paths of the journey target's locks, sorted;
+order. `locks` are the journey target's locks and `files` their paths, sorted;
 `last_commit` is the commit of the journey's latest run, or `null`.
 
 `POST /api/journey-runs` — role: `runner`. Request
@@ -146,9 +146,9 @@ order. `files` are the paths of the journey target's locks, sorted;
 with 400 `BAD_REQUEST`, and a `commit` that is not 40 lower-case hex characters
 with 400 `BAD_COMMIT`. A journey without a `verified` journey target, or one the
 spec does not have, is refused with 409 `NOT_LOCKED`. Otherwise the run is
-recorded. When it is the journey's first current run, or its result differs
-from that of the run before it, an activity entry of kind `journey_passed` or
-`journey_failed` is recorded. Then R-206 decides whether a report opens. Answer
+recorded. Of the kinds `journey_passed` and `journey_failed`, an entry is
+recorded for the first current run, and for a current run whose result differs
+from the current run before it. Then R-206 decides whether a report opens. Answer
 201 `{"run": <run>, "report": <the report opened, or null>}`.
 
 `GET /api/journey-runs` — all project roles. The optional `journey` keeps only
