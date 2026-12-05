@@ -29,14 +29,15 @@ only its own project.
 
 ## C-216  Change a project
 Serves: J-26, J-28, J-21
-Uses: C-215, EN-209, EN-210
+Uses: C-215, C-202, C-203, C-205, EN-209, EN-210
 
 `PATCH /api/projects/<ID>` — role: `owner`.
 
 Request: any of `name`, `repo`, `branch`, `delegate` and `launch`. A field that is
 absent keeps its value; `repo` may be set to `null`. A field of the wrong form is
 refused with 400 `BAD_REQUEST`, an ID no project has with 404
-`UNKNOWN_PROJECT`. Answer 200 `{"project": <project>}`.
+`UNKNOWN_PROJECT`. When the request changes `repo` or `branch`, the project's
+`base` becomes `null`. Answer 200 `{"project": <project>}`.
 
 `POST /api/projects/<ID>/tokens` — role: `owner`.
 

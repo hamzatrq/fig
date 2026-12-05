@@ -145,13 +145,21 @@ Given the shop spec where `J-1` holds the shop flow and `J-2` holds a flow of on
 When `oz` claims without naming a target
 Then `oz` gets `S-1.build`, although `C-2.build` is also `ready`
 
-## E-1102  A journey that passes end to end is skipped
+## E-1102  A journey whose test passes is unfinished until its items are verified
 Checks: C-202
 Uses: G-41, G-49, G-43
 
 Given the shop spec where `J-1` holds the shop flow and `J-2` holds a flow of one step whose `Item` is `C-2` is published; `ann` verified `J-1.test`; and the runner posted `/api/journey-runs` with `{"journey": "J-1", "commit": <a good commit ID>, "result": "pass", "report": "ok"}`
 When `amy` claims without naming a target
-Then `amy` gets `J-2.test`, although `C-1.test` is `ready`
+Then `amy` gets `C-1.test`, although `J-2.test` is `ready`
+
+## E-1105  A journey that is done is passed over
+Checks: C-202
+Uses: G-41, G-49, G-43
+
+Given the shop spec where `J-1` holds a flow of one step whose `Item` is `C-2` and `J-2` holds the shop flow is published; `ann` verified `J-1.test`, `C-1.test` and `C-2.test`; `oz` verified `C-1.build` and `C-2.build`; and the runner posted a `pass` run of `J-1` with a good commit ID
+When `amy` claims without naming a target
+Then `amy` gets `J-2.test`, although `S-1.test` is `ready`
 
 ## E-1103  The front of the queue still comes first
 Checks: C-202
@@ -169,3 +177,11 @@ Given the board has the project `cafe` with nothing published; in `main` the sho
 When the owner reads `/api/overview`
 Then `main` has `journeys_total` 2 and `journeys_done` 1
 And `cafe` has `journeys_total` 0 and `journeys_done` 0
+
+## E-1106  A new branch forgets the base
+Checks: C-216
+Uses: G-41
+
+Given the project `cafe` has the shop spec published and `ann` verified `C-1.test` in it, so `cafe`'s `base` is the commit `ann` handed in
+When the owner changes `cafe` with `name` `Cafe`, and then with `branch` `dev`
+Then the first answer's project still has that `base`, and the second's has `base` null

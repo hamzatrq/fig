@@ -76,9 +76,9 @@ In order:
    2. those of the first unfinished journey: its journey target, then the
       build targets and then the test targets of the items in its flow, each
       in natural order of their items. The first unfinished journey is the
-      lowest-numbered journey in scope whose journey test `state` in the status
-      is not `passing` and that has a target in this group the claim rule
-      allows for this worker;
+      lowest-numbered journey in scope whose `done` in the status is false and
+      that has a `ready` target in this group the claim rule lets this worker
+      take;
    3. all others: build targets, then test targets, then journey targets, each
       in natural order of their items.
 

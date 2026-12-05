@@ -9,7 +9,7 @@ A target on the board is a target definition plus its live state. As JSON:
 |---|---|
 | `id`, `item`, `kind`, `module`, `deps`, `input_hash` | as in the target definition |
 | `state` | one of `blocked`, `ready`, `claimed`, `submitted`, `waiting`, `verified`, `escalated` |
-| `attempts` | submissions made since the target was last reset |
+| `attempts` | submissions made since the last reset, not counting those given back as stale |
 | `attempt_budget` | the setting of that name |
 | `worker`, `vendor` | name and vendor of the worker who holds it or last submitted it; both `null` when nobody does |
 | `lease_expires_at` | time the claim ends, or `null` when the state is not `claimed` |
@@ -21,7 +21,7 @@ Besides these fields the board keeps for each target:
 - its feedback: a list of texts, oldest first, since the last reset. A failed
   verdict adds its report, unchanged. An owner's note adds the text
   `Owner's note: <note>`;
-- for a test target, its locks: the file fingerprints the judge recorded when it
+- for a test or journey target, its locks: the file fingerprints the judge recorded when it
   was verified.
 
 Resetting a target means: `attempts` 0; `worker`, `vendor`, `commit` and

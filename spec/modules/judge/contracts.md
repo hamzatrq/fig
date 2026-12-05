@@ -11,45 +11,42 @@ commands do, with the same exit code for missing configuration. `PATH` must be a
 git repository, otherwise the command exits 2; `--source` lets the judge clone
 it first.
 
-The judge works in rounds. A round reads the queue and handles its entries in
-order. For each entry the judge:
+The judge works in rounds. A round runs `git fetch --all`, reads the queue and
+handles its entries in order. For each entry the judge:
 
-1. makes sure the repository has the commit, running `git fetch --all` once if
-   it does not;
-2. checks the commit out into a new temporary directory, leaving `PATH`
+1. checks the commit out into a new temporary directory, leaving `PATH`
    untouched;
-3. runs the checks for the kind of target, then records the verdict;
+2. runs the checks for the kind of target;
+3. records the verdict, sending with it `base`: the entry's `base` it judged
+   against, `null` included;
 4. removes the temporary directory;
 5. once the board has recorded the verdict, prints `<target ID> PASS`,
    `<target ID> FAIL <CODE>` or `<target ID> STALE`.
 
-A commit that cannot be found is a fail with code `COMMIT_NOT_FOUND`. When
-anything else goes wrong with one entry, its verdict is a fail with code
-`JUDGE_ERROR` and the judge goes on; a submission is never left without a
-verdict.
+A commit the repository does not have is a fail with code `COMMIT_NOT_FOUND`.
+When anything else goes wrong with one entry, its verdict is a fail with code
+`JUDGE_ERROR`; a submission is never left without a verdict.
 
 The report of a pass or fail starts with the line `PASS` or the fail code. For a
 failed command it continues with the command and the last 4000 characters of
 its output; for `UNTRACED_EXAMPLE` with the missing example IDs; for
 `LOCK_BROKEN` with the paths; for `BAD_SETTINGS` with what is wrong in the file.
-A `stale` verdict has the report `Rebase onto <base> and hand in again.`, with
-the entry's `base`.
+A `stale` verdict has the report `Rebase onto <base> and hand in again.`
 
 With `--once` the judge does one round and exits 0, whatever the verdicts were.
 Without it, it waits `SECONDS` (default 10) after each round and starts the
 next, for ever.
 
 The board counts as not reached when it does not answer or answers with an HTTP
-status of 500 or higher. A judge started with `--once`
-then exits 2 as the client commands do; one started without it writes
-`board unreachable, retrying` on standard error and starts the next round after
-`SECONDS`. A verdict not recorded is not printed; its submission stays in the
-queue and is judged again later.
+status of 500 or higher. A judge started with `--once` then exits 2 as the
+client commands do; one started without it writes `board unreachable, retrying`
+on standard error and starts the next round after `SECONDS`.
 
-When recording a verdict is answered 404 or 409, as when a spec change voided
-the submission meanwhile, the judge prints nothing for that entry
-and goes on. Any other refusal stops the judge with exit code 1 and the refusal
-on standard error, as the client commands do.
+A verdict the board did not record is not printed and its submission stays in
+the queue, to be judged again in a later round. When recording is answered 404
+or 409, for example `BASE_MOVED` because another pass moved the project's
+`base`, the judge goes on with the next entry. Any other refusal stops the judge
+with exit code 1 and the refusal on standard error, as the client commands do.
 
 ## C-402  Judging a test target
 Serves: J-4, J-42

@@ -67,7 +67,8 @@ with `https://`, or with `http://localhost` or `http://127.0.0.1` followed by
 ## EN-227  Activity texts
 
 These activity kinds, about targets and cards, are recorded as follows.
-`target` is the target the event happened to, or for cards the card's target.
+`target` is the target the event happened to, for cards the card's target, and
+otherwise null.
 
 | `kind` | Recorded when | `text` |
 |---|---|---|
@@ -91,16 +92,21 @@ A baseline check makes the same events happen as any work, with the worker
 instead of `escalated`.
 
 ## EN-229  Activity texts for journeys and the owner's actions
+Uses: EN-228
 
 These activity kinds are recorded as follows, with `target` null.
 
 | `kind` | Recorded when | `text` |
 |---|---|---|
-| `journey_passed` | a journey's run passes and is its first run or its run before failed | `<journey ID> passed end to end.` |
-| `journey_failed` | a journey's run fails and is its first run or its run before passed | `<journey ID> failed end to end.` |
+| `journey_passed` | a journey's run passes, as below | `<journey ID> passed end to end.` |
+| `journey_failed` | a journey's run fails, as below | `<journey ID> failed end to end.` |
 | `stop_requested` | the owner stops a session, in its project | `The owner asked <worker> to stop.` |
 | `token_made` | the board makes a token, in the first project | `New <role> token.` |
 | `note` | the owner sends the overseer a note | `The owner sent note <id>.` |
 | `note_read` | the overseer marks a note read | `The overseer read note <id>.` |
 | `journey_moved` | the owner moves a journey in the project's draft | `<journey ID> moved to <status> in the draft.` |
 | `reviews_opened_all` | the owner steps back in every project; in each project where a review opened | `The owner opened step-back review <review ID> in every project.` |
+
+For `journey_passed` and `journey_failed`, an entry is recorded for the first
+current run, and for a current run whose result differs from the current run
+before it.

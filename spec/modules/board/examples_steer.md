@@ -190,13 +190,15 @@ Given the shop spec is published, ntfy is set to a receiver, the owner set `even
 When `ann` asks a blocking simple question about `C-1.test` and 15 seconds pass
 Then the receiver got nothing and `/api/activity?kind=notified` has no entries
 
-## E-845  Journeys and the whole project verified
+## E-845  A journey done and the whole project verified
 Checks: C-230
-Uses: G-51
+Uses: G-51, G-49, G-43
 
-Given the shop spec is published and ntfy is set to a receiver; `ann` verified `C-1.test`, `C-2.test` and `S-1.test`; and `oz` verified `C-1.build` and `C-2.build`, after which the receiver had got nothing
-When `oz` verifies `S-1.build`
-Then within 10 seconds the receiver gets three posts, with the bodies `J-1 is verified: Shopper places an order`, `J-2 is verified: Shopper cancels an order` and `Every target is verified.`, in that order
+Given the shop spec where `J-1` holds the shop flow and `J-2` holds a flow of one step whose `Item` is `C-2` is published, and ntfy is set to a receiver; `ann` verified `J-1.test`, `J-2.test`, `C-1.test`, `C-2.test` and `S-1.test`; and `oz` verified `C-1.build` and `S-1.build`, after which the receiver had got nothing
+When the runner posts `/api/journey-runs` with `{"journey": "J-1", "commit": <a good commit ID>, "result": "pass", "report": "ok"}`
+Then within 10 seconds the receiver gets one post, with the body `J-1 is done: it works end to end.`
+And after `oz` verifies `C-2.build`, it gets one more post, with the body `Every target is verified.`
+And after the runner posts a `pass` run of `J-2` with a good commit ID, it gets one more post, with the body `J-2 is done: it works end to end.`
 
 ## E-846  The judge goes quiet once per spell
 Checks: C-230

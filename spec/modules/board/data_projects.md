@@ -15,7 +15,7 @@ Uses: EN-204, G-17
 | `origin` | `idea` when the project started from an idea, `code` when it came with code, or `null` for a project made without saying |
 | `stage` | `discover`, `shape`, `detail`, `adopting` or `building` |
 | `stages` | the stages it has been in, oldest first, each `{"stage": <stage>, "started_at": <time>, "ended_at": <time or null>}` |
-| `base` | the commit of the last submission of the project that got a pass verdict, or `null` before any; a baseline pass leaves it as it is |
+| `base` | the commit of the last submission of the project that got a pass verdict, or `null` before any; a baseline pass never sets it, and a change of `repo` or `branch` makes it `null` |
 | `created_at` | time |
 
 A project made with `origin` `idea` starts in `discover`, one made with `code` in

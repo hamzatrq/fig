@@ -29,3 +29,8 @@ hyphen replaced by an underscore: `c_101` for an item `C-101`.
 
 The fingerprint of a file at a commit is the ID git gives to the file's content
 there, as printed by `git rev-parse <commit>:<path>`.
+
+The head of a project's branch is the commit that `origin/<branch>` names, after
+`git fetch --all`, where `<branch>` is the project's `branch` as
+`GET /api/projects` gives it; in a repository with no remote `origin` it is the
+commit the local branch `<branch>` names.

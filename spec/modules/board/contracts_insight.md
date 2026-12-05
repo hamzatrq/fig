@@ -78,7 +78,8 @@ Answer 200:
               "median_hours": 1.5, "agent_hours": 6.2}]}
 ```
 
-A first attempt is a submission that made its target's `attempts` 1. `first_try`
+Submissions that became `void` are never counted. A first attempt is a
+submission that made its target's `attempts` 1. `first_try`
 has a key, in alphabetical order, for every vendor whose workers handed in a
 first attempt that got a verdict: `handed_in` counts those first attempts and `first_try` those that
 passed.

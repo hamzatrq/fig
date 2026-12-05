@@ -70,7 +70,7 @@ No answer contains a channel's address.
 
 ## C-230  Notify the owner
 Serves: J-41
-Uses: C-229, EN-224, EN-202, EN-207, EN-209, C-203, C-205, C-206, C-209, C-214, C-232, C-201, C-202
+Uses: C-229, EN-224, EN-202, EN-207, EN-209, C-203, C-205, C-206, C-209, C-214, C-232, C-247, C-201, C-202
 
 When one of these events happens and its name is in the `events` of owner
 settings, the board sends its text to every channel that is set:
@@ -78,7 +78,7 @@ settings, the board sends its text to every channel that is set:
 | Event | Happens when | Text |
 |---|---|---|
 | `card` | a card of kind `question`, `escalation` or `disagreement` is created `open` | `Card <card ID> needs you: <question>` |
-| `journey` | a verdict makes an in-scope journey's `items_verified` equal its `items_total` in the status | `<journey ID> is verified: <journey title>` |
+| `journey` | a verdict or a journey run makes a journey's `done` in the status true | `<journey ID> is done: it works end to end.` |
 | `project` | a verdict makes every target of the project `verified` | `Every target is verified.` |
 | `judge_quiet` | a quiet spell of the judge starts | `Handed-in work is waiting and the judge is not running.` |
 | `proposals` | a step-back review is finished with at least one proposal | `Step-back review <review ID> is done: <n> proposals to decide.`, with `1 proposal` when n is 1 |

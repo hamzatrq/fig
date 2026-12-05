@@ -38,12 +38,10 @@ Each time the judge has read the queue and found it empty, it reads
 started with `--workdir` uses the repository `DIR/<project>`, cloning it first
 as it does for the queue. For each entry it:
 
-1. fetches once per round with `git fetch --all`, and takes the head of the
-   entry's `branch`: the commit `origin/<branch>` names, or, when the
-   repository has no remote `origin`, the commit the local branch names;
+1. takes the head of the project's branch, fetching once per round;
 2. checks that commit out and applies the checks for a build target, with the
    entry's `locked` and `regression`, in a sandbox when the judge runs with
-   `--sandbox`;
+   `--sandbox`; a baseline entry has no `base`, so it is never stale;
 3. sends `POST /api/baseline/<target>?project=<project>` with
    `{"result": "pass" or "fail", "commit": <the head>, "report": <report>, "code": <code>, "timing": <timing>}`,
    where report, code and timing are as for a verdict;
@@ -73,15 +71,19 @@ The projects are those `GET /api/projects` lists: only the first one for a judge
 started with `--repo`, every one with a `repo` for a judge started with
 `--workdir`, which uses and clones `DIR/<project>` as it does for the queue. For
 each project the judge reads `GET /api/journey-tests?project=<project>` and
-takes the head of the project's `branch` as baseline checks take it. Every
+takes the head of the project's branch. Every
 journey whose `last_commit` is not that head needs a run; when none does, the
 project is done for the round.
 
 Otherwise the judge checks the head out once and, as it would for a build
 target there, in a sandbox when it runs with `--sandbox`, runs the commands in
-`checks`. Then, for each journey that needs a run, in order, it runs `test_cmd`
-on that journey's `files`. A journey's run passes when every one of these
-commands exited 0, and fails otherwise. Each journey gets one run per round.
+`checks`. Then, for each journey that needs a run, in order, it compares the
+journey's `locks` with the head: when a locked path is missing there or has
+another fingerprint, the run fails with a report starting `LOCK_BROKEN` and
+naming the paths, and `test_cmd` is not run for it. Otherwise it runs
+`test_cmd` on the paths of the journey's `locks`. A run passes when every one
+of these commands exited 0, and fails otherwise. Each journey gets one run per
+round.
 
 For each run the judge sends `POST /api/journey-runs?project=<project>` with
 `{"journey": <ID>, "commit": <the head>, "result": "pass" or "fail", "report": <report>}`.
