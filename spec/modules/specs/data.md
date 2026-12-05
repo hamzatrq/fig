@@ -48,7 +48,7 @@ backticks) are plain body text: they are never headings, metadata, table rows or
 example steps, and IDs inside them are not mentions.
 
 ## EN-102  Item metadata and links
-Uses: EN-101, EN-109
+Uses: EN-101, EN-104, EN-109
 
 The metadata block is the run of lines directly after the heading in which every
 line has the form `Key: value`, where `Key` is one capital letter followed by
@@ -58,7 +58,7 @@ form; a blank line directly after the heading means there is no metadata.
 | Key | Value | Allowed on |
 |---|---|---|
 | `Serves` | comma-separated journey IDs | contract, screen |
-| `Uses` | comma-separated IDs of items that are not journeys or examples | every kind except journey |
+| `Uses` | comma-separated IDs of items that are not journeys or examples | every kind |
 | `Checks` | one ID of a contract or screen | example |
 | `Status` | `in`, `later` or `never` on a journey; `assumed` or `confirmed` on a decision | journey (required), decision (optional) |
 | `Actor` | free text | journey |
@@ -74,7 +74,10 @@ The links of an item are the IDs in its `Serves`, `Uses` and `Checks`, and, for
 a journey, the IDs of known kinds in the column whose header is `Item` of each
 of its flow tables (EN-109), whatever the form of the table. The column is
 found by its header, not by its position. Those flow links are checked like any
-other link, and are never followed when a packet is built.
+other link. They are followed only when the packet of the journey itself is
+built (EN-104), never for the packet of a contract or screen. On a journey,
+`Uses` names what a test of the whole journey needs beyond its flow, such as
+entities and rules.
 
 A mention is an ID of a known kind appearing as a whole word in the body,
 outside fenced code blocks and outside inline code written between backticks.
@@ -106,7 +109,17 @@ The packet of a buildable item X is this set of items:
    links again and again, with one exception: when a reached item is another
    buildable item, it is included but its own `Uses` are not followed.
 
-The items of a packet are ordered: X first, then the rest in natural order.
+The packet of a journey J is this set of items:
+
+1. J itself.
+2. Every item named in the `Item` column of J's flow tables.
+3. Every item reached from J, or from those items, by following `Uses` links
+   again and again. The `Uses` of the flow's items are always followed; a
+   buildable item reached only through `Uses` is included but its own `Uses`
+   are not followed.
+
+The items of a packet are ordered: X or J first, then the rest in natural
+order.
 
 As JSON a packet is:
 
@@ -118,7 +131,7 @@ As text a packet is the line `# Packet <ID> (<words> words)` followed, for every
 item in order, by a blank line and then the item's `text`.
 
 ## EN-105  Target definition
-Uses: EN-104, G-3, G-16
+Uses: EN-104, EN-109, G-3, G-16
 
 Every buildable item X that is in scope gives two target definitions:
 
@@ -132,6 +145,10 @@ As JSON a target definition is:
 ```
 {"id": "C-7.build", "item": "C-7", "kind": "build", "module": "<module of X>", "deps": ["C-7.test", "C-2.build"], "input_hash": "<packet hash of X>"}
 ```
+
+Every journey with status `in` that has a flow table (EN-109) gives one target
+definition, `<J>.test`, with `kind` `journey`, no `deps`, the journey's module
+as `module` and the hash of its packet as `input_hash`.
 
 Targets are ordered by natural order of their items, with the test target before
 the build target of the same item. Buildable items that are not in scope give no
@@ -174,6 +191,7 @@ table `[limits]` from it:
 | `item_words` | 400 | most words in one item body |
 | `file_lines` | 300 | most lines in one spec file |
 | `packet_words` | 6000 | most words in one packet |
+| `flows_required` | `false` | when `true`, every journey with status `in` must have a flow table |
 
 A setting that is absent has its default. The commands look for `fig.toml` in
 the current directory unless `--config FILE` names another file. A missing

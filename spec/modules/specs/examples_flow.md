@@ -147,3 +147,90 @@ Given the shop spec where `J-1` holds the shop flow
 When the author runs `fig spec packet C-1 --json`
 Then the IDs in `items` are, in order, `C-1`, `J-1`, `G-1`, `EN-1`, `L-1`, `R-1`, `I-1`, `E-1`, `E-2`
 And they do not include `S-1`
+
+## E-1200  Journeys in scope without a flow, when flows are required
+Checks: C-101
+Uses: G-48
+
+Given the shop spec and a `fig.toml` in the current directory with `flows_required = true` under `[limits]`
+When the author runs `fig spec lint --json`
+Then there are exactly two findings, `FLOW_MISSING` on `J-1` and `FLOW_MISSING` on `J-2`
+And without that line in `fig.toml` the output has `ok` true
+
+## E-1201  Every journey in scope with a flow passes
+Checks: C-101
+Uses: G-49
+
+Given the shop spec where `J-1` holds the shop flow and `J-2` holds a flow table with the one row `1`, `shopper`, `Cancels the order`, `C-2`, `-`, and a `fig.toml` with `flows_required = true` under `[limits]`
+When the author runs `fig spec lint --json`
+Then the output has `ok` true
+
+## E-1202  A journey may use entities and rules but not journeys
+Checks: C-101
+Uses: G-48
+
+Given the shop spec where `J-1` gains the line `Uses: EN-1, R-1` and `J-2` the line `Uses: J-1`
+When the author runs `fig spec lint --json`
+Then there is one finding, `BAD_META` on `J-2`
+
+## E-1203  An entity only a journey uses is not an orphan
+Checks: C-101
+Uses: G-49
+
+Given the shop spec where `J-1` holds the shop flow and the line `Uses: EN-2`, and a new entity `EN-2  Shopper` that no other item uses
+When the author runs `fig spec lint --json`
+Then the output has `ok` true
+
+## E-1204  A journey's packet may be too large
+Checks: C-101
+Uses: G-49
+
+Given the shop spec where `J-1` holds the shop flow, and a `fig.toml` with `packet_words = 60` under `[limits]`
+When the author runs `fig spec lint --json`
+Then there is a `PACKET_TOO_LARGE` finding on `J-1`
+
+## E-1205  The packet of a journey follows its flow
+Checks: C-102
+Uses: G-49
+
+Given the shop spec where `J-1` holds the shop flow
+When the author runs `fig spec packet J-1 --json`
+Then `item` is `J-1` and the IDs in `items` are, in order, `J-1`, `G-1`, `EN-1`, `L-1`, `R-1`, `C-1`, `S-1`, `I-1`
+And `words` is the sum of the `words` of those items
+And the exit code is 0
+
+## E-1206  A contract reached through Uses is not followed further
+Checks: C-102
+Uses: G-48
+
+Given the shop spec where `J-2` holds a flow table with the one row `1`, `shopper`, `Cancels the order`, `C-2`, `-`
+When the author runs `fig spec packet J-2 --json`
+Then the IDs in `items` are, in order, `J-2`, `G-1`, `EN-1`, `L-1`, `C-1`, `C-2`
+And they include neither `R-1` nor `I-1`
+
+## E-1207  A journey without a flow has a packet of its own
+Checks: C-102
+Uses: G-48
+
+Given the shop spec
+When the author runs `fig spec packet J-3 --json`
+Then the IDs in `items` are `J-3` alone
+And the exit code is 0
+
+## E-1208  A journey with a flow gives a journey target
+Checks: C-103
+Uses: G-49
+
+Given the shop spec where `J-1` holds the shop flow
+When the author runs `fig spec targets --json`
+Then the target IDs are, in order, `J-1.test`, `C-1.test`, `C-1.build`, `C-2.test`, `C-2.build`, `S-1.test`, `S-1.build`
+And `J-1.test` has `kind` `journey`, `module` `product` and no deps, and there is no target for `J-2` or `J-3`
+And the plain listing has the line `J-1.test product deps=-`
+
+## E-1209  A journey target carries its packet's hash
+Checks: C-103
+Uses: G-49
+
+Given the shop spec where `J-1` holds the shop flow
+When the author runs `fig spec targets --json` and `fig spec packet J-1 --json`
+Then the `input_hash` of `J-1.test` equals the packet's `hash`

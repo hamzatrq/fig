@@ -2,7 +2,7 @@
 
 ## C-101  Command: check a spec
 Serves: J-1, J-39
-Uses: EN-101, EN-102, EN-106, EN-107, EN-108, EN-109, R-101, R-102, R-103, R-104, R-105, R-106, R-107, R-108
+Uses: EN-101, EN-102, EN-106, EN-107, EN-108, EN-109, R-101, R-102, R-103, R-104, R-105, R-106, R-107, R-108, R-109
 
 `fig spec lint [--spec DIR] [--config FILE] [--json]`
 
@@ -33,8 +33,8 @@ Uses: C-101, EN-104
 
 `fig spec packet <ID> [--spec DIR] [--config FILE] [--json]`
 
-Prints the packet of the buildable item `<ID>`, as JSON with `--json` and
-otherwise as text.
+Prints the packet of the contract, screen or journey `<ID>`, as JSON with
+`--json` and otherwise as text.
 
 When the spec has findings the command prints and exits exactly as C-101 would
 with the same options. A packet is only produced from a clean spec.
@@ -44,7 +44,7 @@ with the same options. A packet is only produced from a clean spec.
 | Packet printed | 0 |
 | The spec has findings | 1 |
 | No item has that ID: standard error says `error: UNKNOWN_ITEM` | 2 |
-| The item is not a contract or screen: standard error says `error: NOT_BUILDABLE` | 2 |
+| The item is not a contract, screen or journey: standard error says `error: NOT_BUILDABLE` | 2 |
 | Any usage error of C-101 | 2 |
 
 ## C-103  Command: list the targets of a spec

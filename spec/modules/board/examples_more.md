@@ -128,3 +128,44 @@ Uses: G-41
 Given the board has the project `cafe`, and `cafe`'s author saved the shop spec as a draft with `POST /api/drafts`
 When the owner reads `/api/overview`
 Then `cafe` has `draft` true and `main` has `draft` false
+
+## E-1100  The first unfinished journey's targets come first
+Checks: C-202
+Uses: G-41, G-49
+
+Given the shop spec where `J-1` holds the shop flow and `J-2` holds a flow of one step whose `Item` is `C-2`, published in `main`
+When `ann`, `amy`, `oz` and `gem` each claim without naming a target, in that order
+Then `ann` gets `J-1.test`, `amy` gets `C-1.test`, `oz` gets `S-1.test` and `gem` gets `J-2.test`
+
+## E-1101  Builds of the first unfinished journey before other builds
+Checks: C-202
+Uses: G-41, G-49
+
+Given the shop spec where `J-1` holds the shop flow and `J-2` holds a flow of one step whose `Item` is `C-2` is published; `ann` verified `J-1.test`, `J-2.test`, `C-1.test`, `C-2.test` and `S-1.test`; and `oz` verified `C-1.build`
+When `oz` claims without naming a target
+Then `oz` gets `S-1.build`, although `C-2.build` is also `ready`
+
+## E-1102  A journey that passes end to end is skipped
+Checks: C-202
+Uses: G-41, G-49, G-43
+
+Given the shop spec where `J-1` holds the shop flow and `J-2` holds a flow of one step whose `Item` is `C-2` is published; `ann` verified `J-1.test`; and the runner posted `/api/journey-runs` with `{"journey": "J-1", "commit": <a good commit ID>, "result": "pass", "report": "ok"}`
+When `amy` claims without naming a target
+Then `amy` gets `J-2.test`, although `C-1.test` is `ready`
+
+## E-1103  The front of the queue still comes first
+Checks: C-202
+Uses: G-41, G-49
+
+Given the shop spec where `J-1` holds the shop flow and `J-2` holds a flow of one step whose `Item` is `C-2` is published, and the owner moved `C-2.test` to the front
+When `ann` claims without naming a target
+Then `ann` gets `C-2.test`
+
+## E-1104  Journeys done in the overview
+Checks: C-241
+Uses: G-41, G-49, G-43
+
+Given the board has the project `cafe` with nothing published; in `main` the shop spec where `J-1` holds the shop flow and `J-2` holds a flow of one step whose `Item` is `C-2` is published; `ann` verified `J-2.test`, `C-1.test` and `C-2.test`; `oz` verified `C-1.build` and `C-2.build`; and the runner posted a `pass` run of `J-2` with a good commit ID
+When the owner reads `/api/overview`
+Then `main` has `journeys_total` 2 and `journeys_done` 1
+And `cafe` has `journeys_total` 0 and `journeys_done` 0

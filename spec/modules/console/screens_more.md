@@ -70,7 +70,8 @@ opened; `proposed` Proposal; `review_done` Review done; `draft_saved` Draft
 saved; `notified` Notified you; `notify_failed` Notifying failed; `note` Note
 to the overseer; `note_read` Note read; `stop_requested` Session stop asked;
 `token_made` New token; `journey_moved` Journey moved; `reviews_opened_all`
-Reviews started everywhere.
+Reviews started everywhere; `stale` Sent back: not on the latest work;
+`journey_passed` Works end to end; `journey_failed` Fails end to end.
 
 ## S-513  Adoption
 Serves: J-37
@@ -110,7 +111,7 @@ Sections, each with an `h2`:
    disagreement is open."
 
 ## S-518  Improve fig
-Serves: J-34
+Serves: J-32, J-34
 Uses: EN-501, EN-503, I-501, I-502, EN-209, EN-216, EN-220, EN-224, C-215, C-229, C-231, C-233
 
 At `/improve`, for the whole board, from the themes and the feedback about fig
@@ -136,7 +137,7 @@ Sections, each with an `h2`:
    time. Empty: "Every piece of feedback about fig is in a theme."
 
 ## S-519  Reports
-Serves: J-38
+Serves: J-34, J-38
 Uses: EN-501, EN-503, I-501, I-502, EN-209, EN-221, EN-224, C-215, C-216, C-229, C-234
 
 At `/p/<id>/reports`: what should change in the project, newest first.

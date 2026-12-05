@@ -2,7 +2,7 @@
 
 ## C-242  Board tokens
 Serves: J-21, J-27
-Uses: EN-210, EN-205, EN-207, C-204, C-213, C-221, C-227
+Uses: EN-210, EN-205, EN-207, EN-229, C-204, C-213, C-221, C-227
 
 These endpoints act for the whole board. Role: `owner`.
 
@@ -34,7 +34,7 @@ set in the environment, so its `source` is always `environment`.
 
 ## C-243  Stop a session
 Serves: J-21, J-31
-Uses: EN-213, EN-207, EN-205, C-227
+Uses: EN-213, EN-207, EN-229, EN-205, C-227
 
 `POST /api/sessions/<id>/stop` — role: `owner`. It acts for the whole board.
 

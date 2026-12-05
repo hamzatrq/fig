@@ -86,3 +86,11 @@ Uses: G-61
 Given the connection `claude` is set, the `anthropic` limit is 1, the `claude` stand-in keeps running, the launcher ran one round that printed `started claude-1 for cafe`, and the owner then opened a step-back review in `cafe`
 When the launcher runs again
 Then it prints `started claude-2 for cafe review <the review's ID>` and nothing else
+
+## E-1164  A reviewer is asked to trace the journeys
+Checks: C-603
+Uses: G-61
+
+Given the connection `claude` is set, all of `cafe`'s targets are `verified`, and the owner opened a step-back review in `cafe`
+When the launcher runs
+Then the `claude` stand-in's prompt contains `Trace each journey in scope through the code along its flow and propose a fix for every place where the flow breaks.`

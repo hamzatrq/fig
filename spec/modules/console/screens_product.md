@@ -5,24 +5,15 @@ the code, each journey's flow, the screens, the data, the lifecycles, what each
 revision changed, the decisions and the glossary.
 
 ## S-514  Product: sections, stages and the draft
-Serves: J-35, J-23
+Serves: J-35, J-23, J-39
 Uses: EN-501, EN-209, EN-222, I-501, I-502, C-201, C-215, C-235, C-236, C-237, C-238
 
 The tab draws the project's spec as the board gives it (C-235), in eight
 sections at `/p/<id>/product/<section>`; `/p/<id>/product` shows the first. A
 navigation landmark "Product" links them in this order, the current one with
-`aria-current="page"`:
-
-| Link | Section |
-|---|---|
-| Map | `map` |
-| Flows | `flows` |
-| Screens | `screens` |
-| Data | `data` |
-| Lifecycles | `lifecycles` |
-| Changes | `changes` |
-| Decisions | `decisions` |
-| Glossary | `glossary` |
+`aria-current="page"`: "Map" (`map`), "Flows" (`flows`), "Screens"
+(`screens`), "Data" (`data`), "Lifecycles" (`lifecycles`), "Changes"
+(`changes`), "Decisions" (`decisions`) and "Glossary" (`glossary`).
 
 Above the links a list "Stages" shows the stages of the project's way, read
 from its `stages` (C-215): Discover, Shape, Detail and Building when its first
@@ -38,7 +29,8 @@ with the draft's `saved_at` written `YYYYMMDD-HHMM` in UTC, and a button
 "Publish the draft".
 
 "Publish the draft" publishes the draft under the revision in the field. Then
-the page announces "Published <revision>." and the region goes. When the board
+the page announces "Published <revision>.", followed by "Removed: <IDs>." when
+the draft removed items, and the region goes. When the board
 refuses because of the project's stage (`NOT_READY_TO_BUILD`) the region says
 "Move the project to Detail before publishing."; when the draft has findings
 (`SPEC_INVALID`) it says "The draft has problems the overseer must fix first."
@@ -46,8 +38,8 @@ A refusal changes nothing.
 
 While "Show the draft" is on, the address carries `draft=1`, the line "You are
 looking at the draft. It is not published." is shown, and every section draws
-the draft (C-235 with `draft=true`). Wherever a
-section names an item the draft adds, changes or removes, it carries the words
+the draft (C-235 with `draft=true`). Wherever a section names an item the
+draft adds, changes or removes, it carries the words
 "New in the draft", "Changed in the draft" or "Removed in the draft"; in a
 diagram these words are in the item's box. Opening an address with `draft=1`
 turns the switch on.

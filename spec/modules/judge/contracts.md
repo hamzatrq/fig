@@ -1,60 +1,63 @@
 # judge: contracts
 
 ## C-401  Command: run the judge
-Serves: J-4, J-27
-Uses: C-204, C-205, EN-206, EN-301, EN-401, D-3
+Serves: J-4, J-20, J-27
+Uses: C-204, C-205, EN-206, EN-301, EN-401, R-401, R-402, D-3
 
 `fig judge --repo PATH [--source URL] [--once] [--interval SECONDS]`
 
-Uses `FIG_BOARD_URL` and `FIG_TOKEN` (the runner token) as the client commands
-do, with the same exit code for missing configuration. `PATH` must be a git
-repository, otherwise the command exits 2; `--source` lets the judge clone it
-first.
+It uses `FIG_BOARD_URL` and `FIG_TOKEN` (the runner token) as the client
+commands do, with the same exit code for missing configuration. `PATH` must be a
+git repository, otherwise the command exits 2; `--source` lets the judge clone
+it first.
 
-The judge reads the queue and handles its entries in order. For each entry it:
+The judge works in rounds. A round reads the queue and handles its entries in
+order. For each entry the judge:
 
 1. makes sure the repository has the commit, running `git fetch --all` once if
    it does not;
-2. checks the commit out into a new temporary directory, leaving the working
-   files in `PATH` untouched;
-3. runs the checks for the kind of target;
-4. records the verdict on the board;
-5. removes the temporary directory;
-6. once the board has recorded the verdict, prints `<target ID> PASS` or
-   `<target ID> FAIL <CODE>`.
+2. checks the commit out into a new temporary directory, leaving `PATH`
+   untouched;
+3. runs the checks for the kind of target, then records the verdict;
+4. removes the temporary directory;
+5. once the board has recorded the verdict, prints `<target ID> PASS`,
+   `<target ID> FAIL <CODE>` or `<target ID> STALE`.
 
-When the commit cannot be found the verdict is a fail with code
-`COMMIT_NOT_FOUND`. When anything else goes wrong while one entry is being
-judged, that entry's verdict is a fail with code `JUDGE_ERROR`, and the judge
-goes on with the next entry; a submission is never left without a verdict.
+A commit that cannot be found is a fail with code `COMMIT_NOT_FOUND`. When
+anything else goes wrong with one entry, its verdict is a fail with code
+`JUDGE_ERROR` and the judge goes on; a submission is never left without a
+verdict.
 
-The first line of every report is `PASS` or the fail code. For a failed command
-the report continues with the command and the last 4000 characters of its
-output. For `UNTRACED_EXAMPLE` it continues with the missing example IDs; for
+The report of a pass or fail starts with the line `PASS` or the fail code. For a
+failed command it continues with the command and the last 4000 characters of
+its output; for `UNTRACED_EXAMPLE` with the missing example IDs; for
 `LOCK_BROKEN` with the paths; for `BAD_SETTINGS` with what is wrong in the file.
+A `stale` verdict has the report `Rebase onto <base> and hand in again.`, with
+the entry's `base`.
 
-With `--once` the judge handles the queue it read and exits 0, whatever the
-verdicts were. Without it the judge waits `SECONDS` (default 10) and reads the
-queue again, for ever.
+With `--once` the judge does one round and exits 0, whatever the verdicts were.
+Without it, it waits `SECONDS` (default 10) after each round and starts the
+next, for ever.
 
 The board counts as not reached when it does not answer or answers with an HTTP
-status of 500 or higher, as while it restarts. A judge started with
-`--once` then exits 2 as the client commands do. One started without it writes
-`board unreachable, retrying` on standard error, waits `SECONDS` and reads the
-queue again. A verdict not recorded is not printed; its
-submission stays in the queue and is judged again later.
+status of 500 or higher. A judge started with `--once`
+then exits 2 as the client commands do; one started without it writes
+`board unreachable, retrying` on standard error and starts the next round after
+`SECONDS`. A verdict not recorded is not printed; its submission stays in the
+queue and is judged again later.
 
-When recording a verdict is answered 404 or 409, for example because a spec
-change voided the submission meanwhile, the judge prints nothing for that entry
-and goes on with the next one. Any other refusal stops the judge
-with exit code 1 and the refusal on standard error, as the client commands do.
+When recording a verdict is answered 404 or 409, as when a spec change voided
+the submission meanwhile, the judge prints nothing for that entry
+and goes on. Any other refusal stops the judge with exit code 1 and the refusal
+on standard error, as the client commands do.
 
 ## C-402  Judging a test target
 Serves: J-4
 Uses: C-401, R-401, EN-401, G-9
 
-For a queue entry of kind `test` the judge applies the checks for a test target
-to the checked-out commit.
+For a queue entry of kind `test` or `journey` the judge applies the checks for
+a test target to the checked-out commit. The item of a journey target is the
+journey.
 
 On a pass it records the verdict with `locks`: the path and fingerprint of each
 of the item's test files at that commit.

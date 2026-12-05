@@ -1,10 +1,10 @@
 # console: screens for one project and for making one
 
 ## S-503  Project overview
-Serves: J-7, J-23, J-30, J-31, J-33
-Uses: EN-501, EN-502, I-501, I-502, C-209, C-210, C-215, C-224, C-226, C-227, C-228, C-232, C-244, EN-207
+Serves: J-7, J-30, J-42
+Uses: EN-501, EN-504, EN-502, I-501, I-502, C-209, C-210, C-215, C-224, C-226, C-227, C-228, C-232
 
-Address `/p/<id>`, the tab "Overview": how the project is going.
+Address `/p/<id>`, the tab "Overview". The header's buttons act as EN-504 says.
 
 Under the project header, a summary whose `h2` states what matters most, the
 first that holds of:
@@ -18,40 +18,38 @@ first that holds of:
 | otherwise | Too little was verified this week to tell when the rest will be done. |
 
 Then the figures "<v> of <t> targets verified"; "<n> targets verified this
-week", the last 7 days, followed by "(+<d> on the week before)" or "(−<d> on
-the week before)"; "<median> h to verify a target", from the last day of
-`cycle` with a count, or "– to verify a target" when none has one; "<n> cards
-wait for you", the open cards.
+week" with "(+<d> on the week before)" or "(−<d> on the week before)"; "<median>
+h to verify a target", from the last day of `cycle` with a count, else "– to
+verify a target"; "<n> cards wait for you".
 
-Then the chart "Verified targets" of the last 14 days, with the series
-"Verified" (`total_verified` by day) and "All targets" (today's
-`targets_total`, drawn flat across the 14 days). Its heading reads "<v> of <t>
-targets verified, the rest expected about <likely>", or "<v> of <t> targets
-verified" when `likely` is null. When `likely` is known the line "Expected
-between <earliest> and <latest> at this week's pace." follows. Its table has
-the columns "Day", "Verified" and "All targets".
+Then the chart "Verified targets" of the last 14 days: series "Verified"
+(`total_verified` by day) and "All targets" (today's `targets_total`, flat).
+Its heading reads "<v> of <t> targets verified, the rest expected about
+<likely>", or "<v> of <t> targets verified" when `likely` is null; then, when
+known, "Expected between <earliest> and <latest> at this week's pace." Its
+table has the columns "Day", "Verified" and "All targets".
 
 Then these `h2` sections:
 
+- "Journeys": each journey in scope, in natural order, as "<ID> <title>",
+  "<v> of <t> items verified", the words of its journey test, and "Done" only
+  when it is `done`;
 - "Working now": each target in `claimed` or `submitted`, as a link named by
   its ID to its item, its state word and its worker; or "Nobody is working.";
 - "Blocking the most": the first three blockers, each with its target, its
   state word and "Holds back <holds> targets", and a link "All blockers" to
   the Blockers tab; or "Nothing holds other work back.";
-- "Latest results": the five activity entries of kind `passed` or `failed`
-  recorded last (read with `kind=passed` and with `kind=failed`), last first,
-  each "Pass" or "Fail", its target and its time, and a link "Activity" to the
-  Activity tab; or "No results yet.";
+- "Latest results": the five entries of kind `passed` or `failed` recorded last
+  (read with `kind=passed` and `kind=failed`), each "Pass" or "Fail", its
+  target and its time, and a link "Activity" to the Activity tab; or "No
+  results yet.";
 - "Stages": each stage the project has been in, oldest first, as "<stage
   word>: <start date> to <end date>", or "<stage word>: since <start date>"
   for the current one.
 
-The header's "Pause", "Resume", "Step back" and "Tell the overseer" act as on
-every project page.
-
 ## S-511  Project settings
 Serves: J-21, J-26, J-28, J-23, J-31
-Uses: EN-501, EN-505, I-501, I-502, C-215, C-216, C-222, C-228, C-238, C-243, EN-213, C-221
+Uses: EN-501, EN-505, I-501, I-502, C-215, C-216, C-222, C-228, C-238, C-243, C-244, EN-213, C-221
 
 Address `/p/<id>/settings`, the tab "Settings". Each change is saved when made
 and the page shows the status "Saved."

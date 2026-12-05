@@ -43,15 +43,15 @@ Answer 200:
 ```
 
 `created`, `changed` and `removed` list target IDs in natural order; `unchanged`
-is a count.
+is a count. Targets of every kind, `journey` included, are handled alike.
 
 Every accepted publish adds a revision record to the project. A project in
 `detail` moves to `building`, and an activity entry of kind `staged` is
 recorded.
 
 ## C-202  Claim a target
-Serves: J-3, J-31
-Uses: C-201, C-228, EN-104, EN-201, EN-204, EN-205, EN-209, EN-215, L-201, R-201, I-201, G-5
+Serves: J-3, J-31, J-42
+Uses: C-201, C-209, C-228, C-247, EN-104, EN-109, EN-201, EN-204, EN-205, EN-209, EN-215, L-201, R-201, I-201, G-5
 
 `POST /api/claims` — role: `worker`.
 
@@ -70,9 +70,16 @@ In order:
    target that is not `ready` with 409 `NOT_READY`; a target the claim rule
    refuses with 409 and the rule's code. Otherwise it is claimed.
 4. If `target` is absent the board claims the first `ready` target the claim
-   rule allows, looking first at the targets at the front of the queue, the
-   most recently moved first, then at build targets before test targets and,
-   within each kind, in natural order of their items.
+   rule allows, looking at the targets in this order:
+   1. those at the front of the queue, the most recently moved first;
+   2. those of the first unfinished journey: its journey target, then the
+      build targets and then the test targets of the items in its flow, each
+      in natural order of their items. The first unfinished journey is the
+      lowest-numbered journey in scope whose journey test `state` in the status
+      is not `passing` and that has a target in this group the claim rule
+      allows for this worker;
+   3. all others: build targets, then test targets, then journey targets, each
+      in natural order of their items.
 
 Answer 200 when a target is claimed or held:
 
@@ -82,17 +89,16 @@ Answer 200 when a target is claimed or held:
 
 `packet` is the packet of the target's item from the published spec. `reminder`
 is a short text that names the target ID and tells the worker what its job is
-and is not for this kind of target; it differs between test and build targets.
-`feedback` is the target's feedback.
+and is not for this kind of target; it differs between test, build and
+journey targets. `feedback` is the target's feedback.
 
 Answer 200 with `{"target": null, "in_progress": <number>, "paused": <true or false>}`
 when nothing can be claimed, including when no spec has been published.
-`paused` is the project's `paused`. `in_progress` is the number
-of targets in `claimed` or `submitted`: work under way that will soon end in a
-hand-in or a verdict and may make a target claimable. A target whose lease has
-ended counts as `ready`, not `claimed`; a target in `waiting` waits for the
-owner and is not counted. When `in_progress` is 0, nothing the worker could
-claim will appear until the author, the owner or another worker acts.
+`paused` is the project's `paused`. `in_progress` is the number of targets in
+`claimed` or `submitted`: work under way that may soon make a target
+claimable. A target whose lease has ended counts as `ready`, not `claimed`; a
+target in `waiting` is not counted. When `in_progress` is 0, nothing the worker
+could claim will appear until the author, the owner or another worker acts.
 
 ## C-203  Hand work in
 Serves: J-4, J-5
@@ -125,17 +131,19 @@ the dispute text. For a spent attempt budget, `question` is
 report.
 
 ## C-204  The judge's queue
-Serves: J-4
-Uses: C-203, EN-205, EN-206
+Serves: J-4, J-20
+Uses: C-203, EN-205, EN-206, EN-209
 
 `GET /api/judge/queue` — role: `runner`.
 
 Answer 200: `{"queue": [<queue entry>, ...]}` with one entry for every pending
-submission, in order of submission ID. An empty queue is `{"queue": []}`.
+submission, in order of submission ID. An empty queue is `{"queue": []}`. Each
+entry's `base` is its project's `base`: the commit the judge expects the
+hand-in to contain.
 
 ## C-205  Record a verdict
-Serves: J-4, J-5, J-30
-Uses: C-204, C-203, EN-201, EN-202, EN-203, EN-205, L-201, I-202, I-203, I-204
+Serves: J-4, J-5, J-20, J-30
+Uses: C-204, C-203, EN-201, EN-202, EN-203, EN-205, EN-209, L-201, I-202, I-203, I-204
 
 `POST /api/verdicts` — role: `runner`.
 
@@ -146,9 +154,9 @@ Request:
  "code": "TESTS_FAILED", "timing": {"setup_seconds": 40, "checks_seconds": 12, "tests_seconds": 95}}
 ```
 
-`result` is `pass` or `fail`. `report` is required; only its last 20000
-characters are kept. `locks` is required and not empty for a pass on a test
-target and ignored otherwise. `code` and `timing` are optional and may be
+`result` is `pass`, `fail` or `stale`. `report` is required; only its last
+20000 characters are kept. `locks` is required and not empty for a pass on a
+test or journey target and ignored otherwise. `code` and `timing` are optional and may be
 `null`: `code` is 1 to 40 capital letters, digits and `_`; `timing` holds the
 three fields shown, each a whole number of at least 0. Any other form is
 refused with 400 `BAD_REQUEST`. A verdict that is recorded stores both on the
@@ -158,10 +166,14 @@ submission, `null` when absent, and sets its `judged_at` to now.
 |---|---|
 | No submission has that ID | 404 `UNKNOWN_SUBMISSION` |
 | The submission is not `pending` | 409 `INVALID_STATE` |
-| Pass on a test target without `locks` | 400 `LOCKS_REQUIRED` |
+| Pass on a test or journey target without `locks` | 400 `LOCKS_REQUIRED` |
 
-Otherwise "verdict pass" or "verdict fail" happens to the submission's target
-and the report becomes its `last_report`. When the fail spends the attempt
+Otherwise "verdict pass", "verdict fail" or "stale" happens to the submission's
+target and the report becomes its `last_report`. A pass also makes the
+submission's commit the project's `base`. A `stale` result means the hand-in
+did not contain the project's `base`: the target goes back to `claimed` by the
+same worker, its lease starts again, the hand-in costs no attempt, no card is
+opened, and an activity entry of kind `stale` is recorded. When the fail spends the attempt
 budget, an escalation card is created as C-203 describes.
 
 Answer 200:

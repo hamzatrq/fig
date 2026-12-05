@@ -40,3 +40,16 @@ matched whole and regardless of upper and lower case.
 One finding is reported per such sentence, on the item. Its message names the
 first such word or phrase and the first such ID of the sentence, in reading
 order.
+
+## R-109  Missing flows
+Uses: EN-107, EN-108, EN-109
+
+Applies only when the setting `flows_required` is `true`.
+
+| Problem | => Code |
+|---|---|
+| A journey with status `in` has no flow table | FLOW_MISSING |
+
+One finding is reported per such journey, on the journey, with the line of its
+heading. A journey whose flow table breaks its form has a flow table: it gets
+`FLOW_FORM`, not `FLOW_MISSING`.

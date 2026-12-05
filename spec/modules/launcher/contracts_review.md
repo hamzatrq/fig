@@ -21,7 +21,7 @@ differences:
 - it asks the board for the session with `"hours": 1` and `"review": <ID>`;
 - the vendor's command is given this prompt in place of the worker's, with
   `<ID>` replaced by the review's ID:
-  `You are a fig step-back reviewer for this repository. Use the fig skill: run fig review take <ID>, study the packet and the repository, propose whatever would get the work done faster with fig review propose, then fig review finish.`
+  `You are a fig step-back reviewer for this repository. Use the fig skill: run fig review take <ID> and study the packet and the repository. Trace each journey in scope through the code along its flow and propose a fix for every place where the flow breaks. Propose whatever else would get the work done faster. Use fig review propose for each proposal, then fig review finish.`
 
 It prints `started <worker> for <project> review <ID>`. The launcher looks
 after a review session and ends it as it does a worker's session.

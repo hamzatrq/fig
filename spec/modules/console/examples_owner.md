@@ -112,20 +112,80 @@ Then the board has session 1 with `stop_requested_at` null and the button "Stop 
 And after the owner presses "Stop claude-1" again, the launcher ends session 1, and the owner presses "Stop session", the page shows the alert "claude-1 has already ended."
 
 ## E-1012  Telling the overseer
-Checks: S-503
+Checks: S-511
 Uses: G-62
 
 Given a board with the project `cafe`
-When the owner opens `/p/cafe` and presses "Tell the overseer"
+When the owner opens `/p/cafe/settings` and presses "Tell the overseer"
 Then a dialog "Tell the overseer" holds the field "What should the overseer know?" and the buttons "Send" and "Cancel"
 And after pressing "Send" with the field empty, the page marks the field with "Write a note." and the board has no note
 And after typing `Stop new work at 23:00` and pressing "Send", the page shows the status "Sent to the overseer." and `cafe`'s notes hold one `unread` note with that text, and `main`'s none
 
-## E-1013  Telling the overseer from any tab
-Checks: S-503
+## E-1013  The dialog to tell the overseer
+Checks: S-511
 Uses: G-62
 
 Given a board with the project `cafe`
 When the owner opens `/p/cafe/settings`, presses "Tell the overseer", types `Use the new menu` and presses "Send"
 Then the page shows the status "Sent to the overseer." and `cafe`'s notes hold that note
 And with the dialog open, axe-core with the tags of every page finds no violation, and Escape closes it and gives focus back to "Tell the overseer"
+
+## E-1180  Journeys on the overview before their tests exist
+Checks: S-503
+Uses: G-62, G-49
+
+Given `main` with the shop spec published at 08:00, its `J-1` holding the shop flow and `J-2` no flow table
+When the owner opens `/p/main`
+Then under "Journeys" the row `J-1 Shopper places an order` shows "0 of 2 items verified" and "Journey test not written"
+And the row `J-2 Shopper cancels an order` shows "0 of 2 items verified" and "No flow"
+And neither row shows "Done"
+
+## E-1181  A journey test written but not run
+Checks: S-503
+Uses: G-62, G-49
+
+Given the board of "Journeys on the overview before their tests exist", where `ann` then verified `J-1.test`
+When the owner opens `/p/main`
+Then the row `J-1 Shopper places an order` shows "Not run yet" and not "Done"
+
+## E-1182  A journey that fails end to end
+Checks: S-503
+Uses: G-62, G-49
+
+Given the board of "A journey test written but not run", where the runner then posted a run of `J-1` with result `fail` and report `test_step_2_places_the_order failed` at 09:50
+When the owner opens `/p/main`
+Then the row `J-1 Shopper places an order` shows "Fails end to end since Dec 4, 2026, 09:50 UTC" and not "Done"
+
+## E-1183  A journey that works end to end but is not done
+Checks: S-503
+Uses: G-62, G-49
+
+Given the board of "A journey test written but not run", where `C-1.test` and `S-1.test` are verified, `C-1.build` is not, and the runner posted a run of `J-1` with result `pass` at 09:55
+When the owner opens `/p/main`
+Then the row `J-1 Shopper places an order` shows "Works end to end" and not "Done"
+
+## E-1184  A journey that is done
+Checks: S-503
+Uses: G-62, G-49
+
+Given `main` with the shop spec published, its `J-1` holding the shop flow; every target of the spec is verified, `J-1.test` included, and the runner posted a run of `J-1` with result `pass` at 09:55
+When the owner opens `/p/main`
+Then the row `J-1 Shopper places an order` shows "2 of 2 items verified", "Works end to end" and "Done"
+And the row `J-2 Shopper cancels an order` shows "2 of 2 items verified" and "No flow", and not "Done"
+
+## E-1185  Journeys done on the project cards
+Checks: S-501
+Uses: G-62, G-49
+
+Given the board of "A journey that is done", and the project `cafe` with no spec
+When the owner opens `/`
+Then the article "main" shows "1 of 2 journeys done"
+And the article "cafe" shows "0 of 0 journeys done"
+
+## E-1186  No journey is done before its test passes
+Checks: S-501
+Uses: G-62, G-49
+
+Given the board of "A journey test written but not run"
+When the owner opens `/`
+Then the article "main" shows "0 of 2 journeys done"

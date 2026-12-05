@@ -40,7 +40,7 @@ prints `fig: the board refused: <CODE>`. With `--hook` it always exits 0.
 
 ## C-309  Command: set a project up for agent sessions
 Serves: J-8, J-40
-Uses: EN-303, EN-305, R-204, C-308, C-312
+Uses: EN-303, EN-305, EN-306, R-204, C-308, C-312
 
 `fig skill install [--dir DIR]`
 

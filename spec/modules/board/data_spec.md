@@ -50,3 +50,21 @@ One way into a project's existing code, as listed during adoption:
 | `area` | the name of the spec module that covers it: 1 to 64 characters of lower-case letters, digits, `_` and `-` |
 | `item` | the ID of the item that specs it, or `null` while none does |
 | `created_at` | time it was first listed |
+
+## EN-228  Journey run
+Uses: G-22
+
+One run of a journey's locked test on a commit, as the judge reports it:
+
+| Field | Meaning |
+|---|---|
+| `id` | a number, increasing in order of creation, counted across the whole board |
+| `journey` | the journey's ID |
+| `commit` | the commit it ran on: 40 lower-case hex characters |
+| `result` | `pass` or `fail` |
+| `report` | the last 4000 characters of the report |
+| `at` | time it was recorded |
+
+A journey's current runs are those recorded since its journey target last
+became `verified`; the latest of them is its latest run. Runs are never
+changed or removed.

@@ -17,6 +17,7 @@ different worker.
 | Target kind | Baseline check | Project adopting | Same vendor as tests | Vendor setting | Module busy | => Outcome |
 |---|---|---|---|---|---|---|
 | test | any | any | any | any | any | allow |
+| journey | any | any | any | any | any | allow |
 | build | yes | any | any | any | any | allow |
 | build | no | yes | any | any | any | refuse ADOPTING |
 | build | no | no | yes | true | any | refuse VENDOR_CONFLICT |
@@ -95,3 +96,24 @@ project from being ready:
 - `Way in <key> is not specced.`, for each way in, in order of key, whose `item` is `null` or not in the published spec
 - `Area <area> has <settled> of <build_targets> build targets settled.`, for each area, in order of name, that is not `adopted`
 - `Disagreements open: <n>.`, when at least one is open
+
+## R-206  A journey that fails once its items are built
+Uses: EN-221, EN-228, EN-109
+
+Decides whether recording a journey run opens a report.
+
+"Items built" is yes when every build target of the buildable items in the
+`Item` column of the journey's flow is `verified`. "Report open" is yes when a
+report of the project with `source` `{"type": "journey", "id": <the journey>}`
+is `open` or `working`.
+
+| Run result | Items built | Report open | => Report |
+|---|---|---|---|
+| pass | any | any | none |
+| fail | no | any | none |
+| fail | yes | yes | none |
+| fail | yes | no | open one |
+
+The report opened is of kind `bug`, with title `<journey ID> fails end to end`,
+the run's report as text, `by` `runner` and `source`
+`{"type": "journey", "id": "<journey ID>"}`.

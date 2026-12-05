@@ -210,3 +210,37 @@ Given a running fresh board and a session for `ann`
 When `ann` runs `fig status` and then `fig status --json`
 Then the first prints `no spec published` and exits 0
 And the second prints one JSON object whose `revision` is null
+
+## E-1170  Status shows whether a journey has a test
+Checks: C-306
+Uses: G-55, G-49
+
+Given a running board with the shop spec published as `r1`, where the body of `J-1` gains the shop flow, and a session for `ann`
+When `ann` runs `fig status`
+Then the line after `J-1 Shopper places an order: 0/2` is `  journey test: unwritten`
+And the line after `J-2 Shopper cancels an order: 0/2` is `  journey test: none`
+
+## E-1171  A passing journey test is not yet a done journey
+Checks: C-306
+Uses: G-55, G-49
+
+Given the board of the example before, where `ann` verified `J-1.test` and the runner then recorded a passing run of `J-1`
+When `ann` runs `fig status`
+Then the line after `J-1 Shopper places an order: 0/2` is `  journey test: passing`
+
+## E-1172  A done journey
+Checks: C-306
+Uses: G-55, G-49
+
+Given the board of the example before, where every target of `C-1` and `S-1` is also verified
+When `ann` runs `fig status`
+Then the line after `J-1 Shopper places an order: 2/2` is `  journey test: passing, done`
+
+## E-1173  Handing in again after a stale verdict
+Checks: C-303
+Uses: G-55
+
+Given `ann` handed in `C-1.test` at commit A, the runner recorded a `stale` verdict for it, and a session for `ann` in a git repository whose head is commit B
+When `ann` runs `fig submit`
+Then it prints a line starting `submitted C-1.test at <first 12 characters of B>` and exits 0
+And the board shows `C-1.test` `submitted` with commit B

@@ -1,38 +1,34 @@
 # console: screens for a project's work
 
 ## S-505  Work
-Serves: J-7, J-31
+Serves: J-7, J-31, J-42
 Uses: EN-501, EN-503, I-501, I-502, EN-201, EN-215, C-209, C-210, C-228
 
-At `/p/<id>/work`: one row per buildable item that has targets.
+At `/p/<id>/work`: one row per item that has targets, journeys included.
 
 Above the table:
 
 - a search field "Search by ID or title", keeping items whose ID or title holds
   the text, ignoring case;
+- a select "Kind": "Every kind", "Contracts and screens", "Journey tests";
 - a select "Module": "Every module", then the targets' modules alphabetically;
 - a select "Vendor": "Any vendor", "Claude", "Codex", "Antigravity", by the
   targets' `vendor`;
-- a group "Show" of toggle buttons, one pressed (`aria-pressed`), "All" at
-  first, each named by its label and how many items it keeps under the other
-  filters, such as "Ready 2".
-
-| Button | Keeps an item when |
-|---|---|
-| All | always |
-| In progress | a target is `claimed` or `submitted` |
-| Needs you | a target is `waiting` or `escalated` |
-| Ready | a target is `ready` |
-| Failed | a target is not `verified` and has a `last_report` |
-| Blocked | a target is `blocked` |
-| Verified | both targets are `verified` |
+- a group "Show" of toggle buttons, one pressed (`aria-pressed`), each named by
+  its label and how many items it keeps under the other filters, such as
+  "Ready 2". It keeps an item when: "All" (at first), always; "In progress", a
+  target is `claimed` or `submitted`; "Needs you", `waiting` or `escalated`;
+  "Ready", `ready`; "Failed", a target is not `verified` and has a
+  `last_report`; "Blocked", `blocked`; "Verified", every target is `verified`.
 
 Columns: "ID" (a link to `/p/<id>/item/<item ID>`), "Title", "Module", "Tests"
 and "Build" (the state words of each target, then "Next in line" when it is at
-the front), and "Attempts" (the larger `attempts` of the two, or "–" for 0). The
-headings "ID", "Title", "Module" and "Attempts" are buttons sorting by their
-column, ascending, then descending when pressed again, marked with `aria-sort`;
-"ID" sorts in natural order (`C-2` before `C-10`), as at first.
+the front), and "Attempts" (the larger `attempts`, or "–" for 0). A journey's
+only target, of kind `journey`, fills "Tests"; its "Build" shows "–" and its
+title comes from its journey. The headings "ID", "Title", "Module" and
+"Attempts" are buttons sorting by their column, ascending, then descending when
+pressed again, marked with `aria-sort`; "ID" sorts in natural order (`J-4`
+before `C-1`, `C-2` before `C-10`), as at first.
 
 A row with a target that is `ready` or `blocked` and not at the front has a
 button "Move to front", with the accessible name "Move to front: <target ID>",
@@ -42,61 +38,63 @@ ID> is no longer waiting to be taken."
 
 Rows come 15 a page, or 30 or 60 as chosen in "Rows per page", with the line
 "Showing <first>–<last> of <n> items" and the pager. Changing a filter goes back
-to page 1. The address keeps every choice: `q`, `module`, `vendor` (`anthropic`, `openai`, `google`), `show`
-(`all`, `progress`, `you`, `ready`, `failed`, `blocked`, `verified`), `sort`
-(`id`, `title`, `module`, `attempts`), `dir` (`asc`, `desc`), `page`, `size`.
+to page 1. The address keeps every choice: `q`, `kind` (`all`, `items`,
+`journeys`), `module`, `vendor`, `show` (`all`, `progress`, `you`, `ready`,
+`failed`, `blocked`, `verified`), `sort` (`id`, `title`, `module`, `attempts`),
+`dir` (`asc`, `desc`), `page`, `size`.
 
 When nothing matches, the table gives way to "No item matches." and a button
 "Clear the filters" restoring every default. Before any spec is published
 the page shows "No spec has been published yet."
 
 ## S-506  Item
-Serves: J-7, J-30, J-32
-Uses: EN-501, EN-503, I-501, I-502, EN-101, EN-201, EN-214, EN-216, C-210, C-211, C-223, C-231
+Serves: J-7, J-30, J-32, J-42
+Uses: EN-501, EN-503, I-501, I-502, EN-216, EN-228, C-209, C-210, C-211, C-223, C-231, C-247
 
-At `/p/<id>/item/<item ID>`. The page has the project header, with the `h1`
-"<item ID> · <title>", the breadcrumb "Projects / <name> / Work / <item ID>",
-"Work" linking to `/p/<id>/work`, and no tab marked current. Then the line
-"Tests: <state words> · Build: <state words> · Module: <module>", or "Not built:
-it serves no journey in scope." when C-211 gives no targets. An unknown ID
-shows "There is no item <item ID> in the published spec." and a link "Work".
+At `/p/<id>/item/<item ID>`, under the project header: the `h1` "<item ID> ·
+<title>", the breadcrumb "Projects / <name> / Work / <item ID>" ("Work" links to
+`/p/<id>/work`), and no tab marked current. Then the line "Tests: <state words>
+· Build: <state words> · Module: <module>"; for a journey, "Journey test: <state
+words> · <journey test words>" from C-209's `test`; with no targets, "Not built:
+it serves no journey in scope." An unknown ID shows "There is no item <item ID>
+in the published spec." and a link "Work".
 
 Sections, each with an `h2`:
 
-1. "What the spec says": the body as written; "Serves: <IDs>" and "Uses: <IDs>"
-   when it has them; under "Examples" each checking example's ID, title and
-   body; "Used by: <IDs>" when other items link to it. Every ID is a link to its
-   item's page.
-2. "Attempts and results": for the test, then the build target, its ID,
-   state words, "Attempt <attempts> of <attempt_budget>", "Held by <worker>
-   (<vendor>)" while it is `claimed` or `waiting`, and "Commit <first 7
-   characters>" when it has one. With a `last_report`, a button "Show the
-   latest report" shows it as preformatted text and then reads "Hide the latest
-   report".
-3. "Depends on" lists the other items' targets in its targets' `deps`; "Waiting
-   on it" the other items' targets that have one of its targets in their
-   `deps`. Each shows the target ID, linking to its item, and its state words;
-   an empty list says "Nothing."
-4. "History": the history entries of both targets, latest `at` first; at the
-   same `at`, the build target's entries before the test target's, and a
-   target's later entry before its earlier one. A table "When", "Target",
-   "What happened", "From", "To", "Who" ("<worker> (<vendor>)", or "–" without
-   a worker); "Nothing has happened to this item yet." when empty.
-5. "Agents said": the feedback about one of its targets, newest first,
-   each "<worker> (<vendor>), about <about>:" and its text, `about` with a
-   capital except `fig`; "No feedback on this item." when empty.
+1. "What the spec says": the body as written, its "Serves: <IDs>" and "Uses:
+   <IDs>", under "Examples" each checking example's ID, title and body, and
+   "Used by: <IDs>", every ID linking to its item's page.
+2. "Attempts and results": per target, test first, its ID, state words,
+   "Attempt <attempts> of <attempt_budget>", "Held by <worker> (<vendor>)"
+   while `claimed` or `waiting`, and "Commit <first 7 characters>" when set.
+   With a `last_report`, a button "Show the latest report" shows it as
+   preformatted text and then reads "Hide the latest report".
+3. For a journey, "Runs end to end": its runs (C-247), newest first, 10 a page,
+   each "Passed" or "Failed", "Commit <first 7 characters>" and its time, and a
+   button "Details" that shows the run's report and hides it when pressed
+   again. None: "No run yet."
+4. "Depends on": the other items' targets in its targets' `deps`; "Waiting on
+   it": the other items' targets with one of its targets in their `deps`. Each
+   is linked, with state words; none: "Nothing."
+5. "History": its targets' entries, latest `at` first; at one `at`, the build
+   target's before the test target's, later before earlier. A table "When",
+   "Target", "What happened", "From", "To", "Who" ("<worker> (<vendor>)" or
+   "–"); none: "Nothing has happened to this item yet."
+6. "Agents said": the feedback about its targets, newest first, each "<worker>
+   (<vendor>), about <about>:" and its text, `about` capitalised except `fig`;
+   none: "No feedback on this item."
 
-Events are told as: `dependencies verified` Ready to take; `dependency lost` A
-dependency changed; `claim` Claimed; `lease expired` The claim ran out; `submit`
-Handed in; `dispute` Said the tests are wrong; `blocking question` Asked you and
-waits; `question answered` Got your answer; `verdict pass` Passed; `verdict
-fail` Failed; `owner resumes` You said try again; `owner reopens tests` You had
-the tests rewritten; `tests reopened` Tests reopened; `spec changed` The spec
-changed.
+Events: `dependencies verified` Ready to take; `dependency lost` Dependency
+changed; `claim` Claimed; `lease expired` Claim ran out; `submit` Handed in;
+`stale` Sent back: not on the latest work; `dispute` Said the tests are wrong;
+`blocking question` Asked you; `question answered` Got your answer; `verdict
+pass` Passed; `verdict fail` Failed; `owner resumes` You said try again; `owner
+reopens tests` Tests to be rewritten; `tests reopened` Tests reopened; `spec
+changed` Spec changed.
 
 ## S-507  Blockers
 Serves: J-30, J-31
-Uses: EN-501, EN-502, EN-503, I-501, I-502, EN-201, EN-203, EN-215, C-226, C-228
+Uses: EN-501, EN-502, EN-503, I-501, I-502, EN-203, C-226, C-228
 
 At `/p/<id>/blockers`, over the last 7 days. Percentages are whole, rounded
 half up. A change is "+<p>%" or "−<p>%" (U+2212) from the 7 days

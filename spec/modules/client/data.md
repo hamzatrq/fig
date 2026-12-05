@@ -41,7 +41,7 @@ variables of EN-301; other lines are ignored. A variable set in the environment
 wins over the file. A missing file is the same as an empty one.
 
 ## EN-303  Skill bundle
-Uses: EN-301, EN-302, G-5
+Uses: EN-301, EN-302, EN-306, G-5
 
 The skill bundle is a folder named `fig` holding two files:
 
@@ -56,13 +56,17 @@ The skill bundle is a folder named `fig` holding two files:
   through a tool. The body says, in this order:
   1. run `whoami` first; when it reports missing configuration, ask the person
      once for the board address and token and save them with `init`;
-  2. the loop of `claim`, work, commit and push, `submit`. After a line
+  2. the loop of `claim`, work, commit, fetch and rebase onto the head of the
+     project's branch, which holds the latest pass, push, `submit`. A hand-in
+     that comes back `stale` (the next `claim` hands the same target back)
+     is rebased and submitted again; it costs no attempt. After a line
      starting `nothing to claim yet:`, run `wait --for work --timeout 600`,
      then `claim`; after six such waits time out in a row, tell the person
      what is in progress and stop. After exactly `nothing to claim`, stop and
      tell the person;
-  3. the rules for test and build targets of `AGENTS.md`; in adoption, a test
-     records what the code does now, and build targets are never claimed;
+  3. the rules for test and build targets of `AGENTS.md`, and those for
+     journey targets of EN-306; in adoption, a test records what the code does
+     now, and build targets are never claimed;
   4. `ask`, with `wait --for answer:<card ID>` for a blocking one, and
      `submit --dispute`; `show` and `status` for reading;
   5. `feedback` as soon as something slows the work or could be better, with
@@ -102,6 +106,22 @@ The last two sections of the skill's `SKILL.md`:
   `retro`.
 - For a step-back reviewer: take the review it was given, or one that
   `wait --for review` finds, with `review take`; study the packet and the
-  repository; `review propose` each change that would get the work done
-  faster, however far from the current way of working; end with
-  `review finish --summary`.
+  repository; trace each journey in scope through the code along its flow,
+  step by step, and `review propose` every break found; `review propose` each
+  other change that would get the work done faster, however far from the
+  current way of working; end with `review finish --summary`.
+
+## EN-306  Skill text for journey targets
+Uses: EN-303, EN-109
+
+The part of the skill's `SKILL.md` for a journey target `J-<n>.test`, whose
+packet is the journey, its flow and the items of the flow:
+
+- the tests go in `tests/spec/test_j_<n>.py`;
+- there is one test function for each step of the flow, in the flow's order,
+  with the step's label in its name;
+- the tests act as the step's actor would, through the command line, the
+  board's HTTP interface or the browser only, never by importing fig;
+- they are expected to fail until the items of the flow exist, but they must
+  be collected without errors, since collecting them is what the judge checks
+  before locking them.

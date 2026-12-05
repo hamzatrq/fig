@@ -34,7 +34,7 @@ Uses: EN-102, EN-104, EN-105, EN-107, G-16
 | The packet of a buildable item in scope contains a buildable item that is not in scope | OUT_OF_SCOPE |
 | A journey with status `in` is served by no contract or screen | EMPTY_JOURNEY |
 | A buildable item in scope is checked by no example | UNCHECKED |
-| An entity, lifecycle, rule or invariant is in the packet of no buildable item | ORPHAN |
+| An entity, lifecycle, rule or invariant is in the packet of no buildable item and of no journey | ORPHAN |
 | The build targets of buildable items in scope depend on each other in a circle | DEP_CYCLE |
 
 `DANGLING_LINK` and `UNLINKED_MENTION` give one finding per offending ID.
@@ -98,6 +98,7 @@ Uses: EN-104, EN-107, EN-108
 |---|---|
 | An item body has more words than `item_words` | ITEM_TOO_LONG |
 | A spec file has more lines than `file_lines` | FILE_TOO_LONG |
-| The packet of a buildable item in scope has more words than `packet_words` | PACKET_TOO_LARGE |
+| The packet of a buildable item in scope, or of a journey that gives a target, has more words than `packet_words` | PACKET_TOO_LARGE |
 
-`FILE_TOO_LONG` has no item. `PACKET_TOO_LARGE` is reported on the buildable item.
+`FILE_TOO_LONG` has no item. `PACKET_TOO_LARGE` is reported on the item whose
+packet it is.

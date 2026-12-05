@@ -10,19 +10,20 @@ Otherwise: refuse INVALID_STATE
 |---|---|---|---|---|
 | blocked | dependencies verified | - | ready | - |
 | ready | dependency lost | - | blocked | - |
-| ready | claim | the claim rule allows the worker | claimed | worker and vendor set; lease starts |
-| ready | claim | the claim rule refuses because of the vendor | refuse VENDOR_CONFLICT | - |
-| ready | claim | the claim rule refuses because the module is busy | refuse MODULE_BUSY | - |
-| ready | claim | the claim rule refuses because of adoption | refuse ADOPTING | - |
+| ready | claim | R-201 allows it | claimed | worker and vendor set; lease starts |
+| ready | claim | R-201 gives VENDOR_CONFLICT | refuse VENDOR_CONFLICT | - |
+| ready | claim | R-201 gives MODULE_BUSY | refuse MODULE_BUSY | - |
+| ready | claim | R-201 gives ADOPTING | refuse ADOPTING | - |
 | claimed | lease expired | - | ready | worker cleared |
-| claimed | submit | by the worker who holds it | submitted | `attempts` plus one; pending submission recorded |
-| claimed | submit | by any other worker | refuse NOT_YOUR_CLAIM | - |
-| claimed | dispute | by the worker who holds it | escalated | escalation card opened (disagreement card for a baseline check) |
-| claimed | dispute | by any other worker | refuse NOT_YOUR_CLAIM | - |
-| claimed | blocking question | by the worker who holds it | waiting | lease stops |
-| claimed | blocking question | by any other worker | refuse NOT_YOUR_CLAIM | - |
+| claimed | submit | by its holder | submitted | `attempts` plus one; pending submission recorded |
+| claimed | submit | by another worker | refuse NOT_YOUR_CLAIM | - |
+| claimed | dispute | by its holder | escalated | escalation card opened (disagreement card for a baseline check) |
+| claimed | dispute | by another worker | refuse NOT_YOUR_CLAIM | - |
+| claimed | blocking question | by its holder | waiting | lease stops |
+| claimed | blocking question | by another worker | refuse NOT_YOUR_CLAIM | - |
 | waiting | question answered | - | claimed | lease starts |
-| submitted | verdict pass | - | verified | submission passed; a test target's locks recorded |
+| submitted | verdict pass | - | verified | submission passed; a test or journey target's locks recorded; the project's `base` set |
+| submitted | stale | - | claimed | submission void; `attempts` minus one; report becomes `last_report`; lease starts |
 | submitted | verdict fail | `attempts` is below `attempt_budget` | ready | submission failed; report joins feedback; worker cleared |
 | submitted | verdict fail | `attempts` equals `attempt_budget` | escalated | submission failed; report joins feedback; escalation card opened |
 | escalated | owner resumes | - | ready | `attempts` 0; worker cleared; owner's note joins feedback |

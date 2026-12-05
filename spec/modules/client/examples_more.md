@@ -270,3 +270,11 @@ Given a fresh board on which the author published the shop spec as `r1`, and the
 When an owner session runs `fig draft publish --revision r2`
 Then it prints `synced r2: 14 items, 0 created, 0 changed, 2 removed, 4 unchanged` and then `Delete the tests of removed item S-1: tests/spec/test_s_1.py and tests/spec/test_s_1_*.py`, and exits 0
 And the board's revision is `r2` and the first project has no draft
+
+## E-1174  The skill tells sessions to rebase and how to write journey tests
+Checks: C-309
+Uses: G-59
+
+Given an empty directory
+When `fig skill install --dir <it>` runs
+Then the skill text names `rebase`, `stale`, `tests/spec/test_j_` and `trace each journey`

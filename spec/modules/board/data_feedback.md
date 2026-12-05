@@ -105,15 +105,16 @@ Uses: G-28, G-35, EN-207
 | `title` | 1 to 120 characters |
 | `text` | what is wrong or wanted; 1 to 4000 characters when a request gives it |
 | `state` | `open`, `working`, `specced` or `declined` |
-| `by` | the role of the request that made it: `owner`, `author`, `worker` or `overseer` |
+| `by` | the role of the request that made it: `owner`, `author`, `worker`, `overseer` or `runner` |
 | `from_project` | the project it came from when it was made in another project, or `null` |
 | `source` | what it was made from, `{"type": <type>, "id": <ID>}`, or `null` when it was reported directly |
 | `revision` | the revision that took it in, or `null` |
 | `reason` | why it was declined, or `null` |
 | `created_at`, `closed_at` | times; `closed_at` is `null` until `specced` or `declined` |
 
-A `source` type is `feedback`, `proposal`, `theme` or `disagreement`, and its
-`id` is the ID of that feedback, proposal, theme or card.
+A `source` type is `feedback`, `proposal`, `theme`, `disagreement` or
+`journey`, and its `id` is the ID of that feedback, proposal, theme, card or
+journey.
 
 A report of kind `fig` is always made in fig's own project, the project named
 by the owner setting `fig_project`, whatever project the request acts on. While

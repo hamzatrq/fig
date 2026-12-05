@@ -109,8 +109,9 @@ One submission waiting for a verdict, as the judge receives it:
 | `target`, `item`, `kind`, `module` | which target, of which item |
 | `commit` | commit ID to check |
 | `examples` | IDs of the examples that check the item, in natural order |
-| `locked` | for a build target, the locks of the item's test target, as `{"<path>": "<fingerprint>"}`; for a test target `{}` |
-| `regression` | for a build target, the locks of every other item whose build target is verified, in the same form; for a test target `{}` |
+| `locked` | for a build target, the locks of the item's test target, as `{"<path>": "<fingerprint>"}`; for a test or journey target `{}` |
+| `regression` | for a build target, the locks of the test target of every other item whose build target is verified, in the same form; for a test or journey target `{}`. A journey target's locks are never in it |
+| `base` | the project's `base` when the queue was read |
 
 ## EN-207  Activity entry
 Uses: EN-227

@@ -59,7 +59,7 @@ answer. With `--json` it prints the board's answer unchanged instead of the
 line, also when no target is returned.
 
 ## C-303  Command: hand work in
-Serves: J-4, J-5
+Serves: J-4, J-5, J-20
 Uses: C-203, C-210, EN-301
 
 `fig submit [--target ID] [--commit ID] [--note TEXT] [--dispute TEXT] [--json]`
@@ -128,6 +128,9 @@ Prints:
 
 1. `<revision>: <items_verified> of <items_total> items verified, <cards_open> cards open, questions <questions_used>/<question_budget>`
 2. for each journey with status `in`: `<journey ID> <title>: <items_verified>/<items_total>`
-3. under each journey, for each of its items: `  <item ID> test=<state> build=<state>`
+3. under it, the line `  journey test: <state>`, the `state` of the journey's
+   `test` (`none`, `unwritten`, `not_run`, `passing` or `failing`), with
+   `, done` added when the journey's `done` is true
+4. under each journey, for each of its items: `  <item ID> test=<state> build=<state>`
 
 Before any spec is published it prints `no spec published` and exits 0.
