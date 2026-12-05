@@ -53,16 +53,19 @@ Uses: EN-501, EN-503, I-501, I-502, EN-214, EN-216, EN-228, C-209, C-210, C-211,
 
 At `/p/<id>/item/<item ID>`, under the project header: the `h1` "<item ID> ·
 <title>", the breadcrumb "Projects / <name> / Work / <item ID>" ("Work" links to
-`/p/<id>/work`), and no tab marked current. Then the line "Tests: <state words>
-· Build: <state words> · Module: <module>"; for a journey, "Journey test: <state
-words> · <journey test words>" from C-209's `test`; with no targets, "Not built:
-it serves no journey in scope." An unknown ID shows "There is no item <item ID>
-in the published spec." and a link "Work".
+`/p/<id>/work`), and no tab marked current. Then one line: for a contract or
+screen, "Tests: <state words> · Build: <state words> · Module: <module>", or
+"Not built: it serves no journey in scope." without targets; for a journey with
+a target (C-210), "Journey test: <its state words> · <journey test words>" from
+C-209's `test`; for one without, "No journey test: it has no flow." or, when not
+in scope, "No journey test: it is not in scope."; other kinds, no line. An
+unknown ID shows "There is no item <item ID> in the published spec." and a link
+"Work".
 
 Sections, each with an `h2`:
 
-1. "What the spec says": the body as written, its "Serves: <IDs>" and "Uses:
-   <IDs>", under "Examples" each checking example's ID, title and body, and
+1. "What the spec says": the body, its "Serves: <IDs>" and "Uses: <IDs>",
+   under "Examples" each checking example's ID, title and body, and
    "Used by: <IDs>", every ID linking to its item's page.
 2. "Attempts and results": per target, test first, its ID, state words,
    "Attempt <attempts> of <attempt_budget>", "Held by <worker> (<vendor>)"
@@ -75,7 +78,7 @@ Sections, each with an `h2`:
    again. None: "No run yet."
 4. "Depends on": the other items' targets in its targets' `deps`; "Waiting on
    it": the other items' targets with one of its targets in their `deps`. Each
-   is linked, with state words; none: "Nothing."
+   is linked, with state words. None: "Nothing."
 5. "History": its targets' entries, latest `at` first; at one `at`, the build
    target's before the test target's, later before earlier. A table "When",
    "Target", "What happened", "From", "To", "Who" ("<worker> (<vendor>)" or

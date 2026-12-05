@@ -2,7 +2,7 @@
 
 ## S-503  Project overview
 Serves: J-7, J-23, J-30, J-31, J-33, J-42
-Uses: EN-501, EN-504, EN-502, I-501, I-502, C-209, C-210, C-215, C-224, C-226, C-227, C-228, C-232, C-244
+Uses: EN-501, EN-504, EN-502, I-501, I-502, C-209, C-210, C-215, C-224, C-226, C-227, C-228, C-232, C-244, C-247
 
 Address `/p/<id>`, the tab "Overview". The header's buttons act as EN-504 says.
 

@@ -26,8 +26,10 @@ Every contract (`C-…`) and screen (`S-…`) in the spec has two targets.
 
 - Work from the journey's packet: the journey, its flow table and the items in it.
 - Put the tests in `tests/spec/test_j_<n>.py`, one test per flow step, in order,
-  named after the step. Drive fig the way the journey's actor would: the command
-  line, the board's HTTP interface, the browser. No shortcuts into storage.
+  named after the step. Drive each step the way its own actor would: the command
+  line, the board's HTTP interface, the browser; a judge step by running
+  `fig judge --once`. Check a board step by its effect through HTTP. No
+  shortcuts into storage.
 - The tests fail until the journey's items are built; they only have to be
   collected. The judge runs them on the latest code apart from any verdict.
 
@@ -44,7 +46,8 @@ Every contract (`C-…`) and screen (`S-…`) in the spec has two targets.
 
 Before `submit`, fetch and rebase onto the latest head of the branch. The judge
 gives back any hand-in that does not contain the project's latest verified
-work (verdict `stale`); rebase and submit again. It costs no attempt.
+work (verdict `stale`). It costs no attempt: the target goes back to `ready`
+with the report saying why, so claim again, rebase and submit.
 
 ## Done
 
