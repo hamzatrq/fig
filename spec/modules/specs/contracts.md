@@ -29,7 +29,7 @@ Without `--json` it prints one line per finding,
 
 ## C-102  Command: show the packet of an item
 Serves: J-1
-Uses: C-101, EN-104
+Uses: C-101, EN-104, EN-109
 
 `fig spec packet <ID> [--spec DIR] [--config FILE] [--json]`
 
@@ -49,7 +49,7 @@ with the same options. A packet is only produced from a clean spec.
 
 ## C-103  Command: list the targets of a spec
 Serves: J-1
-Uses: C-101, EN-105
+Uses: C-101, EN-105, EN-109
 
 `fig spec targets [--spec DIR] [--config FILE] [--json]`
 

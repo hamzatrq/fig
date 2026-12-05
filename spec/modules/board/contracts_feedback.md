@@ -52,7 +52,7 @@ kind `retro` is recorded. Answer 201 `{"retro": <retro>}`.
 
 ## C-232  Step-back reviews and proposals
 Serves: J-33
-Uses: EN-218, EN-219, EN-216, EN-217, EN-221, EN-214, EN-224, L-204, EN-205, R-203
+Uses: EN-218, EN-219, EN-216, EN-217, EN-221, EN-214, EN-224, L-204, EN-205, R-203, L-201
 
 These endpoints act on one project. An ID of no review or proposal of the
 project is refused with 404 `UNKNOWN_REVIEW` or `UNKNOWN_PROPOSAL`. Every

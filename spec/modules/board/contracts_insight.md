@@ -2,7 +2,7 @@
 
 ## C-223  Read a target's history
 Serves: J-7, J-30
-Uses: EN-214, EN-205, R-203, C-201, C-202, C-203, C-205
+Uses: EN-214, EN-205, R-203, C-201, C-202, C-203, C-205, L-201
 
 `GET /api/history` — roles: `owner`, `author`, `worker`, `overseer`.
 
@@ -15,7 +15,7 @@ Without `target` the answer holds the project's last 500 entries, oldest first.
 
 ## C-224  Progress and pace
 Serves: J-30
-Uses: EN-214, EN-201, EN-205, R-203, C-201, C-202, C-203, C-205
+Uses: EN-214, EN-201, EN-205, R-203, C-201, C-202, C-203, C-205, L-201
 
 `GET /api/progress` — roles: `owner`, `author`, `worker`, `overseer`.
 
@@ -62,7 +62,7 @@ ceil(0.9 × count) when sorted from shortest, to one decimal; both are null when
 
 ## C-225  Quality of the work
 Serves: J-30
-Uses: C-224, EN-201, EN-202, EN-203, EN-214, EN-205, R-203, C-201, C-202, C-203, C-205, C-206, C-208, C-218
+Uses: C-224, EN-201, EN-202, EN-203, EN-214, EN-205, R-203, C-201, C-202, C-203, C-205, C-206, C-208, C-218, L-201
 
 `GET /api/quality` — roles: `owner`, `author`, `worker`, `overseer`. Everything
 counts the whole life of the project. Figures are rounded half up.
@@ -106,7 +106,7 @@ entry and a stay still going counted to now, in hours to one decimal.
 
 ## C-226  Where the time goes and what holds work back
 Serves: J-30
-Uses: EN-201, EN-203, EN-214, EN-205, R-203, C-201, C-202, C-203, C-205
+Uses: EN-201, EN-203, EN-214, EN-205, R-203, C-201, C-202, C-203, C-205, L-201
 
 `GET /api/blockers` — roles: `owner`, `author`, `worker`, `overseer`.
 

@@ -1,7 +1,7 @@
 # board: data for insight and steering
 
 ## EN-214  Target history entry
-Uses: EN-201, L-201
+Uses: EN-201
 
 The board records one history entry for every event of the target lifecycle
 that changes a target's state, whether a request named the event or the board

@@ -2,7 +2,7 @@
 
 ## S-503  Project overview
 Serves: J-7, J-23, J-30, J-31, J-33, J-42
-Uses: EN-501, EN-504, EN-502, I-501, I-502, C-209, C-210, C-215, C-224, C-226, C-227, C-228, C-232, C-244, EN-207
+Uses: EN-501, EN-504, EN-502, I-501, I-502, C-209, C-210, C-215, C-224, C-226, C-227, C-228, C-232, C-244
 
 Address `/p/<id>`, the tab "Overview". The header's buttons act as EN-504 says.
 
@@ -40,7 +40,7 @@ Then these `h2` sections:
   state word and "Holds back <holds> targets", and a link "All blockers" to
   the Blockers tab; or "Nothing holds other work back.";
 - "Latest results": the five entries of kind `passed` or `failed` recorded last
-  (read with `kind=passed` and `kind=failed`), each "Pass" or "Fail", its
+  (C-227 with `kind=passed` and `kind=failed`; an entry is `{at, kind, target, text}`), each "Pass" or "Fail", its
   target and its time, and a link "Activity" to the Activity tab; or "No
   results yet.";
 - "Stages": each stage the project has been in, oldest first, as "<stage

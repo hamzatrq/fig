@@ -48,7 +48,7 @@ backticks) are plain body text: they are never headings, metadata, table rows or
 example steps, and IDs inside them are not mentions.
 
 ## EN-102  Item metadata and links
-Uses: EN-101, EN-104, EN-109
+Uses: EN-101, EN-104, G-22
 
 The metadata block is the run of lines directly after the heading in which every
 line has the form `Key: value`, where `Key` is one capital letter followed by
@@ -72,7 +72,7 @@ the item is absent from `meta`.
 
 The links of an item are the IDs in its `Serves`, `Uses` and `Checks`, and, for
 a journey, the IDs of known kinds in the column whose header is `Item` of each
-of its flow tables (EN-109), whatever the form of the table. The column is
+of its flow tables (G-22), whatever the form of the table. The column is
 found by its header, not by its position. Those flow links are checked like any
 other link. They are followed only when the packet of the journey itself is
 built (EN-104), never for the packet of a contract or screen. On a journey,
@@ -136,7 +136,7 @@ As text a packet is the line `# Packet <ID> (<words> words)` followed, for every
 item in order, by a blank line and then the item's `text`.
 
 ## EN-105  Target definition
-Uses: EN-104, EN-109, G-3, G-16
+Uses: EN-104, G-3, G-16, G-22
 
 Every buildable item X that is in scope gives two target definitions:
 
@@ -151,7 +151,7 @@ As JSON a target definition is:
 {"id": "C-7.build", "item": "C-7", "kind": "build", "module": "<module of X>", "deps": ["C-7.test", "C-2.build"], "input_hash": "<packet hash of X>"}
 ```
 
-Every journey with status `in` that has a flow table (EN-109) gives one target
+Every journey with status `in` that has a flow (G-22) gives one target
 definition, `<J>.test`, with `kind` `journey`, no `deps`, the journey's module
 as `module` and the hash of its packet as `input_hash`.
 
