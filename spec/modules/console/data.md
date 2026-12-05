@@ -97,7 +97,7 @@ Report kinds: "Bug", "Missing feature" (`feature`), "Problem between parts"
 "Codex" (`openai`), "Antigravity" (`google`), any other as written. A journey's
 test: "No flow" (`none`), "Journey test not written" (`unwritten`), "Not run
 yet" (`not_run`), "Works end to end" (`passing`), "Fails end to end since
-<time>" (`failing`, with the `at` of its `test`). A worker is shown as
+<since>" (`failing`, with the `since` of its `test`). A worker is shown as
 "<worker> (<vendor>)", and as "An agent" when there is none.
 
 A count is written with its noun in the singular for 1 and in the plural

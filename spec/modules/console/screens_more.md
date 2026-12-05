@@ -44,7 +44,7 @@ to start one."
 
 ## S-510  Activity
 Serves: J-30
-Uses: EN-501, EN-503, I-501, I-502, EN-207, EN-226, C-227, C-244, C-245, C-246
+Uses: EN-501, EN-503, I-501, I-502, EN-207, EN-226, C-205, C-227, C-244, C-245, C-246, C-247
 
 At `/p/<id>/activity`: the project's activity, the last recorded first. A
 select "Kind" ("Every kind", then the kinds below in that order), a field

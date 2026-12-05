@@ -50,8 +50,8 @@ where `target` is the card's target after the answer and `report` the report
 the answer made.
 
 ## C-209  Coverage and status
-Serves: J-7
-Uses: C-201, EN-201, EN-204, EN-205, EN-207, G-16
+Serves: J-7, J-42
+Uses: C-201, EN-201, EN-204, EN-205, EN-207, EN-109, EN-228, G-16
 
 `GET /api/status` — roles: all four.
 
@@ -62,7 +62,8 @@ Answer 200:
  "counts": {"blocked": 0, "ready": 4, "claimed": 1, "submitted": 0, "waiting": 0, "verified": 1, "escalated": 0},
  "items_total": 3, "items_verified": 0,
  "journeys": [{"id": "J-1", "title": "...", "status": "in", "items_total": 2, "items_verified": 0,
-               "items": [{"id": "C-1", "title": "...", "kind": "contract", "test": "verified", "build": "claimed"}]}],
+               "items": [{"id": "C-1", "title": "...", "kind": "contract", "test": "verified", "build": "claimed"}],
+               "test": {"state": "failing", "commit": "<commit ID>", "at": "<time>"}, "done": false}],
  "cards_open": 0, "questions_used": 0, "question_budget": 20,
  "recent": [<activity entry>, ...]}
 ```
@@ -72,7 +73,17 @@ its `items` are the buildable items that serve it, in natural order, with the
 states of their two targets, or `null` for both when the item is not in scope.
 An item is verified when both its targets are `verified`. A journey's totals
 count its items that are in scope; the top-level totals count each buildable
-item in scope once. `recent` holds the 20 activity
+item in scope once.
+
+A journey's `test` gives the state of its journey target, `<journey ID>.test`:
+`none` when there is no such target; `unwritten` when it is not `verified`;
+`not_run` when it is `verified` and the journey has no current run; otherwise
+`passing` or `failing`, from the result of its latest run. `commit` and `at` are
+those of the latest run, `null` without one. `done` is true when `test` is
+`passing` and every target of the buildable items in the `Item` column of the
+journey's flow is `verified`.
+
+`recent` holds the 20 activity
 entries recorded last, the last recorded first; entries with the same time keep
 that order.
 

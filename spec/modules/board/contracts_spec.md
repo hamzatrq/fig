@@ -35,7 +35,7 @@ Another value of `draft` is refused with 400 `BAD_REQUEST`.
 
 ## C-236  Drafts
 Serves: J-23
-Uses: C-201, EN-222, EN-205, EN-207, R-203
+Uses: C-201, EN-108, EN-222, EN-205, EN-207, R-203
 
 These endpoints act on one project, in any stage.
 
@@ -46,8 +46,8 @@ These endpoints act on one project, in any stage.
 ```
 
 `files` is required and not empty. `note` is optional, up to 2000 characters;
-an empty or absent note is `null`. `limits` is optional and means what it means
-in a publish. The board checks the files as a publish checks them; with
+an empty or absent note is `null`. `limits` is optional and holds the settings
+of EN-108, as in a publish. The board checks the files as a publish checks them; with
 findings nothing changes and the answer is the same 422 `SPEC_INVALID` with
 `findings`. Otherwise the files and limits are saved as the project's draft,
 and any draft saved before is gone. An activity entry of kind `draft_saved` is
@@ -100,7 +100,7 @@ with 409 `BAD_STAGE`. A move records an activity entry of kind `staged`. Answer
 
 ## C-245  Move a journey in or out of scope
 Serves: J-23, J-35
-Uses: C-236, EN-222, EN-205, EN-207, R-203, C-201, C-209, C-235
+Uses: C-236, EN-222, EN-205, EN-207, EN-229, R-203, C-201, C-209, C-235
 
 `POST /api/journeys/<ID>/status` — role: `owner`. It acts on one project.
 Request `{"status": "<in or later>"}`; another value is refused with 400
@@ -122,3 +122,38 @@ Otherwise the changed files and limits are saved as the project's draft, with
 note, that line is added after it on a new line. An activity entry of kind
 `journey_moved` is recorded, and no `draft_saved` entry. Answer 200 `{"draft": <draft>}`, the draft as
 reading the draft gives it. The draft is published like any other.
+
+## C-247  Journey tests and their runs
+Serves: J-42
+Uses: EN-228, EN-229, EN-201, EN-221, R-206, EN-205, EN-207, R-203
+
+These endpoints act on one project. A journey's "journey target" is its target
+`<journey ID>.test`, of kind `journey`.
+
+`GET /api/journey-tests` — role: `runner`. Answer 200:
+
+```
+{"journeys": [{"journey": "J-4", "files": ["tests/spec/test_j_4.py"], "last_commit": "<commit or null>"}]}
+```
+
+One entry for every journey whose journey target is `verified`, in natural
+order. `files` are the paths of the journey target's locks, sorted;
+`last_commit` is the commit of the journey's latest run, or `null`.
+
+`POST /api/journey-runs` — role: `runner`. Request
+`{"journey": "J-4", "commit": "<commit ID>", "result": "pass", "report": "<text>"}`.
+`result` is `pass` or `fail` and `report` is required; another form is refused
+with 400 `BAD_REQUEST`, and a `commit` that is not 40 lower-case hex characters
+with 400 `BAD_COMMIT`. A journey without a `verified` journey target, or one the
+spec does not have, is refused with 409 `NOT_LOCKED`. Otherwise the run is
+recorded. When it is the journey's first current run, or its result differs
+from that of the run before it, an activity entry of kind `journey_passed` or
+`journey_failed` is recorded. Then R-206 decides whether a report opens. Answer
+201 `{"run": <run>, "report": <the report opened, or null>}`.
+
+`GET /api/journey-runs` — all project roles. The optional `journey` keeps only
+that journey's runs. Answer 200
+`{"runs": [<run>, ...], "page": 1, "pages": 1, "total": 3}`, newest first, paged
+as the activity list pages: `page` from 1, default 1; `size` 1 to 100, default
+20; `pages` at least 1. A `page` or `size` out of range is refused with 400
+`BAD_REQUEST`.

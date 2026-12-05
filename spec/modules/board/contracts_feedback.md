@@ -106,7 +106,7 @@ lines, and the proposal as source. Answer 200 `{"proposal": <proposal>}`.
 
 ## C-233  Themes of feedback about fig
 Serves: J-34
-Uses: EN-216, EN-220, EN-221, EN-224, EN-205, EN-210
+Uses: EN-216, EN-220, EN-221, EN-224, EN-205, EN-207, EN-210
 
 These endpoints act for the whole board. They take the `owner` token and the
 `overseer` token of any project, which here reads and groups the feedback of
@@ -149,7 +149,7 @@ keeps its state. Answer 200 `{"theme": <theme>}`.
 
 ## C-234  Reports
 Serves: J-38
-Uses: EN-221, L-203, EN-223, EN-224, EN-205, R-203
+Uses: EN-221, L-203, EN-223, EN-224, EN-205, EN-207, R-203
 
 These endpoints act on one project. A report ID the project does not hold is
 refused with 404 `UNKNOWN_REPORT`.
@@ -181,7 +181,7 @@ Refusals of the lifecycle are answered with 409 and their code. Answer 200
 
 ## C-244  Notes to the overseer
 Serves: J-28
-Uses: EN-226, EN-205, EN-207, R-203, C-209, C-215
+Uses: EN-226, EN-205, EN-207, EN-229, R-203, C-209, C-215
 
 These endpoints act on one project.
 
@@ -201,7 +201,7 @@ that is already `read` stays as it is. Answer 200 `{"note": <note>}`.
 
 ## C-246  Step back in every project
 Serves: J-33
-Uses: C-232, EN-218, EN-205, EN-207, C-209, C-215
+Uses: C-232, EN-218, EN-205, EN-207, EN-229, C-209, C-215
 
 `POST /api/reviews/all` — role: `owner`. It acts for the whole board. Request
 `{"reason": "<text>"}`, `reason` optional, 1 to 2000 characters.

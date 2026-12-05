@@ -268,3 +268,51 @@ Given `main` has the shop spec with pictures published and no draft, so `C-3`, w
 When the owner opens `/p/main/product` and presses `Move to in: J-3 Shopper earns loyalty points`
 Then the page shows the alert "The board refused that. Nothing was changed."
 And there is no region "Draft", and `J-3` still reads "Later"
+
+## E-1210  Each journey's test in words
+Checks: S-515
+Uses: G-65
+
+Given `main` has the shop spec with pictures published and no target verified
+When the owner opens `/p/main/product`
+Then in the list "Journeys" `J-1` shows "Journey test not written", and `J-2` and `J-3` show "No flow"
+
+## E-1211  A written journey test that has not run
+Checks: S-515
+Uses: G-65
+
+Given `main` has the shop spec with pictures published and `ann` verified `J-1.test`
+When the owner opens `/p/main/product`
+Then in the list "Journeys" `J-1` shows "Not run yet"
+
+## E-1212  A journey that works end to end
+Checks: S-515
+Uses: G-65
+
+Given `main` has the shop spec with pictures published, `ann` verified `J-1.test`, and the runner posted a run of `J-1` with result `pass` on 2026-12-04 at 09:55
+When the owner opens `/p/main/product`
+Then in the list "Journeys" `J-1` shows "Works end to end"
+
+## E-1213  A journey that fails end to end
+Checks: S-515
+Uses: G-65
+
+Given `main` has the shop spec with pictures published, `ann` verified `J-1.test`, and the runner posted a run of `J-1` with result `fail` on 2026-12-04 at 09:50
+When the owner opens `/p/main/product`
+Then in the list "Journeys" `J-1` shows "Fails end to end since Dec 4, 2026, 09:50 UTC"
+
+## E-1214  A flow names its journey's test and links to its runs
+Checks: S-516
+Uses: G-65
+
+Given `main` has the shop spec with pictures published and no target verified
+When the owner opens `/p/main/product/flows`
+Then under the heading `J-1 · Shopper places an order` stand the words "Journey test not written" and a link "See its runs" to `/p/main/item/J-1`
+
+## E-1215  A flow whose journey works end to end
+Checks: S-516
+Uses: G-65
+
+Given `main` has the shop spec with pictures published, `ann` verified `J-1.test`, and the runner posted a run of `J-1` with result `pass` on 2026-12-04 at 09:55
+When the owner opens `/p/main/product/flows?journey=J-1`
+Then under the heading `J-1 · Shopper places an order` stand the words "Works end to end"

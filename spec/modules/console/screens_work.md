@@ -49,7 +49,7 @@ the page shows "No spec has been published yet."
 
 ## S-506  Item
 Serves: J-7, J-30, J-32, J-42
-Uses: EN-501, EN-503, I-501, I-502, EN-216, EN-228, C-209, C-210, C-211, C-223, C-231, C-247
+Uses: EN-501, EN-503, I-501, I-502, EN-214, EN-216, EN-228, C-209, C-210, C-211, C-223, C-231, C-247
 
 At `/p/<id>/item/<item ID>`, under the project header: the `h1` "<item ID> ·
 <title>", the breadcrumb "Projects / <name> / Work / <item ID>" ("Work" links to
@@ -94,7 +94,7 @@ changed` Spec changed.
 
 ## S-507  Blockers
 Serves: J-30, J-31
-Uses: EN-501, EN-502, EN-503, I-501, I-502, EN-203, C-226, C-228
+Uses: EN-501, EN-502, EN-503, I-501, I-502, EN-203, EN-215, C-226, C-228
 
 At `/p/<id>/blockers`, over the last 7 days. Percentages are whole, rounded
 half up. A change is "+<p>%" or "−<p>%" (U+2212) from the 7 days

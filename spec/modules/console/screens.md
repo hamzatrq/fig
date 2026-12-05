@@ -1,7 +1,7 @@
 # console: screens for the whole board
 
 ## S-501  Projects
-Serves: J-7, J-26, J-27, J-42
+Serves: J-7, J-26, J-27, J-33, J-42
 Uses: EN-501, EN-502, I-501, I-502, C-241, C-214, C-215, C-228, C-246, C-222, C-232, C-236
 
 Address `/`, the first page after connecting.
@@ -44,8 +44,8 @@ one was typed, and shows the status "Step-back reviews started in <n>
 projects.", or "Every project already has one open." when none was opened.
 
 ## S-502  Inbox
-Serves: J-5, J-6, J-7, J-28
-Uses: EN-501, I-501, I-502, C-207, C-208, C-219, C-215, C-216, C-218, C-232, C-236, EN-202, EN-211
+Serves: J-5, J-6, J-7, J-28, J-23, J-33
+Uses: EN-501, I-501, I-502, C-207, C-208, C-219, C-215, C-216, C-218, C-232, C-236, EN-202, EN-211, EN-219, EN-222
 
 Address `/inbox`.
 

@@ -96,7 +96,7 @@ A theme belongs to the whole board.
 Only feedback about `fig` is grouped, and one feedback is in at most one theme.
 
 ## EN-221  Report
-Uses: G-28, G-35, EN-207
+Uses: G-28, G-35
 
 | Field | Meaning |
 |---|---|

@@ -2,7 +2,7 @@
 
 ## C-201  Publish a spec
 Serves: J-2, J-23, J-39
-Uses: C-101, C-103, C-215, C-237, C-238, EN-201, EN-205, EN-207, EN-223, L-201, L-205, G-15
+Uses: C-101, C-103, C-215, C-237, C-238, EN-108, EN-201, EN-205, EN-207, EN-223, L-201, L-205, G-15
 
 `POST /api/spec` — roles: `author`, `owner`.
 
@@ -13,7 +13,7 @@ Request:
 ```
 
 `revision` and `files` are required and not empty. `limits` is optional and
-overrides the size limits for this spec; absent settings keep their defaults.
+holds the settings of EN-108 for this spec; absent settings keep their defaults.
 
 First the project's stage decides, as "publish" in the project stage lifecycle
 says: a project in `discover` or `shape` is refused with 409
@@ -26,7 +26,8 @@ nothing and answers 422:
 ```
 
 Without findings the published spec takes the place of the previous one as a
-whole; the board keeps its files and limits exactly as they were sent. The board then compares the target definitions C-103 would list with the
+whole; the board keeps its files and limits exactly as they were sent. The
+board then compares the target definitions C-103 would list with the
 targets it has:
 
 | Target | What happens |

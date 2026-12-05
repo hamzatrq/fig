@@ -51,7 +51,7 @@ sections.
 
 ## S-515  Product: map and journeys
 Serves: J-35
-Uses: S-514, EN-501, EN-502, I-501, I-502, C-201, C-202, C-203, C-205, C-209, C-235, C-245
+Uses: S-514, EN-501, EN-502, I-501, I-502, C-201, C-202, C-203, C-205, C-209, C-235, C-245, C-247
 
 **Map** (`map`). Under the heading "How the journeys reach the code", a diagram
 has three columns, from the items drawn (published or draft): journeys whose
@@ -84,17 +84,17 @@ selects that item), and a link "See its flow" to
 selects that journey), and a link "Open the item" to `/p/<id>/item/<ID>`.
 
 **Journeys.** Under the diagram, a list "Journeys" holds every journey drawn,
-in natural order: its ID, its title, the words "In scope", "Later"
-or "Not building" for its `Status` `in`, `later` or `never`, and a button "Move
-to later" for a journey in scope or "Move to in" for any other. A button's
-accessible name is its label, a colon, and the journey's ID and title, as
-"Move to later: <ID> <title>". Pressing it moves the journey into the project's
-draft (C-245); the page announces "Added to the draft. Publish it under
-Draft." and shows the draft as S-514 does, "Show the draft" on.
+in natural order: its ID and title; "In scope", "Later" or "Not building" for
+its `Status` `in`, `later` or `never`; the words of its journey test (C-209);
+and a button "Move to later" for a journey in scope or "Move to in" for any
+other, named as "Move to later: <ID> <title>". Pressing it moves the journey
+into the project's draft (C-245); the page announces "Added to the draft.
+Publish it under Draft." and shows the draft as S-514 does, "Show the draft"
+on.
 
 ## S-516  Product: screens, flows and lifecycles
 Serves: J-35
-Uses: S-514, EN-102, EN-109, R-103, EN-501, EN-502, I-501, I-502, C-201, C-235
+Uses: S-514, EN-102, EN-109, R-103, EN-501, EN-502, I-501, I-502, C-201, C-209, C-235, C-247
 
 **Screens** (`screens`). One entry per screen of the spec, in natural order,
 headed by its title, with its ID, the line "Serves: <journey IDs>" and the line
@@ -109,15 +109,16 @@ flow: <IDs>" naming in-scope journeys that have none. With no flow at all the
 section says "No journey has a flow yet. The overseer writes one into each
 journey as it details it."
 
-Under the heading "<ID> · <title>", a diagram has one lane per actor, named as
+Under the heading "<ID> · <title>" stand the words of the journey's test
+(C-209) and a link "See its runs" to `/p/<id>/item/<ID>`. A diagram has one
+lane per actor, named as
 written, in order of first appearance; one box per step in its actor's lane,
 reading its `Does` and its `Item`; and an arrow from each step to every step in
 its `Next`. The text version is a table "Step", "Actor", "Does", "Item", "Next"
 holding the rows as written. In both, an `Item` links to `/p/<id>/item/<Item>`.
 
 A disclosure "The spec text this is drawn from" shows the journey's heading
-line and body as written, preformatted so every space is kept, then "The overseer writes this table in the journey.
-The checker makes sure every contract and screen in it serves the journey."
+line and body as written, preformatted so every space is kept.
 
 **Lifecycles** (`lifecycles`). One part per lifecycle of the spec, in natural
 order, headed "<ID> · <title>", each with its own diagram: one box per state in

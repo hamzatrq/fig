@@ -38,7 +38,7 @@ last try could not reach it, the command exits 2 with
 prints the board's last answer instead of the line, also when it times out.
 
 ## C-314  Commands: give feedback and a retro
-Serves: J-32
+Serves: J-32, J-34
 Uses: C-231, EN-301
 
 `fig feedback --about ABOUT [--target ID] [--json] TEXT`

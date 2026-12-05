@@ -83,7 +83,7 @@ that builds fig, where it arrives as a report like any other.
 |---|---|---|---|---|
 | 1 | owner | In Settings, names the project that builds fig | S-504 | 2 |
 | 2 | board | Keeps it as fig's own project | C-229 | 3 |
-| 3 | worker | Gives feedback about fig in any project | - | 4 |
+| 3 | worker | Gives feedback about fig in any project | C-314 | 4 |
 | 4 | overseer | Lists the feedback about fig from every project and groups it into themes | C-317 | 5 |
 | 5 | board | Keeps the themes for the whole board | C-233 | 6 |
 | 6 | owner | Opens Improve fig and presses "Send to fig" on a theme | S-518 | 7 |
