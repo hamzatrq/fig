@@ -1,7 +1,7 @@
 # board: contracts
 
 ## C-201  Publish a spec
-Serves: J-2, J-23, J-39
+Serves: J-2, J-23, J-37, J-39
 Uses: C-101, C-103, C-215, C-237, C-238, EN-108, EN-201, EN-205, EN-207, EN-223, L-201, L-205, G-15
 
 `POST /api/spec` — roles: `author`, `owner`.

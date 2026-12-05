@@ -1,7 +1,7 @@
 # board: contracts for projects and the overseer
 
 ## C-215  Make and list projects
-Serves: J-26, J-36
+Serves: J-23, J-26, J-36
 Uses: EN-209, EN-210, EN-205, L-205
 
 `POST /api/projects` — role: `owner`.
