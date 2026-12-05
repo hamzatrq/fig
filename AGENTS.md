@@ -22,6 +22,15 @@ Every contract (`C-…`) and screen (`S-…`) in the spec has two targets.
 - Assert what the spec states and nothing it leaves open.
 - Do not write implementation code.
 
+**Journey test target (`J-<n>.test`) — you write the end-to-end test of one journey.**
+
+- Work from the journey's packet: the journey, its flow table and the items in it.
+- Put the tests in `tests/spec/test_j_<n>.py`, one test per flow step, in order,
+  named after the step. Drive fig the way the journey's actor would: the command
+  line, the board's HTTP interface, the browser. No shortcuts into storage.
+- The tests fail until the journey's items are built; they only have to be
+  collected. The judge runs them on the latest code apart from any verdict.
+
 **Build target — you make one item's locked tests pass.**
 
 - Never edit anything under `tests/spec/`, `tests/conftest.py`,
@@ -30,6 +39,12 @@ Every contract (`C-…`) and screen (`S-…`) in the spec has two targets.
   dispute it with one concrete case: which test, which spec sentence, what
   input, what each expects.
 - Keep earlier items working: the tests of every verified item still have to pass.
+
+## Handing in
+
+Before `submit`, fetch and rebase onto the latest head of the branch. The judge
+gives back any hand-in that does not contain the project's latest verified
+work (verdict `stale`); rebase and submit again. It costs no attempt.
 
 ## Done
 
